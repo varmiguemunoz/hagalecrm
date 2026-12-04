@@ -19,7 +19,7 @@ Las imágenes se construyen siempre desde la raíz del repo (`context: .`).
 
 | Comando | Qué hace |
 |---|---|
-| `pnpm db:up` | Solo MongoDB en Docker, para usar con `pnpm dev` |
+| `pnpm db:up` | MongoDB y Redis en Docker, para usar con `pnpm dev` |
 | `pnpm db:down` | Apaga los contenedores |
 | `pnpm stack:up` | Construye y levanta mongo + api (`:3000`) + web (`:8080`) como en producción |
 | `pnpm stack:down` | Apaga el stack |
@@ -28,13 +28,14 @@ Las imágenes se construyen siempre desde la raíz del repo (`context: .`).
 
 ## Railway
 
-Un proyecto `hagalecrm` con los entornos `staging` y `production` y tres servicios:
+Un proyecto `hagalecrm` con el entorno `production` y cuatro servicios (`staging` se crea cuando haga falta):
 
 | Servicio | Origen | Dominio en producción | Notas |
 |---|---|---|---|
 | `web` | `infrastructure/docker/web.Dockerfile` | `app.hagalecrm.com` | Puerto 8080, healthcheck `/` |
 | `api` | `infrastructure/docker/api.Dockerfile` | `api.hagalecrm.com` | Puerto 3000, healthcheck `/health` |
-| `mongo` | Base de datos administrada de Railway (imagen de Mongo con volumen) | ninguno | Solo red privada; la API usa `MONGO_URL` |
+| `mongo` | Plantilla MongoDB de Railway (imagen `mongo:8.0` con volumen) | ninguno | Solo red privada; la API usa `${{mongo.MONGO_URL}}`. Backup mensual |
+| `redis` | Plantilla Redis de Railway (con volumen) | ninguno | Solo red privada; la API usa `${{redis.REDIS_URL}}`. Cache, rate limit y, desde F6, colas |
 
 Cada servicio solo se redespliega si cambian sus archivos (`watchPatterns`).
 
@@ -50,8 +51,8 @@ Requiere haber iniciado sesión con `pnpm --filter @hagalecrm/railway exec railw
 ### Primera vez
 
 1. Repo en GitHub con la rama `master` (`REPOSITORY` y `BRANCH` en `railway.ts`).
-2. Proyecto `hagalecrm` en Railway, conectado a GitHub, con los entornos `staging` y `production`.
-3. `pnpm infra:plan` y luego `pnpm infra:apply` en cada entorno.
+2. Proyecto `hagalecrm` en Railway, conectado a GitHub.
+3. `pnpm infra:plan` y luego `pnpm infra:apply`.
 4. Cargar los secretos en el dashboard (la configuración los deja como `preserve()` para que nunca estén en el código):
 
 | Servicio | Variable | Valor |
@@ -64,4 +65,4 @@ Requiere haber iniciado sesión con `pnpm --filter @hagalecrm/railway exec railw
 
 5. Dominios: Railway entrega un registro CNAME para `app` y otro para `api`. Se crean en el DNS de Hostinger.
 6. Webhook de Clerk: `https://api.hagalecrm.com/webhooks/clerk` con los eventos `user.created`, `user.updated` y `user.deleted`.
-7. Backups: activar los backups diarios del volumen de `mongo` en el dashboard.
+7. Backups: `mongo` tiene backup mensual del volumen (se configura en el dashboard o con el conector de Railway).

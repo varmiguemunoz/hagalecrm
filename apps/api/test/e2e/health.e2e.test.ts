@@ -15,9 +15,9 @@ describe('GET /health', () => {
     await closeTestApp(app)
   })
 
-  it('answers without a session and reports the database as up', async () => {
+  it('answers without a session and reports every dependency as up', async () => {
     const response = await request(app.getHttpServer()).get('/health').expect(200)
 
-    expect(healthSchema.parse(response.body)).toEqual({ status: 'ok', database: 'up' })
+    expect(healthSchema.parse(response.body)).toEqual({ status: 'ok', database: 'up', cache: 'up' })
   })
 })

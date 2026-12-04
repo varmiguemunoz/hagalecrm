@@ -18,6 +18,9 @@
 	@hashedAssets path /assets/*
 	header @hashedAssets Cache-Control "public, max-age=31536000, immutable"
 
+	@everythingElse not path /assets/*
+	header @everythingElse Cache-Control "no-cache"
+
 	try_files {path} /index.html
 	file_server
 }

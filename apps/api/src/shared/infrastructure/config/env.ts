@@ -7,6 +7,7 @@ const envSchema = z.object({
   FRONTEND_URL: z.url(),
   MONGODB_URI: z.string().min(1),
   MONGODB_DB_NAME: z.string().min(1).default('hagalecrm'),
+  REDIS_URL: z.string().min(1),
   CLERK_SECRET_KEY: z.string().startsWith('sk_'),
   CLERK_WEBHOOK_SIGNING_SECRET: z.string().min(1),
 })

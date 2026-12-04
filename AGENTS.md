@@ -14,7 +14,7 @@ Commercial CRM for Ali Muñoz Advisory and its clients: leads, pipeline, activit
 ## Commands (from the root)
 
 - `pnpm dev` · `pnpm build` · `pnpm typecheck` · `pnpm lint` · `pnpm format`
-- `pnpm test` (unit) · `pnpm test:e2e` (API against MongoDB in memory) · `pnpm test:browser` (Playwright against the stack)
+- `pnpm test` (unit) · `pnpm test:e2e` (API against MongoDB and Redis in memory) · `pnpm test:browser` (Playwright against the stack)
 - `pnpm db:up` · `pnpm db:down` · `pnpm stack:up` · `pnpm stack:down`
 - `pnpm infra:plan` · `pnpm infra:apply` (Railway)
 - One package: `pnpm --filter @hagalecrm/web <script>`

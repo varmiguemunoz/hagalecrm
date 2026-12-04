@@ -1,4 +1,4 @@
-import { defineRailway, github, mongo, preserve, project, service } from 'railway/iac'
+import { defineRailway, github, mongo, preserve, project, redis, service } from 'railway/iac'
 
 const REPOSITORY = 'varmiguemunoz/hagalecrm'
 const BRANCH = 'master'
@@ -14,6 +14,7 @@ export default defineRailway((context) => {
   const isProduction = context.isEnvironment('production')
 
   const database = mongo('mongo', { volume: { sizeMB: 5120 } })
+  const cache = redis('redis')
 
   const api = service('api', {
     source: github(REPOSITORY, { branch: BRANCH, checkSuites: true }),
@@ -33,6 +34,7 @@ export default defineRailway((context) => {
       PORT: String(API_PORT),
       MONGODB_URI: database.env.MONGO_URL,
       MONGODB_DB_NAME: 'hagalecrm',
+      REDIS_URL: cache.env.REDIS_URL,
       FRONTEND_URL: isProduction ? `https://${APP_DOMAIN}` : preserve(),
       CLERK_SECRET_KEY: preserve(),
       CLERK_WEBHOOK_SIGNING_SECRET: preserve(),
@@ -59,5 +61,5 @@ export default defineRailway((context) => {
     },
   })
 
-  return project('hagalecrm', { resources: [web, api, database] })
+  return project('hagalecrm', { resources: [web, api, database, cache] })
 })

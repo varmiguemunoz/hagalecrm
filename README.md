@@ -16,7 +16,7 @@ pnpm dev
 | Comando | Qué hace |
 |---|---|
 | `pnpm test` | Pruebas unitarias |
-| `pnpm test:e2e` | Pruebas e2e de la API con MongoDB en memoria |
+| `pnpm test:e2e` | Pruebas e2e de la API con MongoDB y Redis en memoria |
 | `pnpm stack:up` | Todo el stack en Docker, como en producción |
 | `pnpm test:browser` | Pruebas de Playwright contra el stack |
 

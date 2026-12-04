@@ -1,30 +1,48 @@
-import type { Health } from '@hagalecrm/shared'
-import { Controller, Get, ServiceUnavailableException } from '@nestjs/common'
+import type { DependencyStatus, Health } from '@hagalecrm/shared'
+import { Controller, Get, Inject, ServiceUnavailableException } from '@nestjs/common'
 import { InjectConnection } from '@nestjs/mongoose'
 import { SkipThrottle } from '@nestjs/throttler'
+import type { Redis } from 'ioredis'
 import type { Connection } from 'mongoose'
 import { Public } from '@/shared/infrastructure/http/auth.decorators'
+import { isRedisReady, REDIS_CLIENT } from '@/shared/infrastructure/redis/redis.client'
 
 @Public()
 @SkipThrottle()
 @Controller('health')
 export class HealthController {
-  constructor(@InjectConnection() private readonly connection: Connection) {}
+  constructor(
+    @InjectConnection() private readonly connection: Connection,
+    @Inject(REDIS_CLIENT) private readonly redis: Redis,
+  ) {}
 
   @Get()
   async check(): Promise<Health> {
-    const isDatabaseUp = await this.pingDatabase()
-    if (!isDatabaseUp) throw new ServiceUnavailableException({ status: 'down', database: 'down' } satisfies Health)
+    const [database, cache] = await Promise.all([this.databaseStatus(), this.cacheStatus()])
+    const isHealthy = database === 'up' && cache === 'up'
+    const health: Health = { status: isHealthy ? 'ok' : 'down', database, cache }
 
-    return { status: 'ok', database: 'up' }
+    if (!isHealthy) throw new ServiceUnavailableException(health)
+    return health
   }
 
-  private async pingDatabase() {
+  private async databaseStatus(): Promise<DependencyStatus> {
     try {
       await this.connection.db?.admin().ping()
-      return this.connection.readyState === 1
+      return this.connection.readyState === 1 ? 'up' : 'down'
     } catch {
-      return false
+      return 'down'
+    }
+  }
+
+  private async cacheStatus(): Promise<DependencyStatus> {
+    if (!isRedisReady(this.redis)) return 'down'
+
+    try {
+      await this.redis.ping()
+      return 'up'
+    } catch {
+      return 'down'
     }
   }
 }

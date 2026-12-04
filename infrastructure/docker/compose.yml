@@ -14,6 +14,19 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   api:
     profiles: [stack]
     build:
@@ -23,11 +36,14 @@ services:
     environment:
       PORT: 3000
       MONGODB_URI: mongodb://mongo:27017
+      REDIS_URL: redis://redis:6379
       FRONTEND_URL: http://localhost:8080
     ports:
       - "3000:3000"
     depends_on:
       mongo:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
@@ -53,3 +69,4 @@ services:
 
 volumes:
   mongo-data:
+  redis-data:

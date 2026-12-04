@@ -6,3 +6,4 @@ allowBuilds:
   '@railway/cli': true
   '@swc/core': true
   mongodb-memory-server: false
+  redis-memory-server: false

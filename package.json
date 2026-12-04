@@ -15,7 +15,7 @@
     "test": "turbo run test",
     "test:e2e": "turbo run test:e2e",
     "test:browser": "turbo run test:browser",
-    "db:up": "docker compose -f infrastructure/docker/compose.yml up -d mongo --wait",
+    "db:up": "docker compose -f infrastructure/docker/compose.yml up -d mongo redis --wait",
     "db:down": "docker compose -f infrastructure/docker/compose.yml down",
     "stack:up": "docker compose -f infrastructure/docker/compose.yml --env-file apps/web/.env --profile stack up -d --build --wait",
     "stack:down": "docker compose -f infrastructure/docker/compose.yml --profile stack down",
