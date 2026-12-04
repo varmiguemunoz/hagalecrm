@@ -1,0 +1,65 @@
+@layer theme, base, clerk, components, utilities;
+
+@import 'tailwindcss';
+@import './modules/core/design-system/fonts.css';
+@import './modules/core/design-system/tokens.css';
+@import './modules/core/design-system/overlays.css';
+
+@layer base {
+  html {
+    font-family: var(--app-font-body);
+    background: var(--app-paper);
+    color: var(--app-ink);
+    accent-color: var(--app-accent);
+    caret-color: var(--app-accent);
+    scrollbar-color: var(--app-line-strong) transparent;
+    -webkit-font-smoothing: antialiased;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  ::selection {
+    background: var(--app-accent);
+    color: var(--app-accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--app-focus-ring);
+    outline-offset: 2px;
+  }
+
+  [data-surface='rail'] :focus-visible {
+    outline-color: var(--app-rail-ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+@keyframes progress {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 300% 0;
+  }
+}

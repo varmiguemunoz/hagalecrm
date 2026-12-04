@@ -1,0 +1,37 @@
+import { Module } from '@nestjs/common'
+import { APP_GUARD } from '@nestjs/core'
+import { MongooseModule } from '@nestjs/mongoose'
+import { EnsureUser } from '@/modules/auth/application/ensure-user'
+import { SyncUser } from '@/modules/auth/application/sync-user'
+import { IDENTITY_PROVIDER, type IdentityProvider } from '@/modules/auth/domain/identity-provider'
+import { SESSION_VERIFIER } from '@/modules/auth/domain/session-verifier'
+import { USER_REPOSITORY, type UserRepository } from '@/modules/auth/domain/user.repository'
+import { ClerkIdentityProvider } from './clerk/clerk-identity.provider'
+import { ClerkSessionVerifier } from './clerk/clerk-session.verifier'
+import { ClerkAuthGuard } from './http/clerk-auth.guard'
+import { ClerkWebhookController } from './http/clerk-webhook.controller'
+import { MeController } from './http/me.controller'
+import { MongoUserRepository } from './persistence/mongo-user.repository'
+import { USER_MODEL, UserSchema } from './persistence/user.schema'
+
+@Module({
+  imports: [MongooseModule.forFeature([{ name: USER_MODEL, schema: UserSchema }])],
+  controllers: [MeController, ClerkWebhookController],
+  providers: [
+    { provide: APP_GUARD, useClass: ClerkAuthGuard },
+    { provide: USER_REPOSITORY, useClass: MongoUserRepository },
+    { provide: IDENTITY_PROVIDER, useClass: ClerkIdentityProvider },
+    { provide: SESSION_VERIFIER, useClass: ClerkSessionVerifier },
+    {
+      provide: EnsureUser,
+      inject: [USER_REPOSITORY, IDENTITY_PROVIDER],
+      useFactory: (users: UserRepository, identityProvider: IdentityProvider) => new EnsureUser(users, identityProvider),
+    },
+    {
+      provide: SyncUser,
+      inject: [USER_REPOSITORY],
+      useFactory: (users: UserRepository) => new SyncUser(users),
+    },
+  ],
+})
+export class AuthModule {}

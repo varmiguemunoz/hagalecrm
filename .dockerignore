@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.turbo
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.github
+**/.claude
+**/.agents
+**/.opencode
+**/.impeccable
+docs
+infrastructure/railway

@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-28T23:59:00Z",
+  "title": "Design System: Starter",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "stamp-lift",
+        "value": "drop-shadow(0 1px 2px oklch(0.24 0.035 262 / 0.18))",
+        "purpose": "Lift under the perforated stamp outline."
+      },
+      {
+        "name": "modal",
+        "value": "0 12px 40px oklch(0.24 0.035 262 / 0.18)",
+        "purpose": "Modal dialogs."
+      }
+    ],
+    "motion": [
+      {
+        "name": "overlay",
+        "value": "180ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Modal and drawer entry/exit."
+      },
+      {
+        "name": "control",
+        "value": "150ms",
+        "purpose": "Color transitions on buttons and nav items."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ],
+    "themes": [
+      {
+        "name": "cardroom",
+        "default": true,
+        "layout": "rail",
+        "fonts": "Alfa Slab One / Fira Sans / Fira Mono / Jersey 15"
+      },
+      {
+        "name": "arcade",
+        "layout": "rail",
+        "fonts": "Jersey 15 / Fira Sans / Fira Mono / Jersey 15"
+      },
+      {
+        "name": "tobacco",
+        "layout": "topbar",
+        "fonts": "Departure Mono / Montserrat / Departure Mono / Departure Mono"
+      },
+      {
+        "name": "noir",
+        "layout": "topbar",
+        "fonts": "Bebas Neue / Montserrat / Fira Mono / Bebas Neue"
+      },
+      {
+        "name": "postal",
+        "layout": "rail",
+        "fonts": "Public Sans"
+      }
+    ]
+  },
+  "narrative": {
+    "northStar": "The Prepaid Counter",
+    "overview": "Credits printed like postage on a quiet, exact working app. Ultramarine rail, vermilion action, cool paper ground.",
+    "keyCharacteristics": [
+      "Perforated stamp for balance and packs",
+      "Numeral role for all amounts",
+      "Five JSON themes (cardroom default, arcade, tobacco, noir, postal) applied as --app-* variables"
+    ]
+  }
+}

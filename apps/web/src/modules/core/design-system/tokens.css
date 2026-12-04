@@ -1,0 +1,69 @@
+@theme inline {
+  --color-*: initial;
+  --font-*: initial;
+
+  --font-display: var(--app-font-display);
+  --font-sans: var(--app-font-body);
+  --font-label: var(--app-font-label);
+  --font-numeral: var(--app-font-numeral);
+  --radius-ui: var(--app-radius);
+
+  --text-page-title: var(--app-type-page-title);
+  --text-page-title--line-height: 1.05;
+  --text-section-title: var(--app-type-section-title);
+  --text-section-title--line-height: 1.2;
+  --text-label: var(--app-type-label);
+  --text-label--line-height: 1.4;
+  --text-numeral-lg: var(--app-type-numeral-large);
+  --text-numeral-lg--line-height: 1;
+  --text-numeral-sm: var(--app-type-numeral-small);
+  --text-numeral-sm--line-height: 1;
+
+  --color-paper: var(--app-paper);
+  --color-surface: var(--app-surface);
+  --color-sunken: var(--app-sunken);
+  --color-ink: var(--app-ink);
+  --color-muted: var(--app-muted);
+  --color-line: var(--app-line);
+  --color-line-strong: var(--app-line-strong);
+
+  --color-rail: var(--app-rail);
+  --color-rail-raised: var(--app-rail-raised);
+  --color-rail-ink: var(--app-rail-ink);
+  --color-rail-muted: var(--app-rail-muted);
+
+  --color-accent: var(--app-accent);
+  --color-accent-hover: var(--app-accent-hover);
+  --color-accent-ink: var(--app-accent-ink);
+  --color-accent-soft: var(--app-accent-soft);
+
+  --color-success: var(--app-success);
+  --color-success-soft: var(--app-success-soft);
+  --color-warning: var(--app-warning);
+  --color-warning-soft: var(--app-warning-soft);
+  --color-danger: var(--app-danger);
+  --color-danger-soft: var(--app-danger-soft);
+
+  --color-stamp-1: var(--app-stamp-1);
+  --color-stamp-2: var(--app-stamp-2);
+  --color-stamp-3: var(--app-stamp-3);
+}
+
+@utility title-display {
+  font-family: var(--app-font-display);
+  font-weight: var(--app-type-display-weight);
+  letter-spacing: var(--app-type-display-tracking);
+}
+
+@utility label-text {
+  font-family: var(--app-font-label);
+  font-size: var(--app-type-label);
+  letter-spacing: var(--app-type-label-tracking);
+  text-transform: uppercase;
+}
+
+@utility numeric {
+  font-family: var(--app-font-numeral);
+  font-weight: var(--app-type-numeral-weight);
+  font-variant-numeric: tabular-nums;
+}

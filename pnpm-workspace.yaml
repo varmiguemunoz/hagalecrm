@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+  - infrastructure/railway
+allowBuilds:
+  '@railway/cli': true
+  '@swc/core': true
+  mongodb-memory-server: false

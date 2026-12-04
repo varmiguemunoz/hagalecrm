@@ -1,0 +1,31 @@
+import { AppName } from '@/modules/core/components/shell/AppName'
+import { NavigationLink } from '@/modules/core/components/shell/NavigationLink'
+import type { ShellProps } from '@/modules/core/components/shell/types'
+import { useT } from '@/modules/core/lib/i18n'
+import { coreMessages } from '@/modules/core/messages'
+
+interface VerticalNavigationProps extends ShellProps {
+  onNavigate?: () => void
+}
+
+export function VerticalNavigation({ navigationItems, account, onNavigate }: VerticalNavigationProps) {
+  const t = useT(coreMessages)
+
+  return (
+    <div data-surface="rail" className="flex h-full flex-col gap-8 bg-rail px-4 py-6 text-rail-ink">
+      <AppName onClick={onNavigate} />
+
+      <nav aria-label={t('navigation')} className="flex-1">
+        <ul className="flex flex-col gap-1">
+          {navigationItems.map((item) => (
+            <li key={item.path}>
+              <NavigationLink item={item} onClick={onNavigate} />
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="flex items-center justify-between gap-2 border-t border-rail-raised pt-4">{account}</div>
+    </div>
+  )
+}
