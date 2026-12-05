@@ -1,7 +1,7 @@
 import {
-  type InviteMember,
   invitationPreviewSchema,
-  pendingInvitationSchema,
+  type InviteMembers,
+  inviteMembersResultSchema,
   type Role,
   teamSchema,
   workspaceRefSchema,
@@ -19,9 +19,9 @@ export const teamService = {
     return teamSchema.parse(response.data)
   },
 
-  invite: async (workspace: WorkspaceRef, invitation: InviteMember) => {
-    const response = await http.post(`${teamPath(workspace)}/invitations`, invitation)
-    return pendingInvitationSchema.parse(response.data)
+  inviteMany: async (workspace: WorkspaceRef, batch: InviteMembers) => {
+    const response = await http.post(`${teamPath(workspace)}/invitations/batch`, batch)
+    return inviteMembersResultSchema.parse(response.data).results
   },
 
   revokeInvitation: async (workspace: WorkspaceRef, invitationId: string) => {

@@ -1,7 +1,9 @@
 import type { IntakeEventFilter, IntakeEventRepository } from '@/modules/intake/domain/intake-event'
 import type { IntakeKeys } from '@/modules/intake/domain/intake-keys'
-import type { IntegrationRepository } from '@/modules/intake/domain/integration'
+import type { IntegrationRepository, WebhookSettings } from '@/modules/intake/domain/integration'
+import type { LeadIntake } from '@/modules/intake/domain/lead-intake'
 import type { AuditLog } from '@/shared/domain/audit-log'
+import { DomainError } from '@/shared/domain/domain-error'
 
 export class RotateIntakeKey {
   constructor(
@@ -38,5 +40,37 @@ export class ListIntakeEvents {
 
   async execute(crmId: string, filter: IntakeEventFilter) {
     return this.events.list(crmId, filter)
+  }
+}
+
+export class SaveWebhookSettings {
+  constructor(
+    private readonly integrations: IntegrationRepository,
+    private readonly leads: LeadIntake,
+    private readonly auditLog: AuditLog,
+  ) {}
+
+  async execute(crmId: string, actorId: string, settings: WebhookSettings) {
+    await this.assertOwnerBelongs(crmId, settings.defaultOwnerId)
+    const integration = await this.integrations.saveSettings(crmId, settings)
+    if (!integration) throw new DomainError('CONFLICT', 'Create the webhook key first', { reason: 'webhook_not_configured' })
+
+    await this.auditLog.record({
+      organizationId: crmId,
+      actorId,
+      action: 'intake.settings_saved',
+      entityType: 'integration',
+      entityId: crmId,
+      changes: { ...settings },
+    })
+    return integration
+  }
+
+  private async assertOwnerBelongs(crmId: string, ownerId: string | null) {
+    if (!ownerId) return
+    const members = await this.leads.members(crmId)
+    if (!members.some((member) => member.userId === ownerId)) {
+      throw new DomainError('INVALID', 'The owner is not part of this CRM', { reason: 'unknown_owner' })
+    }
   }
 }

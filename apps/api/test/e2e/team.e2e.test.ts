@@ -1,4 +1,11 @@
-import { apiErrorSchema, invitationPreviewSchema, meSchema, teamSchema, workspaceRefSchema } from '@hagalecrm/shared'
+import {
+  inviteMembersResultSchema,
+  apiErrorSchema,
+  invitationPreviewSchema,
+  meSchema,
+  teamSchema,
+  workspaceRefSchema,
+} from '@hagalecrm/shared'
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -141,14 +148,60 @@ describe('Teams and invitations', () => {
     it('lets the agency manage the users of its client CRMs', async () => {
       const team = teamSchema.parse((await as('amy').get(`/crms/${clientCrm.id}/team`).expect(200)).body)
 
-      expect(team.members.map((member) => [member.userId, member.role])).toEqual([
-        ['carl', 'admin'],
-        ['sam', 'seller'],
+      expect(team.members.map((member) => [member.userId, member.role, member.source])).toEqual([
+        ['amy', 'owner', 'agency'],
+        ['carl', 'admin', 'direct'],
+        ['sam', 'seller', 'direct'],
       ])
+    })
+
+    it('leaves the agency people out of reach from the CRM page', async () => {
+      await as('carl').delete(`/crms/${clientCrm.id}/team/members/amy`).expect(404)
+      const response = await as('carl')
+        .post(`/crms/${clientCrm.id}/team/invitations`, { email: 'amy@example.com', role: 'seller', language: 'es' })
+        .expect(409)
+
+      expect(reasonOf(response.body)).toBe('already_member')
     })
 
     it('keeps the user list away from sellers', async () => {
       await as('sam').get(`/crms/${clientCrm.id}/team`).expect(403)
+    })
+
+    it('invites several people at once and reports each one', async () => {
+      const invitations = [
+        { email: 'ines@example.com', role: 'seller' },
+        { email: 'sam@example.com', role: 'seller' },
+        { email: 'olga@example.com', role: 'admin' },
+      ]
+      const response = await as('carl').post(`/crms/${clientCrm.id}/team/invitations/batch`, { invitations, language: 'es' }).expect(201)
+
+      expect(inviteMembersResultSchema.parse(response.body).results).toEqual([
+        { email: 'ines@example.com', outcome: 'sent' },
+        { email: 'sam@example.com', outcome: 'already_member' },
+        { email: 'olga@example.com', outcome: 'sent' },
+      ])
+      const team = teamSchema.parse((await as('carl').get(`/crms/${clientCrm.id}/team`).expect(200)).body)
+      expect(team.invitations.map((invitation) => invitation.email).sort()).toEqual(['ines@example.com', 'olga@example.com'])
+    })
+
+    it('sends nothing when the batch repeats an email or brings a wrong role', async () => {
+      const sentBefore = emails.sent.length
+      const repeated = [
+        { email: 'paz@example.com', role: 'seller' },
+        { email: 'PAZ@example.com', role: 'admin' },
+      ]
+      await as('carl').post(`/crms/${clientCrm.id}/team/invitations/batch`, { invitations: repeated, language: 'es' }).expect(400)
+      const wrongRole = [
+        { email: 'paz@example.com', role: 'seller' },
+        { email: 'rui@example.com', role: 'owner' },
+      ]
+      const response = await as('carl')
+        .post(`/crms/${clientCrm.id}/team/invitations/batch`, { invitations: wrongRole, language: 'es' })
+        .expect(400)
+
+      expect(reasonOf(response.body)).toBe('role_mismatch')
+      expect(emails.sent.length).toBe(sentBefore)
     })
 
     it('rejects agency roles inside a CRM', async () => {

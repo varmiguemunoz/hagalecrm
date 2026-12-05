@@ -26,7 +26,7 @@ export class NotificationEvents {
 
   async newLead({ crmId, leadId, leadName, actorId }: LeadEvent) {
     const { newLeadRecipients } = await this.settings.get(crmId)
-    const userIds = newLeadRecipients ?? (await this.directory.crmAdminIds(crmId))
+    const userIds = newLeadRecipients ?? (await this.directory.defaultRecipientIds(crmId))
     await this.notifyUsers.execute({
       crmId,
       userIds,

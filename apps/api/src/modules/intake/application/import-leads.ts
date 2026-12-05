@@ -1,3 +1,4 @@
+import { chooseOwner } from '@/modules/intake/domain/lead-owner'
 import { readLeadPayload } from '@/modules/intake/domain/lead-payload'
 import type { LeadIntake } from '@/modules/intake/domain/lead-intake'
 import type { AuditLog } from '@/shared/domain/audit-log'
@@ -25,6 +26,7 @@ export class ImportLeads {
 
   async execute({ crmId, actorId, firstRowNumber, rows }: ImportLeadsCommand) {
     const results: ImportRowResult[] = []
+    const members = await this.leads.members(crmId)
 
     for (const [index, row] of rows.entries()) {
       const rowNumber = firstRowNumber + index
@@ -33,7 +35,9 @@ export class ImportLeads {
         results.push({ rowNumber, status: 'error', leadId: null, error: reading.problem })
         continue
       }
-      const result = await takeLead(this.leads, { crmId, actorId, origin: 'csv', fields: reading.fields, noteDuplicates: false })
+      const fields = { ...reading.fields, ownerId: chooseOwner(members, reading.extras.ownerEmail, null) }
+      const result = await takeLead(this.leads, { crmId, actorId, origin: 'csv', fields, noteDuplicates: false })
+      if (reading.extras.note && result.status === 'created') await this.leads.addNote(crmId, result.leadId, reading.extras.note)
       results.push({ rowNumber, ...result, error: null })
     }
 

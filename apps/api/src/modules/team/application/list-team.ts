@@ -1,12 +1,11 @@
-import type { MemberSince } from '@/modules/organizations/domain/membership'
-import type { MembershipRepository } from '@/modules/organizations/domain/membership.repository'
+import type { WorkspaceMember, WorkspaceMembers } from '@/modules/organizations/domain/workspace-members'
 import { currentStatus, type Invitation } from '@/modules/team/domain/invitation'
 import type { InvitationRepository } from '@/modules/team/domain/invitation.repository'
 import type { TeamDirectory, TeamPerson } from '@/modules/team/domain/team-directory'
 
 export interface TeamMemberView {
   person: TeamPerson
-  membership: MemberSince
+  membership: WorkspaceMember
 }
 
 export interface TeamInvitationView {
@@ -20,13 +19,13 @@ function unknownPerson(userId: string): TeamPerson {
 
 export class ListTeam {
   constructor(
-    private readonly memberships: MembershipRepository,
+    private readonly members: WorkspaceMembers,
     private readonly invitations: InvitationRepository,
     private readonly directory: TeamDirectory,
   ) {}
 
   async execute(organizationId: string) {
-    const memberships = await this.memberships.listByOrganization(organizationId)
+    const memberships = await this.members.list(organizationId)
     const people = await this.directory.findPeople(memberships.map((membership) => membership.userId))
     const pending = await this.invitations.listPending(organizationId)
     const now = new Date()

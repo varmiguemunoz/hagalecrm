@@ -16,6 +16,8 @@ import { UpdateAgencyCrm } from '@/modules/organizations/application/update-agen
 import { CRM_AGREEMENT_REPOSITORY, type CrmAgreementRepository } from '@/modules/organizations/domain/crm-agreement.repository'
 import { LAST_CONTEXT_REPOSITORY, type LastContextRepository } from '@/modules/organizations/domain/last-context.repository'
 import { MEMBERSHIP_REPOSITORY, type MembershipRepository } from '@/modules/organizations/domain/membership.repository'
+import { WORKSPACE_MEMBERS } from '@/modules/organizations/domain/workspace-members'
+import { MembershipWorkspaceMembers } from './membership-workspace.members'
 import { ORGANIZATION_REPOSITORY, type OrganizationRepository } from '@/modules/organizations/domain/organization.repository'
 import { AUDIT_LOG, type AuditLog } from '@/shared/domain/audit-log'
 import { AgencyAccessGuard } from './http/access/agency-access.guard'
@@ -54,6 +56,12 @@ const agreementPorts = [ORGANIZATION_REPOSITORY, CRM_AGREEMENT_REPOSITORY, AUDIT
     { provide: MEMBERSHIP_REPOSITORY, useClass: MongoMembershipRepository },
     { provide: LAST_CONTEXT_REPOSITORY, useClass: MongoLastContextRepository },
     { provide: CRM_AGREEMENT_REPOSITORY, useClass: MongoCrmAgreementRepository },
+    {
+      provide: WORKSPACE_MEMBERS,
+      inject: [ORGANIZATION_REPOSITORY, MEMBERSHIP_REPOSITORY],
+      useFactory: (organizations: OrganizationRepository, memberships: MembershipRepository) =>
+        new MembershipWorkspaceMembers(organizations, memberships),
+    },
     {
       provide: ResolveAgencyAccess,
       inject: repositories,
@@ -137,6 +145,7 @@ const agreementPorts = [ORGANIZATION_REPOSITORY, CRM_AGREEMENT_REPOSITORY, AUDIT
   exports: [
     ORGANIZATION_REPOSITORY,
     MEMBERSHIP_REPOSITORY,
+    WORKSPACE_MEMBERS,
     CRM_AGREEMENT_REPOSITORY,
     ResolveAgencyAccess,
     ResolveCrmAccess,

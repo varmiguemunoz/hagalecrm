@@ -9,19 +9,18 @@ import {
 } from '@hagalecrm/shared'
 import { http } from '@/modules/core/lib/http'
 
-export const CRMS_PAGE_SIZE = 20
-
 export interface CrmListFilter {
   search: string
   page: number
+  pageSize: number
 }
 
 const crmsPath = (agencyId: string) => `/agencies/${agencyId}/crms`
 const crmPath = (agencyId: string, crmId: string) => `${crmsPath(agencyId)}/${crmId}`
 
 export const agencyCrmsService = {
-  list: async (agencyId: string, { search, page }: CrmListFilter) => {
-    const params = { page, pageSize: CRMS_PAGE_SIZE, search: search || undefined }
+  list: async (agencyId: string, { search, page, pageSize }: CrmListFilter) => {
+    const params = { page, pageSize, search: search || undefined }
     const response = await http.get(crmsPath(agencyId), { params })
     return agencyCrmPageSchema.parse(response.data)
   },

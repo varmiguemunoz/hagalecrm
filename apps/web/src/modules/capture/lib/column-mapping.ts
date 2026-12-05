@@ -2,7 +2,9 @@ export const LEAD_COLUMNS = ['name', 'company', 'phone', 'email', 'city', 'sourc
 export type LeadColumn = (typeof LEAD_COLUMNS)[number]
 export type ColumnTarget = LeadColumn | 'attribute' | 'ignore'
 
-const ALIASES: Record<LeadColumn, string[]> = {
+export const MAX_IMPORT_ROWS = 10_000
+
+export const COLUMN_ALIASES: Record<LeadColumn, string[]> = {
   name: ['name', 'nombre', 'full_name', 'nombre_completo', 'cliente', 'contacto'],
   company: ['company', 'empresa', 'negocio'],
   phone: ['phone', 'telefono', 'tel', 'celular', 'whatsapp', 'movil', 'mobile'],
@@ -26,7 +28,7 @@ export function guessTargets(headers: string[]): ColumnTarget[] {
 
   return headers.map((header) => {
     const normalized = normalizeHeader(header)
-    const column = LEAD_COLUMNS.find((candidate) => !taken.has(candidate) && ALIASES[candidate].includes(normalized))
+    const column = LEAD_COLUMNS.find((candidate) => !taken.has(candidate) && COLUMN_ALIASES[candidate].includes(normalized))
     if (!column) return 'attribute'
     taken.add(column)
     return column

@@ -42,3 +42,24 @@ describe('readLeadPayload', () => {
     expect(readLeadPayload({ email: 'ana@example.com' }).fields?.name).toBe('ana@example.com')
   })
 })
+
+describe('webhook extras', () => {
+  it('reads owner, value, currency, message and any additional data', () => {
+    const reading = readLeadPayload({
+      nombre: 'Laura Gómez',
+      telefono: '3001112233',
+      responsable: 'Pedro@Example.com',
+      valor: '2.500.000',
+      moneda: 'cop',
+      mensaje: 'Busco apartamento para enero',
+      datos_adicionales: { mascotas: '2', fecha_mudanza: '2027-01-15' },
+    })
+
+    expect(reading.extras).toEqual({ ownerEmail: 'pedro@example.com', note: 'Busco apartamento para enero' })
+    expect(reading.fields).toMatchObject({
+      valueCents: 250_000_000,
+      currency: 'COP',
+      attributes: { mascotas: '2', fecha_mudanza: '2027-01-15' },
+    })
+  })
+})

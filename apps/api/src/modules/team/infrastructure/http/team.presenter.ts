@@ -11,6 +11,7 @@ export function toTeam({ members, invitations }: { members: TeamMemberView[]; in
       email: person.email,
       imageUrl: person.imageUrl,
       role: membership.role,
+      source: membership.source,
       joinedAt: membership.joinedAt.toISOString(),
     })),
     invitations: invitations.map(({ invitation, isExpired }) => toPendingInvitation(invitation, isExpired)),

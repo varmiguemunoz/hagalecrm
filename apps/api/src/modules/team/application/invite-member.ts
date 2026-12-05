@@ -1,6 +1,6 @@
 import type { Role } from '@/modules/organizations/domain/membership'
-import type { MembershipRepository } from '@/modules/organizations/domain/membership.repository'
 import type { Organization } from '@/modules/organizations/domain/organization'
+import type { WorkspaceMembers } from '@/modules/organizations/domain/workspace-members'
 import { type InvitationLanguage, invitationExpiry, normalizeEmail } from '@/modules/team/domain/invitation'
 import type { InvitationNotifier } from '@/modules/team/domain/invitation-notifier'
 import type { InvitationTokens } from '@/modules/team/domain/invitation-token'
@@ -19,7 +19,7 @@ export interface InviteMemberCommand {
 }
 
 export interface InviteMemberPorts {
-  memberships: MembershipRepository
+  members: WorkspaceMembers
   invitations: InvitationRepository
   tokens: InvitationTokens
   notifier: InvitationNotifier
@@ -70,7 +70,7 @@ export class InviteMember {
   }
 
   private async assertIsNotMember(organizationId: string, email: string) {
-    const members = await this.ports.memberships.listByOrganization(organizationId)
+    const members = await this.ports.members.list(organizationId)
     const people = await this.ports.directory.findPeople(members.map((member) => member.userId))
     const isMember = people.some((person) => person.email !== null && normalizeEmail(person.email) === email)
     if (isMember) throw new DomainError('CONFLICT', 'This person is already part of the team', { reason: 'already_member' })

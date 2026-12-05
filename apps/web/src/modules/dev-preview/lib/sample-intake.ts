@@ -1,4 +1,4 @@
-import type { IntakeEventPage } from '@hagalecrm/shared'
+import type { IntakeEventPage, WebhookIntegration } from '@hagalecrm/shared'
 
 export const sampleIntakeEvents: IntakeEventPage = {
   items: [
@@ -30,4 +30,12 @@ export const sampleIntakeEvents: IntakeEventPage = {
   page: 1,
   pageSize: 25,
   total: 3,
+}
+
+export const sampleWebhook: WebhookIntegration = {
+  isConfigured: true,
+  keyPrefix: 'hk_3f9a2c',
+  rotatedAt: '2026-12-01T15:00:00.000Z',
+  lastReceivedAt: '2026-12-04T19:42:00.000Z',
+  settings: { defaultOwnerId: null, defaultSource: 'dForms', defaultCampaign: null },
 }

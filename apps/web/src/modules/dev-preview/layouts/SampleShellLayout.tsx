@@ -1,6 +1,6 @@
 import { WithSampleData } from '@/modules/dev-preview/components/WithSampleData'
 import { sampleAgency, sampleClientCrm } from '@/modules/dev-preview/lib/sample-workspaces'
-import { LuBuilding2, LuColumns3, LuFileText, LuInbox, LuListChecks, LuRadioTower, LuSettings, LuUsers } from 'react-icons/lu'
+import { LuBuilding2, LuColumns3, LuFileText, LuInbox, LuListChecks, LuRadioTower, LuUsers } from 'react-icons/lu'
 import { WorkspaceShell } from '@/modules/workspaces/components/WorkspaceShell'
 import { useOverviewItem } from '@/modules/workspaces/hooks/useOverviewItem'
 
@@ -36,7 +36,6 @@ export function SampleCrmShell() {
           { path: '/dev/preview/crm/capture', label: 'Captura', icon: <LuRadioTower /> },
           { path: '/dev/preview/crm/users', label: 'Usuarios', icon: <LuUsers /> },
           { path: '/dev/preview/crm/agreement', label: 'Acuerdo', icon: <LuFileText /> },
-          { path: '/dev/preview/crm/settings', label: 'Configuración', icon: <LuSettings /> },
         ]}
       />
     </WithSampleData>

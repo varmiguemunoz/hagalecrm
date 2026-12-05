@@ -13,7 +13,7 @@ import { UpdateLead } from '@/modules/leads/application/update-lead'
 import { CRM_PEOPLE, type CrmPeople } from '@/modules/leads/domain/crm-people'
 import { LEAD_REPOSITORY, type LeadRepository } from '@/modules/leads/domain/lead.repository'
 import { PIPELINE_STAGES, type PipelineStages } from '@/modules/leads/domain/pipeline-stages'
-import { MEMBERSHIP_REPOSITORY, type MembershipRepository } from '@/modules/organizations/domain/membership.repository'
+import { WORKSPACE_MEMBERS, type WorkspaceMembers } from '@/modules/organizations/domain/workspace-members'
 import { OrganizationsModule } from '@/modules/organizations/infrastructure/organizations.module'
 import { ACTIVITY_REPOSITORY, type ActivityRepository } from '@/modules/activities/domain/activity.repository'
 import { ActivityPersistenceModule } from '@/modules/activities/infrastructure/activity-persistence.module'
@@ -69,8 +69,8 @@ import { StageRepositoryPipelineStages } from './stage-repository.pipeline-stage
     },
     {
       provide: CRM_PEOPLE,
-      inject: [MEMBERSHIP_REPOSITORY, USER_REPOSITORY],
-      useFactory: (memberships: MembershipRepository, users: UserRepository) => new MembershipCrmPeople(memberships, users),
+      inject: [WORKSPACE_MEMBERS, USER_REPOSITORY],
+      useFactory: (members: WorkspaceMembers, users: UserRepository) => new MembershipCrmPeople(members, users),
     },
     {
       provide: PIPELINE_STAGES,

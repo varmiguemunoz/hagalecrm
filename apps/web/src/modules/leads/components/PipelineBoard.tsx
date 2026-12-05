@@ -13,6 +13,7 @@ import {
 } from '@dnd-kit/core'
 import { useState } from 'react'
 import { LuArchiveX } from 'react-icons/lu'
+import { useViewportFill } from '@/modules/core/hooks/useViewportFill'
 import { useT } from '@/modules/core/lib/i18n'
 import { cn } from '@/modules/core/utils/cn'
 import { BoardColumn } from '@/modules/leads/components/BoardColumn'
@@ -86,6 +87,7 @@ interface PipelineBoardProps {
 
 export function PipelineBoard({ crmId, stages, columns, filter, ownerName }: PipelineBoardProps) {
   const t = useT(pipelineMessages)
+  const { attach: attachBoard, height: boardHeight } = useViewportFill()
   const moveLead = useMoveLead(crmId, filter)
   const announcements = useAnnouncements()
   const [activeLead, setActiveLead] = useState<Lead | null>(null)
@@ -123,7 +125,14 @@ export function PipelineBoard({ crmId, stages, columns, filter, ownerName }: Pip
       onDragEnd={endDrag}
       onDragCancel={() => setActiveLead(null)}
     >
-      <div role="region" aria-label={t('board')} tabIndex={-1} className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
+      <div
+        ref={attachBoard}
+        role="region"
+        aria-label={t('board')}
+        tabIndex={-1}
+        style={{ height: boardHeight }}
+        className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0"
+      >
         {stages.map((stage) => (
           <BoardColumn
             key={stage.id}

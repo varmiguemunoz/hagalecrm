@@ -18,7 +18,7 @@ export function PublicShell({ headerAction, children }: PublicShellProps) {
 
       <header className="border-b border-line bg-surface px-4 sm:px-8">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4">
-          <AppName />
+          <AppName isCompactOnPhone />
           <div className="flex items-center gap-3">
             <LocaleSwitch />
             {headerAction}
@@ -26,8 +26,8 @@ export function PublicShell({ headerAction, children }: PublicShellProps) {
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="flex-1 px-4 py-10 outline-none sm:px-8 lg:py-16">
-        <div className="mx-auto max-w-6xl">{children ?? <Outlet />}</div>
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col px-4 py-10 outline-none sm:px-8 lg:py-16">
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">{children ?? <Outlet />}</div>
       </main>
     </div>
   )

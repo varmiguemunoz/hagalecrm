@@ -12,6 +12,7 @@ const validationMessages = {
     amount: 'Escribe un monto, por ejemplo 1500 o 1500.50.',
     estimatedRangeOrder: 'El máximo no puede ser menor que el mínimo.',
     phoneOrEmail: 'Escribe un teléfono o un correo para poder contactarlo.',
+    duplicateEmails: 'Hay correos repetidos. Deja cada persona una sola vez.',
     tooSmallNumber: 'Usa un número desde {min}.',
     tooBigNumber: 'Usa un número hasta {max}.',
   },
@@ -24,6 +25,7 @@ const validationMessages = {
     amount: 'Enter an amount, for example 1500 or 1500.50.',
     estimatedRangeOrder: 'The maximum cannot be lower than the minimum.',
     phoneOrEmail: 'Add a phone or an email so you can reach them.',
+    duplicateEmails: 'Some emails are repeated. List each person once.',
     tooSmallNumber: 'Use a number from {min}.',
     tooBigNumber: 'Use a number up to {max}.',
   },
@@ -31,8 +33,8 @@ const validationMessages = {
 
 type Issue = z.core.$ZodRawIssue
 
-type CustomReason = 'wholeNumber' | 'amount' | 'estimatedRangeOrder' | 'phoneOrEmail' | 'invalidEmail'
-const CUSTOM_REASONS: CustomReason[] = ['wholeNumber', 'amount', 'estimatedRangeOrder', 'phoneOrEmail', 'invalidEmail']
+type CustomReason = 'wholeNumber' | 'amount' | 'estimatedRangeOrder' | 'phoneOrEmail' | 'invalidEmail' | 'duplicateEmails'
+const CUSTOM_REASONS: CustomReason[] = ['wholeNumber', 'amount', 'estimatedRangeOrder', 'phoneOrEmail', 'invalidEmail', 'duplicateEmails']
 
 function customMessage(reason: unknown, locale: Locale) {
   const knownReason = CUSTOM_REASONS.find((candidate) => candidate === reason)

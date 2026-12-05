@@ -7,11 +7,19 @@ import {
   intakeEventQuerySchema,
   type WebhookIntegration,
   type WebhookKey,
+  type WebhookSettings,
+  webhookSettingsSchema,
 } from '@hagalecrm/shared'
-import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, Post, Put, Query } from '@nestjs/common'
 import { ImportLeads } from '@/modules/intake/application/import-leads'
 import type { IntakeEvent } from '@/modules/intake/domain/intake-event'
-import { GetWebhookIntegration, ListIntakeEvents, RotateIntakeKey } from '@/modules/intake/application/manage-integration'
+import {
+  GetWebhookIntegration,
+  ListIntakeEvents,
+  RotateIntakeKey,
+  SaveWebhookSettings,
+} from '@/modules/intake/application/manage-integration'
+import { EMPTY_WEBHOOK_SETTINGS, type WebhookIntegration as Integration } from '@/modules/intake/domain/integration'
 import { CurrentCrmAccess } from '@/modules/organizations/infrastructure/http/access/current-access.decorators'
 import { RequirePermission } from '@/modules/organizations/infrastructure/http/access/permission.guard'
 import type { CrmRequestAccess } from '@/modules/organizations/infrastructure/http/access/workspace-request'
@@ -19,6 +27,16 @@ import { CrmRoute } from '@/modules/organizations/infrastructure/http/access/wor
 import { CurrentUserId } from '@/shared/infrastructure/http/auth.decorators'
 
 const isoOrNull = (date: Date | null | undefined) => date?.toISOString() ?? null
+
+function toWebhookResponse(integration: Integration | null): WebhookIntegration {
+  return {
+    isConfigured: integration !== null,
+    settings: integration?.settings ?? EMPTY_WEBHOOK_SETTINGS,
+    keyPrefix: integration?.keyPrefix ?? null,
+    rotatedAt: isoOrNull(integration?.rotatedAt),
+    lastReceivedAt: isoOrNull(integration?.lastReceivedAt),
+  }
+}
 
 function toEventResponse(event: IntakeEvent) {
   return {
@@ -37,6 +55,7 @@ export class IntegrationsController {
   constructor(
     private readonly getWebhookIntegration: GetWebhookIntegration,
     private readonly rotateIntakeKey: RotateIntakeKey,
+    private readonly saveWebhookSettings: SaveWebhookSettings,
     private readonly listIntakeEvents: ListIntakeEvents,
     private readonly importLeads: ImportLeads,
   ) {}
@@ -44,13 +63,17 @@ export class IntegrationsController {
   @Get('integrations/webhook')
   @RequirePermission('crm:settings:manage')
   async webhook(@CurrentCrmAccess() access: CrmRequestAccess): Promise<WebhookIntegration> {
-    const integration = await this.getWebhookIntegration.execute(access.organization.id)
-    return {
-      isConfigured: integration !== null,
-      keyPrefix: integration?.keyPrefix ?? null,
-      rotatedAt: isoOrNull(integration?.rotatedAt),
-      lastReceivedAt: isoOrNull(integration?.lastReceivedAt),
-    }
+    return toWebhookResponse(await this.getWebhookIntegration.execute(access.organization.id))
+  }
+
+  @Put('integrations/webhook/settings')
+  @RequirePermission('crm:settings:manage')
+  async saveSettings(
+    @CurrentUserId() actorId: string,
+    @CurrentCrmAccess() access: CrmRequestAccess,
+    @Body({ schema: webhookSettingsSchema }) body: WebhookSettings,
+  ): Promise<WebhookIntegration> {
+    return toWebhookResponse(await this.saveWebhookSettings.execute(access.organization.id, actorId, body))
   }
 
   @Post('integrations/webhook/key')

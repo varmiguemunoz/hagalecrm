@@ -6,13 +6,13 @@ import { isOverdue } from '@/modules/activities/components/ActivityItem'
 import { TaskCheckbox } from '@/modules/activities/components/TaskCheckbox'
 import { activitiesQueries } from '@/modules/activities/hooks/activities.queries'
 import { activitiesMessages } from '@/modules/activities/messages'
-import { TASKS_PAGE_SIZE } from '@/modules/activities/services/activities.service'
 import { PageHeader } from '@/modules/core/components/PageHeader'
 import { StateMessage } from '@/modules/core/components/StateMessage'
 import { type Column, DataTable } from '@/modules/core/components/table/DataTable'
 import { Pagination } from '@/modules/core/components/table/Pagination'
 import { Badge } from '@/modules/core/design-system/Badge'
 import { Button } from '@/modules/core/design-system/Button'
+import { usePageParams } from '@/modules/core/hooks/usePageParams'
 import { useSearchParamState, useSearchParamsPatch } from '@/modules/core/hooks/useSearchParamState'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
 import { cn } from '@/modules/core/utils/cn'
@@ -60,11 +60,10 @@ export function MyTasksPage() {
   const t = useT(activitiesMessages)
   const crm = useCurrentWorkspace()
   const [statusParam] = useSearchParamState('status')
-  const [pageParam] = useSearchParamState('page')
   const patchSearchParams = useSearchParamsPatch()
   const status = taskStatusSchema.catch('pending').parse(statusParam)
-  const page = Math.max(1, Number(pageParam) || 1)
-  const tasksQuery = useQuery(activitiesQueries.myTasks(crm.id, { status, page }))
+  const { page, pageSize, setPage, setPageSize } = usePageParams()
+  const tasksQuery = useQuery(activitiesQueries.myTasks(crm.id, { status, page, pageSize }))
   const columns = useTaskColumns(crm.id)
   const isPending = status === 'pending'
 
@@ -120,9 +119,10 @@ export function MyTasksPage() {
             />
             <Pagination
               page={page}
-              pageSize={TASKS_PAGE_SIZE}
+              pageSize={pageSize}
               total={tasksQuery.data?.total ?? 0}
-              onPageChange={(nextPage) => patchSearchParams({ page: String(nextPage) })}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
             />
           </div>
         )}

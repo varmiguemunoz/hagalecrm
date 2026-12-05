@@ -2,10 +2,11 @@ import { type ChangeEvent, useId, useState } from 'react'
 import { LuArrowLeft, LuFileUp, LuUpload } from 'react-icons/lu'
 import { Link } from 'react-router'
 import { ColumnMappingStep } from '@/modules/capture/components/ColumnMappingStep'
+import { CsvGuideButton } from '@/modules/capture/components/CsvGuideButton'
 import { ImportResult } from '@/modules/capture/components/ImportResult'
 import { useLeadImport } from '@/modules/capture/hooks/capture.mutations'
 import { capturePath } from '@/modules/capture/lib/capture-paths'
-import { buildImportRows, type ColumnTarget, guessTargets } from '@/modules/capture/lib/column-mapping'
+import { buildImportRows, type ColumnTarget, guessTargets, MAX_IMPORT_ROWS } from '@/modules/capture/lib/column-mapping'
 import { type CsvTable, parseCsv } from '@/modules/capture/lib/csv'
 import { captureMessages } from '@/modules/capture/messages'
 import { FormError } from '@/modules/core/components/form/FormError'
@@ -16,8 +17,6 @@ import { cn } from '@/modules/core/utils/cn'
 import { formatNumber } from '@/modules/core/utils/format'
 import { leadsPath } from '@/modules/leads'
 import { useCurrentWorkspace } from '@/modules/workspaces'
-
-const MAX_ROWS = 10_000
 
 interface LoadedFile {
   name: string
@@ -65,6 +64,9 @@ function FilePicker({ onFile, error }: { onFile: (event: ChangeEvent<HTMLInputEl
       </label>
       <input id={inputId} type="file" accept=".csv,text/csv" aria-describedby={hintId} onChange={onFile} className="sr-only" />
       <FormError message={error} />
+      <div>
+        <CsvGuideButton />
+      </div>
     </div>
   )
 }
@@ -87,8 +89,8 @@ export function ImportLeadsPage() {
     try {
       const table = parseCsv(await selected.text())
       if (table.rows.length === 0) return setFileError(t('fileEmpty'))
-      if (table.rows.length > MAX_ROWS) {
-        return setFileError(t('fileTooBig', { count: formatNumber(table.rows.length, locale), max: formatNumber(MAX_ROWS, locale) }))
+      if (table.rows.length > MAX_IMPORT_ROWS) {
+        return setFileError(t('fileTooBig', { count: formatNumber(table.rows.length, locale), max: formatNumber(MAX_IMPORT_ROWS, locale) }))
       }
       setFileError(undefined)
       setFile({ name: selected.name, table })

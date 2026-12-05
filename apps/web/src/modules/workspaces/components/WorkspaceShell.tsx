@@ -23,7 +23,7 @@ export function WorkspaceShell({ workspace, navigationItems }: WorkspaceShellPro
   const account = (
     <>
       <NotificationsButton />
-      <div className="flex items-center justify-between gap-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <UserMenu />
         <LocaleSwitch onRail />
       </div>

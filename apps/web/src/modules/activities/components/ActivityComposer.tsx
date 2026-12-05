@@ -11,6 +11,7 @@ import { Button } from '@/modules/core/design-system/Button'
 import { readApiErrorReason } from '@/modules/core/lib/api-error'
 import { useT } from '@/modules/core/lib/i18n'
 import { cn } from '@/modules/core/utils/cn'
+import { knownAssignee } from '@/modules/activities/lib/assignee'
 
 const TYPES: ManualActivityType[] = ['note', 'call', 'meeting', 'comment', 'task']
 const PLACEHOLDERS = {
@@ -62,7 +63,8 @@ export function ActivityComposer({ crmId, leadId, people, currentUserId }: Activ
   const logActivity = useLogActivity(crmId, leadId)
   const [type, setType] = useState<ManualActivityType>('note')
   const [draft, setDraft] = useState(() => emptyDraft(currentUserId ?? ''))
-  const activity = toActivity(type, draft)
+  const assigneeId = knownAssignee(people, draft.assigneeId)
+  const activity = toActivity(type, { ...draft, assigneeId })
   const isTask = type === 'task'
   const failure = logActivity.isError
     ? readApiErrorReason(logActivity.error) === 'unknown_assignee'
@@ -80,7 +82,7 @@ export function ActivityComposer({ crmId, leadId, people, currentUserId }: Activ
     event.preventDefault()
     if (!activity) return
     const sent = draft
-    setDraft(emptyDraft(draft.assigneeId))
+    setDraft(emptyDraft(assigneeId))
     logActivity.mutate(activity, { onError: () => setDraft(sent) })
   }
 
@@ -124,7 +126,7 @@ export function ActivityComposer({ crmId, leadId, people, currentUserId }: Activ
             <SelectField
               label={t('assignee')}
               options={assigneeOptions}
-              value={draft.assigneeId}
+              value={assigneeId}
               onChange={(event) => change({ assigneeId: event.target.value })}
             />
           </div>

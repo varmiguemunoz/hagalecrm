@@ -10,6 +10,9 @@ export interface IntegrationDocument {
   keyPrefix: string
   rotatedAt: Date
   lastReceivedAt: Date | null
+  defaultOwnerId: string | null
+  defaultSource: string | null
+  defaultCampaign: string | null
 }
 
 export const IntegrationSchema = new Schema<IntegrationDocument>(
@@ -20,6 +23,9 @@ export const IntegrationSchema = new Schema<IntegrationDocument>(
     keyPrefix: { type: String, required: true },
     rotatedAt: { type: Date, required: true },
     lastReceivedAt: { type: Date, default: null },
+    defaultOwnerId: { type: String, default: null },
+    defaultSource: { type: String, default: null },
+    defaultCampaign: { type: String, default: null },
   },
   { collection: 'integrations', versionKey: false },
 )

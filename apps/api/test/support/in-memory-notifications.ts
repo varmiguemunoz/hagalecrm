@@ -54,7 +54,7 @@ export class FakeNotificationDirectory implements NotificationDirectory {
     return 'Clínica'
   }
 
-  async crmAdminIds() {
+  async defaultRecipientIds() {
     return Object.keys(this.roles).filter((userId) => this.roles[userId] === 'admin')
   }
 

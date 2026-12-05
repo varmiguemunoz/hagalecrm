@@ -4,7 +4,7 @@ import { type Column, DataTable } from '@/modules/core/components/table/DataTabl
 import { Badge } from '@/modules/core/design-system/Badge'
 import { Button } from '@/modules/core/design-system/Button'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { formatLongDate } from '@/modules/core/utils/format'
+import { formatMediumDate } from '@/modules/core/utils/format'
 import { useRevokeInvitation } from '@/modules/team/hooks/team.mutations'
 import { teamMessages } from '@/modules/team/messages'
 
@@ -16,13 +16,18 @@ export function InvitationsTable({ workspace, invitations }: { workspace: Worksp
   if (invitations.length === 0) return <p className="text-sm text-muted">{t('noInvitations')}</p>
 
   const columns: Column<PendingInvitation>[] = [
-    { key: 'email', header: t('email'), cell: (invitation) => <span className="font-semibold">{invitation.email}</span> },
+    {
+      key: 'email',
+      header: t('email'),
+      wrap: true,
+      cell: (invitation) => <span className="font-semibold break-all">{invitation.email}</span>,
+    },
     { key: 'role', header: t('columnRole'), cell: (invitation) => t(invitation.role) },
     {
       key: 'expires',
       header: t('columnExpires'),
       cell: (invitation) =>
-        invitation.isExpired ? <Badge tone="warning">{t('expired')}</Badge> : formatLongDate(invitation.expiresAt, locale),
+        invitation.isExpired ? <Badge tone="warning">{t('expired')}</Badge> : formatMediumDate(invitation.expiresAt, locale),
     },
     {
       key: 'actions',

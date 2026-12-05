@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countPages, describeRange } from '@/modules/core/lib/pagination'
+import { countPages, describeRange, readPage, readPageSize } from '@/modules/core/lib/pagination'
 
 describe('countPages', () => {
   it('rounds a partial page up', () => {
@@ -22,5 +22,19 @@ describe('describeRange', () => {
 
   it('is empty when there are no rows', () => {
     expect(describeRange(1, 20, 0)).toEqual({ from: 0, to: 0 })
+  })
+})
+
+describe('page size', () => {
+  it('accepts 15, 25 or 50 rows and falls back to 15', () => {
+    expect(readPageSize('50')).toBe(50)
+    expect(readPageSize('100')).toBe(15)
+    expect(readPageSize('')).toBe(15)
+  })
+
+  it('reads the page from the URL', () => {
+    expect(readPage('3')).toBe(3)
+    expect(readPage('-2')).toBe(1)
+    expect(readPage('abc')).toBe(1)
   })
 })

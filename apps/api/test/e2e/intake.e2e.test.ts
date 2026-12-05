@@ -5,6 +5,7 @@ import {
   intakeEventPageSchema,
   intakeResultSchema,
   leadPageSchema,
+  leadSchema,
   webhookIntegrationSchema,
   webhookKeySchema,
 } from '@hagalecrm/shared'
@@ -26,6 +27,7 @@ describe('Lead capture', () => {
   const as = (userId: string) => ({
     get: (path: string) => request(app.getHttpServer()).get(path).set(authHeader(userId)),
     post: (path: string, body: object = {}) => request(app.getHttpServer()).post(path).set(authHeader(userId)).send(body),
+    put: (path: string, body: object) => request(app.getHttpServer()).put(path).set(authHeader(userId)).send(body),
   })
   const intake = (body: unknown) =>
     request(app.getHttpServer())
@@ -137,5 +139,65 @@ describe('Lead capture', () => {
     expect(response.headers['content-type']).toContain('text/csv')
     expect(response.text.split('\r\n')).toHaveLength(2)
     expect(response.text).toContain('Valentina')
+  })
+
+  describe('webhook settings', () => {
+    const settingsPath = () => `/crms/${crm.id}/integrations/webhook/settings`
+    const leadById = async (leadId: string | null) =>
+      leadSchema.parse((await as('marta').get(`/crms/${crm.id}/leads/${leadId}`).expect(200)).body)
+
+    it('needs a key before saving settings and only accepts people of the CRM', async () => {
+      await as('tom')
+        .put(`/crms/${otherCrm.id}/integrations/webhook/settings`, { defaultOwnerId: null, defaultSource: null, defaultCampaign: null })
+        .expect(409)
+      const unknown = await as('marta')
+        .put(settingsPath(), { defaultOwnerId: 'tom', defaultSource: null, defaultCampaign: null })
+        .expect(400)
+      expect(apiErrorSchema.parse(unknown.body).reason).toBe('unknown_owner')
+      await as('pedro').put(settingsPath(), { defaultOwnerId: null, defaultSource: null, defaultCampaign: null }).expect(403)
+    })
+
+    it('fills owner, source and campaign from the settings', async () => {
+      const saved = await as('marta')
+        .put(settingsPath(), { defaultOwnerId: 'pedro', defaultSource: 'dForms', defaultCampaign: ' Enero ' })
+        .expect(200)
+      expect(webhookIntegrationSchema.parse(saved.body).settings).toEqual({
+        defaultOwnerId: 'pedro',
+        defaultSource: 'dForms',
+        defaultCampaign: 'Enero',
+      })
+
+      const result = intakeResultSchema.parse((await intake({ nombre: 'Rosa', telefono: '3017770001' }).expect(201)).body)
+
+      expect(await leadById(result.leadId)).toMatchObject({ ownerId: 'pedro', source: 'dForms', campaign: 'Enero' })
+    })
+
+    it('assigns the person named in the form, with value, message and additional data', async () => {
+      await as('marta').get('/me').expect(200)
+      const payload = {
+        nombre: 'Laura',
+        correo: 'laura@example.com',
+        fuente: 'Instagram',
+        responsable: 'MARTA@example.com',
+        valor: '2.500.000',
+        moneda: 'COP',
+        mensaje: 'Busco apartamento para enero',
+        datos_adicionales: { mascotas: '2', presupuesto: '3.000.000' },
+      }
+      const result = intakeResultSchema.parse((await intake(payload).expect(201)).body)
+      const lead = await leadById(result.leadId)
+      const history = activityTimelineSchema.parse(
+        (await as('marta').get(`/crms/${crm.id}/leads/${result.leadId}/activities`).expect(200)).body,
+      )
+
+      expect(lead).toMatchObject({
+        ownerId: 'marta',
+        source: 'Instagram',
+        valueCents: 250_000_000,
+        currency: 'COP',
+        attributes: { mascotas: '2', presupuesto: '3.000.000' },
+      })
+      expect(history.items).toContainEqual(expect.objectContaining({ type: 'note', body: 'Busco apartamento para enero' }))
+    })
   })
 })

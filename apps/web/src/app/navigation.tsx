@@ -5,7 +5,7 @@ import { agencyCrmsMessages, agencyCrmsPath, crmAgreementPath } from '@/modules/
 import { captureMessages, capturePath } from '@/modules/capture'
 import type { NavigationItem } from '@/modules/core/components/shell/types'
 import { useT } from '@/modules/core/lib/i18n'
-import { crmSettingsMessages } from '@/modules/crm-settings'
+import { canConvertToAgency, crmSettingsMessages } from '@/modules/crm-settings'
 import { leadsMessages, leadsPath, pipelineMessages, pipelinePath } from '@/modules/leads'
 import { teamMessages } from '@/modules/team'
 import { agencyPath, crmPath, type CurrentWorkspace, useOverviewItem } from '@/modules/workspaces'
@@ -47,6 +47,6 @@ export function useCrmNavigationItems(crm: CurrentWorkspace): NavigationItem[] {
     canManage && capture,
     can(crm.role, 'crm:users:manage') && users,
     seesAgreement && agreement,
-    canManage && settings,
+    canConvertToAgency(crm) && settings,
   ].filter((item) => item !== false)
 }

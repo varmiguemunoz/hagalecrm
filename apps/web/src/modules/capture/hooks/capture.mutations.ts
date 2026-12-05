@@ -1,4 +1,7 @@
-import type { ImportRow, ImportRowResult } from '@hagalecrm/shared'
+import type { ImportRow, ImportRowResult, WebhookSettings } from '@hagalecrm/shared'
+import { toast } from 'sonner'
+import { captureMessages } from '@/modules/capture/messages'
+import { useT } from '@/modules/core/lib/i18n'
 import { IMPORT_BATCH_SIZE } from '@hagalecrm/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -13,6 +16,19 @@ export function useRotateWebhookKey(crmId: string) {
   return useMutation({
     mutationFn: () => captureService.rotateKey(crmId),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: captureKeys.webhook(crmId) }),
+  })
+}
+
+export function useSaveWebhookSettings(crmId: string) {
+  const t = useT(captureMessages)
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (settings: WebhookSettings) => captureService.saveSettings(crmId, settings),
+    onSuccess: (integration) => {
+      queryClient.setQueryData(captureKeys.webhook(crmId), integration)
+      toast.success(t('settingsSaved'))
+    },
   })
 }
 

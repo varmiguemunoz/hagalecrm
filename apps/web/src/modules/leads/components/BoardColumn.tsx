@@ -27,7 +27,7 @@ export function BoardColumn({ crmId, stage, column, ownerName }: BoardColumnProp
       ref={setNodeRef}
       aria-labelledby={titleId}
       className={cn(
-        'flex w-72 shrink-0 flex-col rounded-ui border bg-sunken/60 transition-colors',
+        'flex h-full w-72 shrink-0 flex-col rounded-ui border bg-sunken/60 transition-colors',
         isOver ? 'border-accent bg-accent/10' : 'border-line',
       )}
     >
@@ -37,7 +37,7 @@ export function BoardColumn({ crmId, stage, column, ownerName }: BoardColumnProp
         </h2>
         <span className="label-text shrink-0 text-muted">{t('columnCount', { count: formatNumber(total, locale) })}</span>
       </header>
-      <ul className="flex max-h-[calc(100dvh-17rem)] min-h-24 flex-col gap-2 overflow-y-auto px-2 pb-2">
+      <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
         {leads.map((lead) => (
           <li key={lead.id}>
             <DraggableLeadCard crmId={crmId} lead={lead} ownerName={ownerName(lead.ownerId)} />

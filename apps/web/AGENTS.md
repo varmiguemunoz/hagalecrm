@@ -27,6 +27,9 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
 - Forms: `react-hook-form` + `zodResolver`, with `TextField`, `TextAreaField`, `SelectField` and `FormError` from `core/components/form/`. Spread `register('field')` into the field and pass `errors.field?.message` as `error`. Zod messages are localized in `core/lib/validation-messages.ts`.
 - Lists: `DataTable` + `Pagination` from `core/components/table/`, `SearchInput` for search. Keep `page` and search in the URL with `useSearchParamState`.
 - Icons: `react-icons/lu` only.
+- Tables: page size lives in the URL (`?size=25|50`, 15 by default, via `usePageParams`). `DataTable` measures itself and only scrolls inside once it is taller than 70% of the screen. Mark long text columns with `wrap` so the table fits without a sideways scroll.
+- Filters: a `FiltersButton` next to the search opens a `FiltersDrawer`; values stay in the URL and apply only on "Aplicar" (`useFiltersPanel`).
+- Side panels with header, body and footer use `DrawerPanel`; multi-row forms in a modal use `Modal size="wide"`.
 - Dashboards (`modules/dashboards`): the period lives in the URL (`?period=7d|90d|month`, 30 days by default) and ends at the start of tomorrow, so the query key is stable all day. Charts are plain SVG/CSS; every chart shows its numbers or has a "Ver los datos" table.
 
 ## Design rules

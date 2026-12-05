@@ -4,12 +4,12 @@ import { LuInbox, LuRotateCcw, LuTriangleAlert } from 'react-icons/lu'
 import { Link } from 'react-router'
 import { captureQueries } from '@/modules/capture/hooks/capture.queries'
 import { captureMessages } from '@/modules/capture/messages'
-import { EVENTS_PAGE_SIZE } from '@/modules/capture/services/capture.service'
 import { StateMessage } from '@/modules/core/components/StateMessage'
 import { type Column, DataTable } from '@/modules/core/components/table/DataTable'
 import { Pagination } from '@/modules/core/components/table/Pagination'
 import { Badge, type BadgeTone } from '@/modules/core/design-system/Badge'
 import { Button } from '@/modules/core/design-system/Button'
+import { usePageParams } from '@/modules/core/hooks/usePageParams'
 import { useSearchParamState, useSearchParamsPatch } from '@/modules/core/hooks/useSearchParamState'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
 import { formatDateTime } from '@/modules/core/utils/format'
@@ -60,11 +60,10 @@ function useEventColumns(crmId: string): Column<IntakeEvent>[] {
 export function IntakeEventsTable({ crmId }: { crmId: string }) {
   const t = useT(captureMessages)
   const [statusParam] = useSearchParamState('result')
-  const [pageParam] = useSearchParamState('page')
   const patchSearchParams = useSearchParamsPatch()
   const status = intakeStatusSchema.safeParse(statusParam).data ?? ''
-  const page = Math.max(1, Number(pageParam) || 1)
-  const eventsQuery = useQuery(captureQueries.events(crmId, { status, page }))
+  const { page, pageSize, setPage, setPageSize } = usePageParams()
+  const eventsQuery = useQuery(captureQueries.events(crmId, { status, page, pageSize }))
   const columns = useEventColumns(crmId)
 
   const statusOptions = [
@@ -112,9 +111,10 @@ export function IntakeEventsTable({ crmId }: { crmId: string }) {
         />
         <Pagination
           page={page}
-          pageSize={EVENTS_PAGE_SIZE}
+          pageSize={pageSize}
           total={eventsQuery.data?.total ?? 0}
-          onPageChange={(nextPage) => patchSearchParams({ page: String(nextPage) })}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
         />
       </div>
     </div>

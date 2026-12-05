@@ -6,7 +6,7 @@ import { sampleBoard, sampleLead1, sampleLeadPage, samplePeople, sampleStages } 
 import { leadsQueries } from '@/modules/leads/hooks/leads.queries'
 import { activitiesQueries } from '@/modules/activities/hooks/activities.queries'
 import { captureQueries } from '@/modules/capture/hooks/capture.queries'
-import { sampleIntakeEvents } from '@/modules/dev-preview/lib/sample-intake'
+import { sampleIntakeEvents, sampleWebhook } from '@/modules/dev-preview/lib/sample-intake'
 import { directoryQueries } from '@/modules/directory/hooks/directory.queries'
 import { notificationsQueries } from '@/modules/notifications/hooks/notifications.queries'
 import { sampleNotifications } from '@/modules/dev-preview/lib/sample-notifications'
@@ -14,6 +14,7 @@ import { SAMPLE_COMPANY_ID, SAMPLE_CONTACT_ID, sampleCompanyDetail, sampleContac
 import { samplePendingTasks, sampleTimeline } from '@/modules/dev-preview/lib/sample-activities'
 import { dashboardsQueries, DEFAULT_PERIOD, periodRange } from '@/modules/dashboards'
 import { sampleAgencyDashboard, sampleCrmDashboard } from '@/modules/dev-preview/lib/sample-dashboards'
+import { DEFAULT_PAGE_SIZE } from '@/modules/core/lib/pagination'
 import { teamQueries } from '@/modules/team/hooks/team.queries'
 import type { CurrentWorkspace } from '@/modules/workspaces'
 import { workspacesQueries } from '@/modules/workspaces/hooks/workspaces.queries'
@@ -105,6 +106,7 @@ const sampleAgencyTeam: Team = {
       email: 'ana@example.com',
       imageUrl: null,
       role: 'owner',
+      source: 'direct',
       joinedAt: '2026-11-02T15:00:00.000Z',
     },
     {
@@ -113,6 +115,7 @@ const sampleAgencyTeam: Team = {
       email: 'camilo@example.com',
       imageUrl: null,
       role: 'agency_admin',
+      source: 'direct',
       joinedAt: '2026-11-10T15:00:00.000Z',
     },
   ],
@@ -139,11 +142,30 @@ const sampleAgencyTeam: Team = {
 const sampleCrmTeam: Team = {
   members: [
     {
+      userId: 'user_sample',
+      name: 'Ana Restrepo',
+      email: 'ana@example.com',
+      imageUrl: null,
+      role: 'owner',
+      source: 'agency',
+      joinedAt: '2026-11-02T15:00:00.000Z',
+    },
+    {
+      userId: 'user_camilo',
+      name: 'Camilo Vélez Restrepo de la Torre',
+      email: 'camilo.velez.restrepo@agenciafaro.example',
+      imageUrl: null,
+      role: 'agency_admin',
+      source: 'agency',
+      joinedAt: '2026-11-10T15:00:00.000Z',
+    },
+    {
       userId: 'user_marta',
       name: 'Marta Gómez',
       email: 'marta@sonrisa.example',
       imageUrl: null,
       role: 'admin',
+      source: 'direct',
       joinedAt: '2026-11-03T15:00:00.000Z',
     },
     {
@@ -152,6 +174,7 @@ const sampleCrmTeam: Team = {
       email: 'pedro@sonrisa.example',
       imageUrl: null,
       role: 'seller',
+      source: 'direct',
       joinedAt: '2026-11-12T15:00:00.000Z',
     },
   ],
@@ -162,7 +185,7 @@ export const SAMPLE_CRM_PATH = `/dev/preview/agency/crms/${SAMPLE_CLIENT_CRM_ID}
 
 export function seedSampleWorkspaces() {
   const clientCrmsKey = workspacesQueries.agencyCrms(SAMPLE_AGENCY_ID, { search: '', page: 1 }).queryKey
-  const agencyCrmListKey = agencyCrmsQueries.list(SAMPLE_AGENCY_ID, { search: '', page: 1 }).queryKey
+  const agencyCrmListKey = agencyCrmsQueries.list(SAMPLE_AGENCY_ID, { search: '', page: 1, pageSize: DEFAULT_PAGE_SIZE }).queryKey
 
   previewQueryClient.setQueryData(authQueries.me().queryKey, sampleMe)
   previewQueryClient.setQueryData(clientCrmsKey, sampleClientCrms)
@@ -176,7 +199,7 @@ export function seedSampleWorkspaces() {
 }
 
 function seedSampleLeads() {
-  const firstPage = { search: '', page: 1, stageId: '', ownerId: '', status: '' }
+  const firstPage = { search: '', page: 1, pageSize: DEFAULT_PAGE_SIZE, stageId: '', ownerId: '', status: '' }
   previewQueryClient.setQueryData(leadsQueries.list(SAMPLE_CLIENT_CRM_ID, firstPage).queryKey, sampleLeadPage)
   previewQueryClient.setQueryData(leadsQueries.detail(SAMPLE_CLIENT_CRM_ID, sampleLead1.id).queryKey, sampleLead1)
   previewQueryClient.setQueryData(leadsQueries.people(SAMPLE_CLIENT_CRM_ID).queryKey, samplePeople)
@@ -186,10 +209,14 @@ function seedSampleLeads() {
     pageParams: [null],
   })
   previewQueryClient.setQueryData(
-    activitiesQueries.myTasks(SAMPLE_CLIENT_CRM_ID, { status: 'pending', page: 1 }).queryKey,
+    activitiesQueries.myTasks(SAMPLE_CLIENT_CRM_ID, { status: 'pending', page: 1, pageSize: DEFAULT_PAGE_SIZE }).queryKey,
     samplePendingTasks,
   )
-  previewQueryClient.setQueryData(captureQueries.events(SAMPLE_CLIENT_CRM_ID, { status: '', page: 1 }).queryKey, sampleIntakeEvents)
+  previewQueryClient.setQueryData(
+    captureQueries.events(SAMPLE_CLIENT_CRM_ID, { status: '', page: 1, pageSize: DEFAULT_PAGE_SIZE }).queryKey,
+    sampleIntakeEvents,
+  )
+  previewQueryClient.setQueryData(captureQueries.webhook(SAMPLE_CLIENT_CRM_ID).queryKey, sampleWebhook)
   previewQueryClient.setQueryData(directoryQueries.contact(SAMPLE_CLIENT_CRM_ID, SAMPLE_CONTACT_ID).queryKey, sampleContactDetail)
   previewQueryClient.setQueryData(directoryQueries.company(SAMPLE_CLIENT_CRM_ID, SAMPLE_COMPANY_ID).queryKey, sampleCompanyDetail)
   previewQueryClient.setQueryData(

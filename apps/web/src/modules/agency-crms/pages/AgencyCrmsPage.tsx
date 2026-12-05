@@ -6,7 +6,6 @@ import { CrmStatusBadge } from '@/modules/agency-crms/components/CrmStatusBadge'
 import { agencyCrmsQueries } from '@/modules/agency-crms/hooks/agency-crms.queries'
 import { agencyCrmPath, newAgencyCrmPath } from '@/modules/agency-crms/lib/agency-crm-paths'
 import { agencyCrmsMessages } from '@/modules/agency-crms/messages'
-import { CRMS_PAGE_SIZE } from '@/modules/agency-crms/services/agency-crms.service'
 import { PageHeader } from '@/modules/core/components/PageHeader'
 import { SearchInput } from '@/modules/core/components/SearchInput'
 import { StateMessage } from '@/modules/core/components/StateMessage'
@@ -14,6 +13,7 @@ import { type Column, DataTable } from '@/modules/core/components/table/DataTabl
 import { Pagination } from '@/modules/core/components/table/Pagination'
 import { Button, ButtonLink } from '@/modules/core/design-system/Button'
 import { useDebouncedValue } from '@/modules/core/hooks/useDebouncedValue'
+import { usePageParams } from '@/modules/core/hooks/usePageParams'
 import { useSearchParamState, useSearchParamsPatch } from '@/modules/core/hooks/useSearchParamState'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
 import { formatLongDate, formatMoney, formatNumber } from '@/modules/core/utils/format'
@@ -64,11 +64,10 @@ export function AgencyCrmsPage() {
   const t = useT(agencyCrmsMessages)
   const agency = useCurrentWorkspace()
   const [search] = useSearchParamState('q')
-  const [pageParam, setPageParam] = useSearchParamState('page')
   const patchSearchParams = useSearchParamsPatch()
-  const page = Math.max(1, Number(pageParam) || 1)
+  const { page, pageSize, setPage, setPageSize } = usePageParams()
   const debouncedSearch = useDebouncedValue(search.trim())
-  const crmsQuery = useQuery(agencyCrmsQueries.list(agency.id, { search: debouncedSearch, page }))
+  const crmsQuery = useQuery(agencyCrmsQueries.list(agency.id, { search: debouncedSearch, page, pageSize }))
   const columns = useCrmColumns(agency.id)
 
   const changeSearch = (value: string) => {
@@ -123,9 +122,10 @@ export function AgencyCrmsPage() {
             />
             <Pagination
               page={page}
-              pageSize={CRMS_PAGE_SIZE}
+              pageSize={pageSize}
               total={crmsQuery.data?.total ?? 0}
-              onPageChange={(nextPage) => setPageParam(String(nextPage))}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
             />
           </div>
         )}

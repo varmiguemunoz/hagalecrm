@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Skeleton } from '@/modules/core/design-system/Skeleton'
+import { useTallerThanViewport } from '@/modules/core/hooks/useTallerThanViewport'
 import { cn } from '@/modules/core/utils/cn'
 
 export interface Column<Row> {
@@ -7,6 +8,7 @@ export interface Column<Row> {
   header: string
   cell: (row: Row) => ReactNode
   align?: 'start' | 'end'
+  wrap?: boolean
 }
 
 interface DataTableProps<Row> {
@@ -36,13 +38,19 @@ function LoadingRows({ columnCount, rowCount }: { columnCount: number; rowCount:
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const { caption, columns, rows, getRowKey, isLoading = false, isRefreshing = false, emptyState, loadingRowCount = 5 } = props
+  const { attach: attachTable, isTaller } = useTallerThanViewport()
   const isEmpty = !isLoading && rows.length === 0
 
   return (
-    <div className="overflow-x-auto rounded-ui border border-line">
-      <table className="w-full min-w-xl border-collapse text-sm">
+    <div
+      tabIndex={isTaller ? 0 : undefined}
+      role={isTaller ? 'region' : undefined}
+      aria-label={isTaller ? caption : undefined}
+      className={cn('overflow-x-auto rounded-ui border border-line', isTaller ? 'max-h-[70dvh] overflow-y-auto' : 'overflow-y-hidden')}
+    >
+      <table ref={attachTable} className="w-full min-w-xl border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="bg-surface">
+        <thead className="sticky top-0 z-10 bg-surface">
           <tr className="border-b border-line">
             {columns.map((column) => (
               <th
@@ -68,7 +76,14 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
             rows.map((row) => (
               <tr key={getRowKey(row)} className="border-b border-line transition-colors last:border-0 hover:bg-surface">
                 {columns.map((column) => (
-                  <td key={column.key} className={cn('px-4 py-3 whitespace-nowrap tabular-nums', alignClasses[column.align ?? 'start'])}>
+                  <td
+                    key={column.key}
+                    className={cn(
+                      'px-4 py-3 tabular-nums',
+                      column.wrap ? 'min-w-44' : 'whitespace-nowrap',
+                      alignClasses[column.align ?? 'start'],
+                    )}
+                  >
                     {column.cell(row)}
                   </td>
                 ))}

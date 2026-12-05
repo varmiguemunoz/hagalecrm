@@ -1,15 +1,16 @@
 import { ClerkLoading } from '@clerk/react'
 import type { ReactNode } from 'react'
+import { CenteredPage } from '@/modules/core/components/CenteredPage'
 import { Skeleton } from '@/modules/core/design-system/Skeleton'
 
 export function ClerkCard({ children }: { children: ReactNode }) {
   return (
-    <div className="grid place-items-center">
+    <CenteredPage className="grid place-items-center">
       <ClerkLoading>
         <ClerkCardSkeleton />
       </ClerkLoading>
       {children}
-    </div>
+    </CenteredPage>
   )
 }
 

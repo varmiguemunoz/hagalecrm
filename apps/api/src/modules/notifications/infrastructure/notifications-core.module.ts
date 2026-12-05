@@ -18,7 +18,7 @@ import {
   type NotificationDirectory,
   type NotificationMailer,
 } from '@/modules/notifications/domain/notification-ports'
-import { MEMBERSHIP_REPOSITORY, type MembershipRepository } from '@/modules/organizations/domain/membership.repository'
+import { WORKSPACE_MEMBERS, type WorkspaceMembers } from '@/modules/organizations/domain/workspace-members'
 import { ORGANIZATION_REPOSITORY, type OrganizationRepository } from '@/modules/organizations/domain/organization.repository'
 import { OrganizationsModule } from '@/modules/organizations/infrastructure/organizations.module'
 import { EMAIL_SENDER, type EmailSender } from '@/shared/domain/email-sender'
@@ -48,9 +48,9 @@ import { MongoNotificationRepository, MongoNotificationSettingsRepository } from
     { provide: NOTIFICATION_SETTINGS_REPOSITORY, useClass: MongoNotificationSettingsRepository },
     {
       provide: NOTIFICATION_DIRECTORY,
-      inject: [ORGANIZATION_REPOSITORY, MEMBERSHIP_REPOSITORY, USER_REPOSITORY],
-      useFactory: (organizations: OrganizationRepository, memberships: MembershipRepository, users: UserRepository) =>
-        new OrganizationNotificationDirectory(organizations, memberships, users),
+      inject: [ORGANIZATION_REPOSITORY, WORKSPACE_MEMBERS, USER_REPOSITORY],
+      useFactory: (organizations: OrganizationRepository, members: WorkspaceMembers, users: UserRepository) =>
+        new OrganizationNotificationDirectory(organizations, members, users),
     },
     {
       provide: NOTIFICATION_MAILER,

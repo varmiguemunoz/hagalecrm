@@ -3,6 +3,9 @@ import {
   changeMemberRoleSchema,
   type InviteMember as InviteBody,
   inviteMemberSchema,
+  type InviteMembers as InviteManyBody,
+  type InviteMembersResult,
+  inviteMembersSchema,
   type PendingInvitation,
   type Team,
 } from '@hagalecrm/shared'
@@ -13,6 +16,7 @@ import type { CrmRequestAccess } from '@/modules/organizations/infrastructure/ht
 import { CrmRoute } from '@/modules/organizations/infrastructure/http/access/workspace-routes'
 import { ChangeMemberRole } from '@/modules/team/application/change-member-role'
 import { InviteMember } from '@/modules/team/application/invite-member'
+import { InviteMembers } from '@/modules/team/application/invite-members'
 import { ListTeam } from '@/modules/team/application/list-team'
 import { RemoveMember } from '@/modules/team/application/remove-member'
 import { RevokeInvitation } from '@/modules/team/application/revoke-invitation'
@@ -26,6 +30,7 @@ export class CrmTeamController {
   constructor(
     private readonly listTeam: ListTeam,
     private readonly inviteMember: InviteMember,
+    private readonly inviteMembers: InviteMembers,
     private readonly changeMemberRole: ChangeMemberRole,
     private readonly removeMember: RemoveMember,
     private readonly revokeInvitation: RevokeInvitation,
@@ -44,6 +49,15 @@ export class CrmTeamController {
   ): Promise<PendingInvitation> {
     const invitation = await this.inviteMember.execute({ actorId, organization: access.organization, ...body })
     return toPendingInvitation(invitation, false)
+  }
+
+  @Post('invitations/batch')
+  async inviteMany(
+    @CurrentUserId() actorId: string,
+    @CurrentCrmAccess() access: CrmRequestAccess,
+    @Body({ schema: inviteMembersSchema }) body: InviteManyBody,
+  ): Promise<InviteMembersResult> {
+    return { results: await this.inviteMembers.execute({ actorId, organization: access.organization, ...body }) }
   }
 
   @Delete('invitations/:invitationId')

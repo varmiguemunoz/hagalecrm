@@ -1,9 +1,11 @@
 import { SYSTEM_ACTOR } from '@/modules/activities/domain/activity'
 import { type IntakeEventRepository, payloadSnapshot } from '@/modules/intake/domain/intake-event'
 import type { IntakeKeys } from '@/modules/intake/domain/intake-keys'
-import type { IntegrationRepository } from '@/modules/intake/domain/integration'
-import { readLeadPayload } from '@/modules/intake/domain/lead-payload'
+import type { IntegrationRepository, WebhookIntegration } from '@/modules/intake/domain/integration'
+import { chooseOwner } from '@/modules/intake/domain/lead-owner'
+import { type PayloadExtras, readLeadPayload } from '@/modules/intake/domain/lead-payload'
 import type { LeadIntake } from '@/modules/intake/domain/lead-intake'
+import type { LeadFields } from '@/modules/leads/domain/lead'
 import { DomainError } from '@/shared/domain/domain-error'
 import { takeLead } from './take-lead'
 
@@ -32,14 +34,20 @@ export class ReceiveLead {
       throw new DomainError('INVALID', 'The lead needs a valid phone or email', { reason: 'invalid_payload', problem: reading.problem })
     }
 
-    const result = await takeLead(this.ports.leads, {
-      crmId,
-      actorId: SYSTEM_ACTOR,
-      origin: 'webhook',
-      fields: reading.fields,
-      noteDuplicates: true,
-    })
+    const fields = await this.withDefaults(integration, reading.fields, reading.extras)
+    const result = await takeLead(this.ports.leads, { crmId, actorId: SYSTEM_ACTOR, origin: 'webhook', fields, noteDuplicates: true })
+    if (reading.extras.note) await this.ports.leads.addNote(crmId, result.leadId, reading.extras.note)
     await this.ports.events.record({ crmId, ...result, error: null, payload: snapshot, receivedAt })
     return result
+  }
+
+  private async withDefaults({ crmId, settings }: WebhookIntegration, fields: LeadFields, extras: PayloadExtras): Promise<LeadFields> {
+    const members = await this.ports.leads.members(crmId)
+    return {
+      ...fields,
+      ownerId: chooseOwner(members, extras.ownerEmail, settings.defaultOwnerId),
+      source: fields.source ?? settings.defaultSource,
+      campaign: fields.campaign ?? settings.defaultCampaign,
+    }
   }
 }

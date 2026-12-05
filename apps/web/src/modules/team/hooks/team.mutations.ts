@@ -1,4 +1,4 @@
-import type { InviteMember, Role, Team, WorkspaceRef } from '@hagalecrm/shared'
+import type { InviteMembers, Role, Team, WorkspaceRef } from '@hagalecrm/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useT } from '@/modules/core/lib/i18n'
@@ -29,20 +29,18 @@ function useOptimisticTeam(workspace: WorkspaceRef) {
   return { apply, rollback, refresh }
 }
 
-export function useInviteMember(workspace: WorkspaceRef) {
+export function useInviteMembers(workspace: WorkspaceRef) {
   const t = useT(teamMessages)
   const queryClient = useQueryClient()
   const { queryKey } = teamQueries.team(workspace)
 
   return useMutation({
-    mutationFn: (invitation: InviteMember) => teamService.invite(workspace, invitation),
-    onSuccess: (invitation) => {
-      queryClient.setQueryData<Team>(
-        queryKey,
-        (team) =>
-          team && { ...team, invitations: [invitation, ...team.invitations.filter((pending) => pending.email !== invitation.email)] },
-      )
-      toast.success(t('invitationSent', { email: invitation.email }))
+    mutationFn: (batch: InviteMembers) => teamService.inviteMany(workspace, batch),
+    onSuccess: (results) => {
+      const sent = results.filter((result) => result.outcome === 'sent')
+      if (sent.length === 1) toast.success(t('invitationSent', { email: sent[0]?.email ?? '' }))
+      if (sent.length > 1) toast.success(t('invitationsSent', { count: sent.length }))
+      return queryClient.invalidateQueries({ queryKey })
     },
   })
 }

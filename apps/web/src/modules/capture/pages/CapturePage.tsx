@@ -1,6 +1,8 @@
 import { useId } from 'react'
 import { LuFileUp } from 'react-icons/lu'
+import { CsvGuideButton } from '@/modules/capture/components/CsvGuideButton'
 import { IntakeEventsTable } from '@/modules/capture/components/IntakeEventsTable'
+import { WebhookSection } from '@/modules/capture/components/WebhookSection'
 import { importLeadsPath } from '@/modules/capture/lib/capture-paths'
 import { captureMessages } from '@/modules/capture/messages'
 import { PageHeader } from '@/modules/core/components/PageHeader'
@@ -18,15 +20,21 @@ export function CapturePage() {
     <>
       <PageHeader title={t('title')} description={t('description')} />
       <div className="flex flex-col gap-14">
+        <Can permission="crm:settings:manage">
+          <WebhookSection crmId={crm.id} />
+        </Can>
         <Can permission="crm:leads:transfer">
           <section aria-labelledby={importId} className="flex max-w-2xl flex-col items-start gap-3">
             <h2 id={importId} className="title-display text-section-title">
               {t('importTitle')}
             </h2>
             <p className="text-muted">{t('importBody')}</p>
-            <ButtonLink to={importLeadsPath(crm.id)} variant="secondary" icon={<LuFileUp aria-hidden />}>
-              {t('startImport')}
-            </ButtonLink>
+            <div className="flex flex-wrap gap-3">
+              <ButtonLink to={importLeadsPath(crm.id)} variant="secondary" icon={<LuFileUp aria-hidden />}>
+                {t('startImport')}
+              </ButtonLink>
+              <CsvGuideButton />
+            </div>
           </section>
         </Can>
         <section aria-labelledby={eventsId} className="flex flex-col gap-3">

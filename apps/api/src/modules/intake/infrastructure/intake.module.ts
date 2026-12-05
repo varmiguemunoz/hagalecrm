@@ -1,7 +1,12 @@
 import { Module } from '@nestjs/common'
 import { MongooseModule } from '@nestjs/mongoose'
 import { ImportLeads } from '@/modules/intake/application/import-leads'
-import { GetWebhookIntegration, ListIntakeEvents, RotateIntakeKey } from '@/modules/intake/application/manage-integration'
+import {
+  GetWebhookIntegration,
+  ListIntakeEvents,
+  RotateIntakeKey,
+  SaveWebhookSettings,
+} from '@/modules/intake/application/manage-integration'
 import { ReceiveLead } from '@/modules/intake/application/receive-lead'
 import { INTAKE_EVENT_REPOSITORY, type IntakeEventRepository } from '@/modules/intake/domain/intake-event'
 import { INTAKE_KEYS, type IntakeKeys } from '@/modules/intake/domain/intake-keys'
@@ -10,6 +15,9 @@ import { LEAD_INTAKE, type LeadIntake } from '@/modules/intake/domain/lead-intak
 import { CreateLead } from '@/modules/leads/application/create-lead'
 import { LEAD_TIMELINE, type LeadTimeline } from '@/modules/leads/domain/lead-timeline'
 import { LeadsModule } from '@/modules/leads/infrastructure/leads.module'
+import { CRM_PEOPLE, type CrmPeople } from '@/modules/leads/domain/crm-people'
+import { ACTIVITY_REPOSITORY, type ActivityRepository } from '@/modules/activities/domain/activity.repository'
+import { ActivityPersistenceModule } from '@/modules/activities/infrastructure/activity-persistence.module'
 import { OrganizationsModule } from '@/modules/organizations/infrastructure/organizations.module'
 import { AUDIT_LOG, type AuditLog } from '@/shared/domain/audit-log'
 import { CreateLeadIntake } from './create-lead.intake'
@@ -28,6 +36,7 @@ import { MongoIntakeEventRepository, MongoIntegrationRepository } from './persis
     ]),
     LeadsModule,
     OrganizationsModule,
+    ActivityPersistenceModule,
   ],
   controllers: [IntakeController, IntegrationsController],
   providers: [
@@ -36,8 +45,9 @@ import { MongoIntakeEventRepository, MongoIntegrationRepository } from './persis
     { provide: INTAKE_KEYS, useClass: CryptoIntakeKeys },
     {
       provide: LEAD_INTAKE,
-      inject: [CreateLead, LEAD_TIMELINE],
-      useFactory: (createLead: CreateLead, timeline: LeadTimeline) => new CreateLeadIntake(createLead, timeline),
+      inject: [CreateLead, LEAD_TIMELINE, CRM_PEOPLE, ACTIVITY_REPOSITORY],
+      useFactory: (createLead: CreateLead, timeline: LeadTimeline, people: CrmPeople, activities: ActivityRepository) =>
+        new CreateLeadIntake({ createLead, timeline, people, activities }),
     },
     {
       provide: ReceiveLead,
@@ -55,6 +65,12 @@ import { MongoIntakeEventRepository, MongoIntegrationRepository } from './persis
       inject: [INTEGRATION_REPOSITORY, INTAKE_KEYS, AUDIT_LOG],
       useFactory: (integrations: IntegrationRepository, keys: IntakeKeys, auditLog: AuditLog) =>
         new RotateIntakeKey(integrations, keys, auditLog),
+    },
+    {
+      provide: SaveWebhookSettings,
+      inject: [INTEGRATION_REPOSITORY, LEAD_INTAKE, AUDIT_LOG],
+      useFactory: (integrations: IntegrationRepository, leads: LeadIntake, auditLog: AuditLog) =>
+        new SaveWebhookSettings(integrations, leads, auditLog),
     },
     {
       provide: GetWebhookIntegration,

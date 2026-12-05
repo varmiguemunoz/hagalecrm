@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { AcceptInvitation } from '@/modules/team/application/accept-invitation'
 import { ChangeMemberRole } from '@/modules/team/application/change-member-role'
 import { InviteMember } from '@/modules/team/application/invite-member'
+import { InviteMembers } from '@/modules/team/application/invite-members'
 import { RemoveMember } from '@/modules/team/application/remove-member'
 import { RevokeInvitation } from '@/modules/team/application/revoke-invitation'
+import { MembershipWorkspaceMembers } from '@/modules/organizations/infrastructure/membership-workspace.members'
 import { InMemoryAuditLog } from '@test/support/in-memory-audit-log'
 import { InMemoryMembershipRepository, InMemoryOrganizationRepository } from '@test/support/in-memory-organizations'
 import {
@@ -27,7 +29,8 @@ async function setUp() {
   await memberships.save({ userId: 'ana', organizationId: agency.id, role: 'owner' })
   await memberships.save({ userId: 'luis', organizationId: standaloneCrm.id, role: 'admin' })
 
-  const ports = { memberships, invitations, tokens, notifier, directory, auditLog }
+  const members = new MembershipWorkspaceMembers(organizations, memberships)
+  const ports = { memberships, members, invitations, tokens, notifier, directory, auditLog }
   return {
     agency,
     standaloneCrm,
@@ -190,5 +193,73 @@ describe('Keeping someone in charge', () => {
     await remove.execute({ actorId: 'amy', organization: agency, userId: 'ana' })
 
     expect(await memberships.listByUser('ana')).toEqual([])
+  })
+})
+
+describe('InviteMembers', () => {
+  it('sends every invitation and reports people already in the team', async () => {
+    const { invite, agency, notifier } = await setUp()
+    const failures: string[] = []
+    const inviteMany = new InviteMembers(invite, (email) => failures.push(email))
+
+    const results = await inviteMany.execute({
+      actorId: 'ana',
+      organization: agency,
+      language: 'es',
+      invitations: [
+        { email: 'amy@example.com', role: 'agency_admin' },
+        { email: 'ana@example.com', role: 'agency_admin' },
+      ],
+    })
+
+    expect(results).toEqual([
+      { email: 'amy@example.com', outcome: 'sent' },
+      { email: 'ana@example.com', outcome: 'already_member' },
+    ])
+    expect(notifier.messages).toHaveLength(1)
+    expect(failures).toEqual([])
+  })
+
+  it('reports a failed email and keeps sending the rest', async () => {
+    const { agency, invite } = await setUp()
+    const failures: string[] = []
+    const flakyInvite = {
+      execute: async (command: Parameters<InviteMember['execute']>[0]) => {
+        if (command.email === 'bad@example.com') throw new Error('mail server down')
+        return invite.execute(command)
+      },
+    } as InviteMember
+    const inviteMany = new InviteMembers(flakyInvite, (email) => failures.push(email))
+
+    const results = await inviteMany.execute({
+      actorId: 'ana',
+      organization: agency,
+      language: 'es',
+      invitations: [
+        { email: 'bad@example.com', role: 'agency_admin' },
+        { email: 'ok@example.com', role: 'agency_admin' },
+      ],
+    })
+
+    expect(results.map((result) => result.outcome)).toEqual(['failed', 'sent'])
+    expect(failures).toEqual(['bad@example.com'])
+  })
+
+  it('checks every role before sending anything', async () => {
+    const { standaloneCrm, invite, notifier } = await setUp()
+    const inviteMany = new InviteMembers(invite, () => undefined)
+
+    await expect(
+      inviteMany.execute({
+        actorId: 'luis',
+        organization: standaloneCrm,
+        language: 'es',
+        invitations: [
+          { email: 'eva@example.com', role: 'seller' },
+          { email: 'ola@example.com', role: 'owner' },
+        ],
+      }),
+    ).rejects.toMatchObject({ details: { reason: 'role_mismatch' } })
+    expect(notifier.messages).toEqual([])
   })
 })

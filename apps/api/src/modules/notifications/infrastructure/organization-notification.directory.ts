@@ -1,12 +1,13 @@
 import type { UserRepository } from '@/modules/auth/domain/user.repository'
 import type { NotificationDirectory } from '@/modules/notifications/domain/notification-ports'
-import type { MembershipRepository } from '@/modules/organizations/domain/membership.repository'
+import { defaultRecipientIds } from '@/modules/notifications/domain/default-recipients'
+import type { WorkspaceMembers } from '@/modules/organizations/domain/workspace-members'
 import type { OrganizationRepository } from '@/modules/organizations/domain/organization.repository'
 
 export class OrganizationNotificationDirectory implements NotificationDirectory {
   constructor(
     private readonly organizations: OrganizationRepository,
-    private readonly memberships: MembershipRepository,
+    private readonly members: WorkspaceMembers,
     private readonly users: UserRepository,
   ) {}
 
@@ -14,13 +15,12 @@ export class OrganizationNotificationDirectory implements NotificationDirectory 
     return (await this.organizations.findById(crmId))?.name ?? ''
   }
 
-  async crmAdminIds(crmId: string) {
-    const members = await this.memberships.listByOrganization(crmId)
-    return members.filter((member) => member.role === 'admin').map((member) => member.userId)
+  async defaultRecipientIds(crmId: string) {
+    return defaultRecipientIds(await this.members.list(crmId))
   }
 
   async crmMemberIds(crmId: string) {
-    const members = await this.memberships.listByOrganization(crmId)
+    const members = await this.members.list(crmId)
     return members.map((member) => member.userId)
   }
 

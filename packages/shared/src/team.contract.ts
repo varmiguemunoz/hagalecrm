@@ -11,6 +11,28 @@ export const inviteMemberSchema = z.object({
   language: contentLanguageSchema,
 })
 
+export const MAX_INVITATIONS_PER_BATCH = 20
+
+const invitationDraftSchema = z.object({ email: z.email().max(254), role: roleSchema })
+
+const hasUniqueEmails = (drafts: { email: string }[]) =>
+  new Set(drafts.map((draft) => draft.email.trim().toLowerCase())).size === drafts.length
+
+export const inviteMembersSchema = z.object({
+  invitations: z
+    .array(invitationDraftSchema)
+    .min(1)
+    .max(MAX_INVITATIONS_PER_BATCH)
+    .refine(hasUniqueEmails, { params: { reason: 'duplicateEmails' } }),
+  language: contentLanguageSchema,
+})
+
+export const invitationOutcomeSchema = z.enum(['sent', 'already_member', 'failed'])
+
+export const inviteMembersResultSchema = z.object({
+  results: z.array(z.object({ email: z.string(), outcome: invitationOutcomeSchema })),
+})
+
 export const changeMemberRoleSchema = z.object({
   role: roleSchema,
 })
@@ -21,6 +43,7 @@ export const teamMemberSchema = z.object({
   email: z.string().nullable(),
   imageUrl: z.string().nullable(),
   role: roleSchema,
+  source: z.enum(['direct', 'agency']),
   joinedAt: isoDateSchema,
 })
 
@@ -50,6 +73,10 @@ export const invitationPreviewSchema = z.object({
 })
 
 export type InviteMember = z.infer<typeof inviteMemberSchema>
+export type InvitationDraft = z.infer<typeof invitationDraftSchema>
+export type InviteMembers = z.infer<typeof inviteMembersSchema>
+export type InvitationOutcome = z.infer<typeof invitationOutcomeSchema>
+export type InviteMembersResult = z.infer<typeof inviteMembersResultSchema>
 export type ChangeMemberRole = z.infer<typeof changeMemberRoleSchema>
 export type TeamMember = z.infer<typeof teamMemberSchema>
 export type PendingInvitation = z.infer<typeof pendingInvitationSchema>

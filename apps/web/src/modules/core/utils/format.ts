@@ -33,6 +33,10 @@ export function formatMonth(value: string, locale: Locale, timeZone: string) {
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], { month: 'short', year: 'numeric', timeZone }).format(new Date(value))
 }
 
+export function formatMediumDate(value: string | Date, locale: Locale) {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: 'medium' }).format(new Date(value))
+}
+
 export function formatLongDate(value: string | Date, locale: Locale) {
   return new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: 'long' }).format(new Date(value))
 }

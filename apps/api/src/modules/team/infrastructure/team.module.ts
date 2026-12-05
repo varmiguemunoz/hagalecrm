@@ -1,14 +1,16 @@
-import { Module } from '@nestjs/common'
+import { Logger, Module } from '@nestjs/common'
 import { MongooseModule } from '@nestjs/mongoose'
 import { EnsureUser } from '@/modules/auth/application/ensure-user'
 import { USER_REPOSITORY, type UserRepository } from '@/modules/auth/domain/user.repository'
 import { AuthModule } from '@/modules/auth/infrastructure/auth.module'
 import { MEMBERSHIP_REPOSITORY, type MembershipRepository } from '@/modules/organizations/domain/membership.repository'
+import { WORKSPACE_MEMBERS, type WorkspaceMembers } from '@/modules/organizations/domain/workspace-members'
 import { ORGANIZATION_REPOSITORY, type OrganizationRepository } from '@/modules/organizations/domain/organization.repository'
 import { OrganizationsModule } from '@/modules/organizations/infrastructure/organizations.module'
 import { AcceptInvitation } from '@/modules/team/application/accept-invitation'
 import { ChangeMemberRole } from '@/modules/team/application/change-member-role'
 import { InviteMember } from '@/modules/team/application/invite-member'
+import { InviteMembers } from '@/modules/team/application/invite-members'
 import { ListTeam } from '@/modules/team/application/list-team'
 import { PreviewInvitation } from '@/modules/team/application/preview-invitation'
 import { RemoveMember } from '@/modules/team/application/remove-member'
@@ -27,6 +29,12 @@ import { CrmTeamController } from './http/crm-team.controller'
 import { InvitationsController } from './http/invitations.controller'
 import { INVITATION_MODEL, InvitationSchema } from './persistence/invitation.schema'
 import { MongoInvitationRepository } from './persistence/mongo-invitation.repository'
+
+const invitationLogger = new Logger('Invitations')
+
+function reportInvitationFailure(email: string, error: unknown) {
+  invitationLogger.error(`Could not invite ${email}`, error instanceof Error ? error.stack : String(error))
+}
 import { UserTeamDirectory } from './user-team.directory'
 
 @Module({
@@ -47,21 +55,26 @@ import { UserTeamDirectory } from './user-team.directory'
     },
     {
       provide: InviteMember,
-      inject: [MEMBERSHIP_REPOSITORY, INVITATION_REPOSITORY, INVITATION_TOKENS, INVITATION_NOTIFIER, TEAM_DIRECTORY, AUDIT_LOG],
+      inject: [WORKSPACE_MEMBERS, INVITATION_REPOSITORY, INVITATION_TOKENS, INVITATION_NOTIFIER, TEAM_DIRECTORY, AUDIT_LOG],
       useFactory: (
-        memberships: MembershipRepository,
+        members: WorkspaceMembers,
         invitations: InvitationRepository,
         tokens: InvitationTokens,
         notifier: InvitationNotifier,
         directory: TeamDirectory,
         auditLog: AuditLog,
-      ) => new InviteMember({ memberships, invitations, tokens, notifier, directory, auditLog }),
+      ) => new InviteMember({ members, invitations, tokens, notifier, directory, auditLog }),
+    },
+    {
+      provide: InviteMembers,
+      inject: [InviteMember],
+      useFactory: (inviteMember: InviteMember) => new InviteMembers(inviteMember, reportInvitationFailure),
     },
     {
       provide: ListTeam,
-      inject: [MEMBERSHIP_REPOSITORY, INVITATION_REPOSITORY, TEAM_DIRECTORY],
-      useFactory: (memberships: MembershipRepository, invitations: InvitationRepository, directory: TeamDirectory) =>
-        new ListTeam(memberships, invitations, directory),
+      inject: [WORKSPACE_MEMBERS, INVITATION_REPOSITORY, TEAM_DIRECTORY],
+      useFactory: (members: WorkspaceMembers, invitations: InvitationRepository, directory: TeamDirectory) =>
+        new ListTeam(members, invitations, directory),
     },
     {
       provide: ChangeMemberRole,

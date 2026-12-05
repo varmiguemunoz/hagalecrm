@@ -6,7 +6,7 @@ import { type Column, DataTable } from '@/modules/core/components/table/DataTabl
 import { Badge } from '@/modules/core/design-system/Badge'
 import { Button } from '@/modules/core/design-system/Button'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { formatLongDate } from '@/modules/core/utils/format'
+import { formatMediumDate } from '@/modules/core/utils/format'
 import { useChangeRole, useRemoveMember } from '@/modules/team/hooks/team.mutations'
 import { teamMessages } from '@/modules/team/messages'
 
@@ -28,6 +28,24 @@ export function MembersTable({ workspace, members, roles, currentUserId, isLoadi
   const [memberToRemove, setMemberToRemove] = useState<TeamMember | null>(null)
   const displayName = (member: TeamMember) => member.name ?? member.email ?? t('noName')
 
+  const roleSelect = (member: TeamMember) => (
+    <span className="relative inline-flex">
+      <select
+        aria-label={t('roleOf', { name: displayName(member) })}
+        value={member.role}
+        onChange={(event) => changeRole.mutate({ userId: member.userId, role: event.target.value as Role })}
+        className={roleSelectClasses}
+      >
+        {roles.map((role) => (
+          <option key={role} value={role}>
+            {t(role)}
+          </option>
+        ))}
+      </select>
+      <LuChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted" />
+    </span>
+  )
+
   const confirmRemoval = () => {
     if (memberToRemove) removeMember.mutate({ userId: memberToRemove.userId, name: displayName(memberToRemove) })
     setMemberToRemove(null)
@@ -37,53 +55,39 @@ export function MembersTable({ workspace, members, roles, currentUserId, isLoadi
     {
       key: 'person',
       header: t('columnPerson'),
+      wrap: true,
       cell: (member) => (
         <span className="flex flex-col">
-          <span className="flex items-center gap-2 font-semibold">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
             {displayName(member)}
             {member.userId === currentUserId && <Badge>{t('you')}</Badge>}
+            {member.source === 'agency' && <Badge>{t('fromAgency')}</Badge>}
           </span>
-          {member.name && member.email && <span className="text-sm text-muted">{member.email}</span>}
+          {member.name && member.email && <span className="text-sm break-all text-muted">{member.email}</span>}
         </span>
       ),
     },
     {
       key: 'role',
       header: t('columnRole'),
-      cell: (member) => (
-        <span className="relative inline-flex">
-          <select
-            aria-label={t('roleOf', { name: displayName(member) })}
-            value={member.role}
-            onChange={(event) => changeRole.mutate({ userId: member.userId, role: event.target.value as Role })}
-            className={roleSelectClasses}
-          >
-            {roles.map((role) => (
-              <option key={role} value={role}>
-                {t(role)}
-              </option>
-            ))}
-          </select>
-          <LuChevronDown aria-hidden className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-muted" />
-        </span>
-      ),
+      cell: (member) => (member.source === 'agency' ? <span title={t('managedByAgency')}>{t(member.role)}</span> : roleSelect(member)),
     },
-    { key: 'since', header: t('columnSince'), cell: (member) => formatLongDate(member.joinedAt, locale) },
+    { key: 'since', header: t('columnSince'), cell: (member) => formatMediumDate(member.joinedAt, locale) },
     {
       key: 'actions',
       header: t('columnActions'),
       align: 'end',
-      cell: (member) => (
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={<LuUserMinus aria-hidden />}
-          aria-label={t('removeLabel', { name: displayName(member) })}
-          onClick={() => setMemberToRemove(member)}
-        >
-          {t('remove')}
-        </Button>
-      ),
+      cell: (member) =>
+        member.source === 'agency' ? null : (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<LuUserMinus aria-hidden />}
+            aria-label={t('removeLabel', { name: displayName(member) })}
+            title={t('remove')}
+            onClick={() => setMemberToRemove(member)}
+          />
+        ),
     },
   ]
 
@@ -95,7 +99,7 @@ export function MembersTable({ workspace, members, roles, currentUserId, isLoadi
         rows={members}
         getRowKey={(member) => member.userId}
         isLoading={isLoading}
-        emptyState={null}
+        emptyState={<p className="py-6 text-sm text-muted">{t('noMembers')}</p>}
         loadingRowCount={3}
       />
       <ConfirmDialog

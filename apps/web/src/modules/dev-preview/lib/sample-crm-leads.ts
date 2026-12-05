@@ -67,7 +67,7 @@ const sampleLeads: Lead[] = [
   }),
 ]
 
-export const sampleLeadPage: LeadPage = { items: sampleLeads, page: 1, pageSize: 25, total: sampleLeads.length }
+export const sampleLeadPage: LeadPage = { items: sampleLeads.slice(0, 15), page: 1, pageSize: 15, total: sampleLeads.length }
 
 const openLeads = sampleLeads.filter((lead) => lead.status !== 'discarded')
 

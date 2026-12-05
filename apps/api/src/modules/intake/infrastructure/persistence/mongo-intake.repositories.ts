@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import type { Model, QueryFilter } from 'mongoose'
 import type { IntakeEvent, IntakeEventFilter, IntakeEventRepository, NewIntakeEvent } from '@/modules/intake/domain/intake-event'
-import type { IntegrationRepository, WebhookIntegration } from '@/modules/intake/domain/integration'
+import type { IntegrationRepository, WebhookIntegration, WebhookSettings } from '@/modules/intake/domain/integration'
 import { toObjectId } from '@/shared/infrastructure/persistence/object-id'
 import { INTAKE_EVENT_MODEL, type IntakeEventDocument } from './intake-event.schema'
 import { INTEGRATION_MODEL, type IntegrationDocument } from './integration.schema'
@@ -30,6 +30,13 @@ export class MongoIntegrationRepository implements IntegrationRepository {
 
   async markReceived(crmId: string, receivedAt: Date) {
     await this.model.updateOne({ crmId: toObjectId(crmId), kind: 'webhook' }, { $set: { lastReceivedAt: receivedAt } })
+  }
+
+  async saveSettings(crmId: string, settings: WebhookSettings) {
+    const document = await this.model
+      .findOneAndUpdate({ crmId: toObjectId(crmId), kind: 'webhook' }, { $set: settings }, { new: true })
+      .lean()
+    return document ? toIntegration(document) : null
   }
 }
 
@@ -69,6 +76,11 @@ function toIntegration(document: IntegrationDocument): WebhookIntegration {
     keyPrefix: document.keyPrefix,
     rotatedAt: document.rotatedAt,
     lastReceivedAt: document.lastReceivedAt ?? null,
+    settings: {
+      defaultOwnerId: document.defaultOwnerId ?? null,
+      defaultSource: document.defaultSource ?? null,
+      defaultCampaign: document.defaultCampaign ?? null,
+    },
   }
 }
 

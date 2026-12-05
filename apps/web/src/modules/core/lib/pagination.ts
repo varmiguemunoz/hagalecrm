@@ -8,3 +8,15 @@ export function describeRange(page: number, pageSize: number, total: number) {
   const to = Math.min(page * pageSize, total)
   return { from, to }
 }
+
+export const PAGE_SIZES = [15, 25, 50] as const
+export type PageSize = (typeof PAGE_SIZES)[number]
+export const DEFAULT_PAGE_SIZE: PageSize = 15
+
+export function readPageSize(value: string): PageSize {
+  return PAGE_SIZES.find((size) => String(size) === value) ?? DEFAULT_PAGE_SIZE
+}
+
+export function readPage(value: string) {
+  return Math.max(1, Number(value) || 1)
+}

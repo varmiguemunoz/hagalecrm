@@ -9,12 +9,12 @@ import {
 import { http } from '@/modules/core/lib/http'
 
 export const TIMELINE_PAGE_SIZE = 20
-export const TASKS_PAGE_SIZE = 25
 export const RECENT_PAGE_SIZE = 8
 
 export interface TaskFilter {
   status: TaskStatus
   page: number
+  pageSize: number
 }
 
 const activityPath = (crmId: string, activityId: string) => `/crms/${crmId}/activities/${activityId}`
@@ -53,8 +53,8 @@ export const activitiesService = {
     await http.delete(activityPath(crmId, activityId))
   },
 
-  myTasks: async (crmId: string, { status, page }: TaskFilter) => {
-    const response = await http.get(`/crms/${crmId}/my-tasks`, { params: { status, page, pageSize: TASKS_PAGE_SIZE } })
+  myTasks: async (crmId: string, { status, page, pageSize }: TaskFilter) => {
+    const response = await http.get(`/crms/${crmId}/my-tasks`, { params: { status, page, pageSize } })
     return taskPageSchema.parse(response.data)
   },
 }

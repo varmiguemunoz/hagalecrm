@@ -17,7 +17,6 @@ import { useCrmDirectory } from '@/modules/leads/hooks/useCrmDirectory'
 import { useLeadFilters } from '@/modules/leads/hooks/useLeadFilters'
 import { leadPath } from '@/modules/leads/lib/lead-paths'
 import { leadsMessages } from '@/modules/leads/messages'
-import { LEADS_PAGE_SIZE } from '@/modules/leads/services/leads.service'
 import { useCurrentWorkspace } from '@/modules/workspaces'
 
 const muted = <span className="text-muted">—</span>
@@ -118,9 +117,10 @@ export function LeadsPage() {
             />
             <Pagination
               page={filters.filter.page}
-              pageSize={LEADS_PAGE_SIZE}
+              pageSize={filters.filter.pageSize}
               total={leadsQuery.data?.total ?? 0}
               onPageChange={filters.setPage}
+              onPageSizeChange={filters.setPageSize}
             />
           </div>
         )}

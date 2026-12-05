@@ -70,7 +70,7 @@ export class SendWeeklyReports {
       guarantees.guaranteedLeadsPerMonth(crmId),
       settings.get(crmId),
     ])
-    const recipients = await directory.recipients(weeklyReportRecipients ?? (await directory.crmAdminIds(crmId)))
+    const recipients = await directory.recipients(weeklyReportRecipients ?? (await directory.defaultRecipientIds(crmId)))
     const report = { crmId, crmName, from, to: now, week, month, guaranteedLeadsPerMonth }
 
     const results = await Promise.allSettled(

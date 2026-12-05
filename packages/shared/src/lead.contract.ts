@@ -9,7 +9,7 @@ export const discardCategorySchema = z.enum(['invalid', 'duplicate', 'spam', 'no
 
 const MAX_ATTRIBUTES = 50
 
-const optionalText = (max: number) =>
+export const optionalText = (max: number) =>
   z
     .string()
     .trim()

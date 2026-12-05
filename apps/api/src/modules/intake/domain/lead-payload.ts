@@ -1,6 +1,20 @@
 import type { LeadFields } from '@/modules/leads/domain/lead'
+import { parseAmountCents, readCurrency } from './lead-amount'
 
-type MappedField = 'name' | 'firstName' | 'lastName' | 'email' | 'phone' | 'company' | 'city' | 'source' | 'campaign'
+type MappedField =
+  | 'name'
+  | 'firstName'
+  | 'lastName'
+  | 'email'
+  | 'phone'
+  | 'company'
+  | 'city'
+  | 'source'
+  | 'campaign'
+  | 'owner'
+  | 'value'
+  | 'currency'
+  | 'note'
 export type PayloadProblem = 'missing_contact' | 'invalid_email' | 'not_an_object'
 
 const FIELD_ALIASES: Record<MappedField, string[]> = {
@@ -13,6 +27,10 @@ const FIELD_ALIASES: Record<MappedField, string[]> = {
   city: ['city', 'ciudad'],
   source: ['source', 'fuente', 'utm_source', 'origen'],
   campaign: ['campaign', 'campana', 'utm_campaign', 'campaign_name'],
+  owner: ['responsable', 'owner', 'owner_email', 'asignado_a', 'assigned_to', 'vendedor'],
+  value: ['valor', 'value', 'valor_estimado', 'lead_value', 'monto'],
+  currency: ['moneda', 'currency'],
+  note: ['mensaje', 'message', 'comentario', 'comentarios', 'nota', 'notas', 'note', 'notes'],
 }
 
 const IGNORED_KEYS = new Set(['crmid', 'crm_id', 'organizationid', 'organization_id', 'key', 'api_key', 'apikey', 'token'])
@@ -77,22 +95,29 @@ function splitFields(flat: Map<string, string>) {
   return { mapped, attributes }
 }
 
-export type PayloadReading = { fields: LeadFields; problem: null } | { fields: null; problem: PayloadProblem }
+export interface PayloadExtras {
+  ownerEmail: string | null
+  note: string | null
+}
+
+export type PayloadReading =
+  { fields: LeadFields; extras: PayloadExtras; problem: null } | { fields: null; extras: null; problem: PayloadProblem }
 
 export function readLeadPayload(payload: unknown): PayloadReading {
-  if (!isPlainObject(payload)) return { fields: null, problem: 'not_an_object' }
+  if (!isPlainObject(payload)) return { fields: null, extras: null, problem: 'not_an_object' }
 
   const { mapped, attributes } = splitFields(flattenPayload(payload))
   const email = mapped.email?.toLowerCase() ?? null
   const phone = mapped.phone ?? null
-  if (!email && !phone) return { fields: null, problem: 'missing_contact' }
-  if (email && !EMAIL_PATTERN.test(email)) return { fields: null, problem: 'invalid_email' }
+  if (!email && !phone) return { fields: null, extras: null, problem: 'missing_contact' }
+  if (email && !EMAIL_PATTERN.test(email)) return { fields: null, extras: null, problem: 'invalid_email' }
 
   const fullName = [mapped.firstName, mapped.lastName].filter(Boolean).join(' ')
   const name = (mapped.name ?? fullName) || email || phone || ''
 
   return {
     problem: null,
+    extras: { ownerEmail: mapped.owner?.toLowerCase() ?? null, note: mapped.note ?? null },
     fields: {
       name: name.slice(0, 120),
       company: mapped.company ?? null,
@@ -101,8 +126,8 @@ export function readLeadPayload(payload: unknown): PayloadReading {
       city: mapped.city ?? null,
       source: mapped.source ?? null,
       campaign: mapped.campaign ?? null,
-      valueCents: null,
-      currency: 'USD',
+      valueCents: mapped.value ? parseAmountCents(mapped.value) : null,
+      currency: readCurrency(mapped.currency),
       ownerId: null,
       contactId: null,
       companyId: null,

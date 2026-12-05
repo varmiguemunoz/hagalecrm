@@ -11,9 +11,10 @@ interface ModalProps {
   onClose: () => void
   title: string
   children: ReactNode
+  size?: 'default' | 'wide'
 }
 
-export function Modal({ isOpen, onClose, title, children }: ModalProps) {
+export function Modal({ isOpen, onClose, title, children, size = 'default' }: ModalProps) {
   const t = useT(coreMessages)
   const titleId = useId()
   const { dialogRef, closeWhenClickingOutside } = useModalDialog(isOpen, onClose)
@@ -21,13 +22,13 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
   const dialog = (
     <dialog
       ref={dialogRef}
-      className="overlay overlay-modal"
+      className={size === 'wide' ? 'overlay overlay-modal overlay-modal-wide' : 'overlay overlay-modal'}
       aria-labelledby={titleId}
       closedby="any"
       onClose={onClose}
       onClick={closeWhenClickingOutside}
     >
-      <div className="rounded-ui border border-line bg-surface p-6 shadow-[0_12px_40px_var(--app-shadow-color)]">
+      <div className="max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-ui border border-line bg-surface p-6 shadow-[0_12px_40px_var(--app-shadow-color)]">
         <div className="flex items-start justify-between gap-4">
           <h1 id={titleId} className="title-display text-section-title">
             {title}

@@ -12,11 +12,10 @@ import {
 } from '@hagalecrm/shared'
 import { http } from '@/modules/core/lib/http'
 
-export const LEADS_PAGE_SIZE = 25
-
 export interface LeadListFilter {
   search: string
   page: number
+  pageSize: number
   stageId: string
   ownerId: string
   status: string
@@ -25,10 +24,10 @@ export interface LeadListFilter {
 const leadsPath = (crmId: string) => `/crms/${crmId}/leads`
 const leadPath = (crmId: string, leadId: string) => `${leadsPath(crmId)}/${leadId}`
 
-function listParams({ search, page, stageId, ownerId, status }: LeadListFilter) {
+function listParams({ search, page, pageSize, stageId, ownerId, status }: LeadListFilter) {
   return {
     page,
-    pageSize: LEADS_PAGE_SIZE,
+    pageSize,
     search: search || undefined,
     stageId: stageId || undefined,
     ownerId: ownerId || undefined,
