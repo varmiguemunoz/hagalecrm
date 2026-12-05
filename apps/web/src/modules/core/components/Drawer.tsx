@@ -8,16 +8,18 @@ interface DrawerProps {
   onClose: () => void
   label: string
   side?: 'left' | 'right'
+  size?: 'narrow' | 'wide'
   children: ReactNode
 }
 
-export function Drawer({ isOpen, onClose, label, side = 'right', children }: DrawerProps) {
+export function Drawer({ isOpen, onClose, label, side = 'right', size = 'narrow', children }: DrawerProps) {
   const { dialogRef, closeWhenClickingOutside } = useModalDialog(isOpen, onClose)
 
   const dialog = (
     <dialog
       ref={dialogRef}
       data-side={side}
+      data-size={size}
       className="overlay overlay-drawer"
       aria-label={label}
       closedby="any"

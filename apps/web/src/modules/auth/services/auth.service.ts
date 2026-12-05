@@ -1,11 +1,11 @@
-import { currentUserSchema } from '@hagalecrm/shared'
+import { meSchema } from '@hagalecrm/shared'
 import { http } from '@/modules/core/lib/http'
 
-export type { CurrentUser } from '@hagalecrm/shared'
+export type { CurrentUser, Me } from '@hagalecrm/shared'
 
 export const authService = {
-  getCurrentUser: async () => {
+  getMe: async () => {
     const response = await http.get('/me')
-    return currentUserSchema.parse(response.data)
+    return meSchema.parse(response.data)
   },
 }

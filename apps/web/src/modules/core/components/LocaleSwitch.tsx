@@ -24,7 +24,10 @@ export function LocaleSwitch({ onRail = false }: { onRail?: boolean }) {
           aria-label={language.fullName}
           aria-pressed={language.locale === currentLocale}
           onClick={() => setLocale(language.locale)}
-          className={cn('rounded-ui px-2 py-1 font-label text-xs font-semibold transition-colors', onRail ? onRailClasses : onPaperClasses)}
+          className={cn(
+            'label-text grid h-8 min-w-8 place-items-center rounded-ui px-2 transition-colors',
+            onRail ? onRailClasses : onPaperClasses,
+          )}
         >
           {language.shortName}
         </button>

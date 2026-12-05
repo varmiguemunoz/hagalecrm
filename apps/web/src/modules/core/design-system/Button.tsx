@@ -3,16 +3,17 @@ import { Link, type LinkProps } from 'react-router'
 import { Spinner } from '@/modules/core/design-system/Spinner'
 import { cn } from '@/modules/core/utils/cn'
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'rail'
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'rail'
 type ButtonSize = 'sm' | 'md'
 
 const baseClasses =
-  'inline-flex items-center justify-center gap-2 rounded-ui font-medium whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-55'
+  'inline-flex items-center justify-center gap-2 rounded-ui font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-55'
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary: 'bg-accent text-accent-ink hover:bg-accent-hover',
   secondary: 'border border-line-strong bg-surface text-ink hover:bg-sunken',
   ghost: 'text-ink hover:bg-sunken',
+  danger: 'bg-danger text-accent-ink hover:bg-danger/85',
   rail: 'text-rail-ink hover:bg-rail-raised',
 }
 

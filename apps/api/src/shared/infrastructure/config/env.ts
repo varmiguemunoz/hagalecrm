@@ -10,9 +10,17 @@ const envSchema = z.object({
   REDIS_URL: z.string().min(1),
   CLERK_SECRET_KEY: z.string().startsWith('sk_'),
   CLERK_WEBHOOK_SIGNING_SECRET: z.string().min(1),
+  RESEND_API_KEY: z.preprocess(emptyAsMissing, z.string().startsWith('re_').optional()),
+  EMAIL_FROM: z.string().min(3).default('HágaleCRM <noreply@alimunozadvisory.com>'),
+  JOBS_ENABLED: z.stringbool().default(true),
+  REPORT_TIMEZONE: z.string().min(1).default('America/Bogota'),
 })
 
 export const env = parseEnv()
+
+function emptyAsMissing(value: unknown) {
+  return value === '' ? undefined : value
+}
 
 function loadDotEnvFileIfPresent() {
   try {

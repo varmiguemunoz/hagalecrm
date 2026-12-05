@@ -10,4 +10,6 @@ export interface NavigationItem {
 export interface ShellProps {
   navigationItems: NavigationItem[]
   account: ReactNode
+  workspace?: ReactNode
+  workspaceName?: string
 }

@@ -8,12 +8,14 @@ interface VerticalNavigationProps extends ShellProps {
   onNavigate?: () => void
 }
 
-export function VerticalNavigation({ navigationItems, account, onNavigate }: VerticalNavigationProps) {
+export function VerticalNavigation({ navigationItems, account, workspace, onNavigate }: VerticalNavigationProps) {
   const t = useT(coreMessages)
 
   return (
     <div data-surface="rail" className="flex h-full flex-col gap-8 bg-rail px-4 py-6 text-rail-ink">
       <AppName onClick={onNavigate} />
+
+      {workspace && <div className="flex flex-col gap-2">{workspace}</div>}
 
       <nav aria-label={t('navigation')} className="flex-1">
         <ul className="flex flex-col gap-1">
@@ -25,7 +27,7 @@ export function VerticalNavigation({ navigationItems, account, onNavigate }: Ver
         </ul>
       </nav>
 
-      <div className="flex items-center justify-between gap-2 border-t border-rail-raised pt-4">{account}</div>
+      <div className="flex flex-col gap-2 border-t border-rail-raised pt-4">{account}</div>
     </div>
   )
 }

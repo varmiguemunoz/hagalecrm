@@ -1,4 +1,4 @@
-export type DomainErrorCode = 'NOT_FOUND' | 'INVALID' | 'CONFLICT'
+export type DomainErrorCode = 'NOT_FOUND' | 'INVALID' | 'CONFLICT' | 'FORBIDDEN'
 
 export class DomainError extends Error {
   constructor(

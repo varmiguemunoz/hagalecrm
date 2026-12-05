@@ -14,6 +14,11 @@ export class MongoUserRepository implements UserRepository {
     return document ? toUser(document) : null
   }
 
+  async findByIds(ids: string[]) {
+    const documents = await this.model.find({ _id: { $in: ids } }).lean()
+    return documents.map(toUser)
+  }
+
   async save(user: User) {
     const { id, ...fields } = user
     const document = await this.model.findByIdAndUpdate(id, fields, { upsert: true, returnDocument: 'after' }).lean()

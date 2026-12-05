@@ -38,6 +38,10 @@ export default defineRailway((context) => {
       FRONTEND_URL: isProduction ? `https://${APP_DOMAIN}` : preserve(),
       CLERK_SECRET_KEY: preserve(),
       CLERK_WEBHOOK_SIGNING_SECRET: preserve(),
+      RESEND_API_KEY: preserve(),
+      EMAIL_FROM: 'HágaleCRM <noreply@alimunozadvisory.com>',
+      JOBS_ENABLED: 'true',
+      REPORT_TIMEZONE: 'America/Bogota',
     },
   })
 

@@ -1,0 +1,5 @@
+export { NotificationsButton } from '@/modules/notifications/components/NotificationsButton'
+export { notificationsMessages } from '@/modules/notifications/messages'
+export { notificationsQueries, notificationsKeys } from '@/modules/notifications/hooks/notifications.queries'
+export { useSaveNotificationSettings } from '@/modules/notifications/hooks/notifications.mutations'
+export { notificationsService } from '@/modules/notifications/services/notifications.service'

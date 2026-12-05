@@ -6,6 +6,7 @@ import { SyncUser } from '@/modules/auth/application/sync-user'
 import { IDENTITY_PROVIDER, type IdentityProvider } from '@/modules/auth/domain/identity-provider'
 import { SESSION_VERIFIER } from '@/modules/auth/domain/session-verifier'
 import { USER_REPOSITORY, type UserRepository } from '@/modules/auth/domain/user.repository'
+import { OrganizationsModule } from '@/modules/organizations/infrastructure/organizations.module'
 import { ClerkIdentityProvider } from './clerk/clerk-identity.provider'
 import { ClerkSessionVerifier } from './clerk/clerk-session.verifier'
 import { ClerkAuthGuard } from './http/clerk-auth.guard'
@@ -15,7 +16,7 @@ import { MongoUserRepository } from './persistence/mongo-user.repository'
 import { USER_MODEL, UserSchema } from './persistence/user.schema'
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: USER_MODEL, schema: UserSchema }])],
+  imports: [MongooseModule.forFeature([{ name: USER_MODEL, schema: UserSchema }]), OrganizationsModule],
   controllers: [MeController, ClerkWebhookController],
   providers: [
     { provide: APP_GUARD, useClass: ClerkAuthGuard },
@@ -33,5 +34,6 @@ import { USER_MODEL, UserSchema } from './persistence/user.schema'
       useFactory: (users: UserRepository) => new SyncUser(users),
     },
   ],
+  exports: [EnsureUser, USER_REPOSITORY],
 })
 export class AuthModule {}

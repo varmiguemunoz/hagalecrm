@@ -3,6 +3,7 @@ import { getConnectionToken } from '@nestjs/mongoose'
 import { Test, type TestingModuleBuilder } from '@nestjs/testing'
 import type { Connection } from 'mongoose'
 import { AppModule } from '@/app.module'
+import { configureApp } from '@/configure-app'
 import { IDENTITY_PROVIDER } from '@/modules/auth/domain/identity-provider'
 import { SESSION_VERIFIER } from '@/modules/auth/domain/session-verifier'
 import { fakeIdentityProvider, fakeSessionVerifier } from '@test/support/fake-auth'
@@ -18,6 +19,7 @@ export async function createTestApp(customize: CustomizeTestModule = (builder) =
 
   const moduleRef = await customize(builder).compile()
   const app = moduleRef.createNestApplication({ rawBody: true })
+  configureApp(app)
   await app.init()
   return app
 }

@@ -8,13 +8,14 @@ import { coreMessages } from '@/modules/core/messages'
 
 export function TopbarShell(props: ShellProps) {
   const t = useT(coreMessages)
-  const { navigationItems, account } = props
+  const { navigationItems, account, workspace } = props
 
   return (
     <div className="min-h-dvh">
       <header data-surface="rail" className="hidden bg-rail px-12 text-rail-ink lg:block">
         <div className="mx-auto flex h-24 max-w-6xl items-center gap-10">
           <AppName />
+          {workspace && <div className="flex items-center gap-2">{workspace}</div>}
 
           <nav aria-label={t('navigation')} className="flex-1">
             <ul className="flex items-center gap-1">

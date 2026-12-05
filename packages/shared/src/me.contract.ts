@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { isoDateSchema } from './date.contract.js'
+import { membershipSchema } from './membership.contract.js'
+import { workspaceRefSchema } from './workspace.contract.js'
 
 export const currentUserSchema = z.object({
   id: z.string(),
@@ -9,4 +11,11 @@ export const currentUserSchema = z.object({
   createdAt: isoDateSchema,
 })
 
+export const meSchema = z.object({
+  user: currentUserSchema,
+  memberships: z.array(membershipSchema),
+  lastContext: workspaceRefSchema.nullable(),
+})
+
 export type CurrentUser = z.infer<typeof currentUserSchema>
+export type Me = z.infer<typeof meSchema>

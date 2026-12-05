@@ -15,7 +15,10 @@ export function MobileHeader(props: ShellProps) {
   return (
     <>
       <header data-surface="rail" className="flex h-14 items-center justify-between bg-rail px-4 text-rail-ink lg:hidden">
-        <AppName />
+        <div className="flex min-w-0 items-center gap-2">
+          <AppName isCompact />
+          {props.workspaceName && <p className="truncate text-sm font-semibold">{props.workspaceName}</p>}
+        </div>
         <button
           type="button"
           onClick={() => setIsMenuOpen(true)}

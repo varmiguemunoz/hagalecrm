@@ -14,6 +14,7 @@ export async function setup() {
   process.env.FRONTEND_URL = 'http://localhost:5173'
   process.env.CLERK_SECRET_KEY = 'sk_test_e2e'
   process.env.CLERK_WEBHOOK_SIGNING_SECRET = 'whsec_e2e'
+  process.env.JOBS_ENABLED = 'false'
 }
 
 export async function teardown() {

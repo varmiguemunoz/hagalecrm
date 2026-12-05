@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, startTransition, use, useEffect, useState } from 'react'
-import { appConfig, type Locale } from '@/modules/core/lib/app-config'
+import type { Locale } from '@/modules/core/lib/app-config'
+import { applyValidationLocale } from '@/modules/core/lib/validation-messages'
 
 export type { Locale }
 
@@ -11,20 +12,18 @@ export function defineMessages<const Key extends string>(spanish: Messages<Key>,
 }
 
 const LOCALE_COOKIE = 'locale'
-const SUPPORTED_LOCALES: Locale[] = ['es', 'en']
 
 function readLocaleCookie(): Locale | null {
   const match = document.cookie.match(new RegExp(`(?:^|; )${LOCALE_COOKIE}=(es|en)`))
   return match ? (match[1] as Locale) : null
 }
 
-function readBrowserLocale(): Locale | null {
-  const language = navigator.language.slice(0, 2) as Locale
-  return SUPPORTED_LOCALES.includes(language) ? language : null
+function readBrowserLocale(): Locale {
+  return navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en'
 }
 
 function detectLocale(): Locale {
-  return readLocaleCookie() ?? readBrowserLocale() ?? appConfig.defaultLocale
+  return readLocaleCookie() ?? readBrowserLocale()
 }
 
 function saveLocaleCookie(locale: Locale) {
@@ -44,6 +43,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = locale
+    applyValidationLocale(locale)
   }, [locale])
 
   const setLocale = (nextLocale: Locale) => {

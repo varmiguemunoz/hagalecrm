@@ -1,4 +1,4 @@
-import { currentUserSchema } from '@hagalecrm/shared'
+import { meSchema } from '@hagalecrm/shared'
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -27,8 +27,14 @@ describe('GET /me', () => {
   it('returns the signed-in user in the contract shape', async () => {
     const response = await request(app.getHttpServer()).get('/me').set(authHeader('user_ana')).expect(200)
 
-    const user = currentUserSchema.parse(response.body)
-    expect(user).toMatchObject({ id: 'user_ana', email: 'user_ana@example.com' })
+    const me = meSchema.parse(response.body)
+    expect(me.user).toMatchObject({ id: 'user_ana', email: 'user_ana@example.com' })
+  })
+
+  it('returns no memberships for a user who has not joined anything yet', async () => {
+    const response = await request(app.getHttpServer()).get('/me').set(authHeader('user_new')).expect(200)
+
+    expect(meSchema.parse(response.body)).toMatchObject({ memberships: [], lastContext: null })
   })
 
   it('keeps the same user on the next request', async () => {
