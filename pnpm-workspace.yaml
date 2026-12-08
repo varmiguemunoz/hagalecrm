@@ -7,3 +7,5 @@ allowBuilds:
   '@swc/core': true
   mongodb-memory-server: false
   redis-memory-server: false
+  '@scarf/scarf': false
+  msgpackr-extract: false

@@ -4,6 +4,7 @@ import { CreateAgency } from '@/modules/organizations/application/create-agency'
 import { CreateStandaloneCrm } from '@/modules/organizations/application/create-standalone-crm'
 import { InMemoryAuditLog } from '@test/support/in-memory-audit-log'
 import { InMemoryMembershipRepository, InMemoryOrganizationRepository } from '@test/support/in-memory-organizations'
+import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 function setUp() {
   const organizations = new InMemoryOrganizationRepository()
@@ -13,8 +14,8 @@ function setUp() {
   return {
     memberships,
     auditLog,
-    createAgency: new CreateAgency(organizations, memberships, auditLog),
-    createStandaloneCrm: new CreateStandaloneCrm(organizations, memberships, auditLog),
+    createAgency: new CreateAgency(organizations, memberships, auditLog, immediateUnitOfWork),
+    createStandaloneCrm: new CreateStandaloneCrm(organizations, memberships, auditLog, immediateUnitOfWork),
   }
 }
 
@@ -59,7 +60,7 @@ describe('ConvertCrmToAgency', () => {
   it('refuses a CRM that already belongs to an agency', async () => {
     const organizations = new InMemoryOrganizationRepository()
     const memberships = new InMemoryMembershipRepository()
-    const convert = new ConvertCrmToAgency(organizations, memberships, new InMemoryAuditLog())
+    const convert = new ConvertCrmToAgency(organizations, memberships, new InMemoryAuditLog(), immediateUnitOfWork)
     const crm = await organizations.create({ type: 'crm', name: 'Clínica', status: 'active', parentAgencyId: 'agency_1' })
 
     await expect(convert.execute({ userId: 'carl', crm, agencyName: 'Mía' })).rejects.toMatchObject({
@@ -70,7 +71,7 @@ describe('ConvertCrmToAgency', () => {
   it('moves a standalone CRM under the new agency', async () => {
     const organizations = new InMemoryOrganizationRepository()
     const memberships = new InMemoryMembershipRepository()
-    const convert = new ConvertCrmToAgency(organizations, memberships, new InMemoryAuditLog())
+    const convert = new ConvertCrmToAgency(organizations, memberships, new InMemoryAuditLog(), immediateUnitOfWork)
     const crm = await organizations.create({ type: 'crm', name: 'Panadería', status: 'active', parentAgencyId: null })
 
     const agency = await convert.execute({ userId: 'luis', crm, agencyName: 'Espiga' })

@@ -5,6 +5,7 @@ export interface Email {
   subject: string
   html: string
   text: string
+  idempotencyKey?: string
 }
 
 export interface EmailSender {

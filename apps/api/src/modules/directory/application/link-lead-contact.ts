@@ -2,22 +2,26 @@ import type { CompanyRepository, ContactRepository } from '@/modules/directory/d
 import type { DirectoryLeads } from '@/modules/directory/domain/directory-leads'
 import type { Lead } from '@/modules/leads/domain/lead'
 import { DomainError } from '@/shared/domain/domain-error'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 
 export class LinkLeadContact {
   constructor(
     private readonly contacts: ContactRepository,
     private readonly companies: CompanyRepository,
     private readonly leads: DirectoryLeads,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute(crmId: string, leadId: string, actorId: string) {
-    const lead = await this.leads.findLead(crmId, leadId)
-    if (!lead) throw new DomainError('NOT_FOUND', 'Lead not found')
+    return this.unitOfWork.run(async () => {
+      const lead = await this.leads.findLead(crmId, leadId)
+      if (!lead) throw new DomainError('NOT_FOUND', 'Lead not found')
 
-    const company = await this.companyFor(crmId, actorId, lead)
-    const contact = await this.contactFor(crmId, actorId, lead, company?.id ?? null)
-    const linked = await this.leads.link(crmId, leadId, actorId, { contactId: contact.id, companyId: company?.id ?? null })
-    return { lead: linked, contact: { ...contact, companyName: company?.name ?? null } }
+      const company = await this.companyFor(crmId, actorId, lead)
+      const contact = await this.contactFor(crmId, actorId, lead, company?.id ?? null)
+      const linked = await this.leads.link(crmId, leadId, actorId, { contactId: contact.id, companyId: company?.id ?? null })
+      return { lead: linked, contact: { ...contact, companyName: company?.name ?? null } }
+    })
   }
 
   private async companyFor(crmId: string, actorId: string, lead: Lead) {

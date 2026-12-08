@@ -4,6 +4,7 @@ import { DeleteActivity, UpdateActivity } from '@/modules/activities/application
 import { LogActivity } from '@/modules/activities/application/log-activity'
 import { newEventActivity } from '@/modules/activities/domain/activity'
 import { FakeActivityDirectory, InMemoryActivityRepository, RecordingTaskNotifier } from '@test/support/in-memory-activities'
+import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 const CRM = 'crm_1'
 const LEAD = 'lead_1'
@@ -20,9 +21,9 @@ function setUp() {
   return {
     activities,
     notifier,
-    logActivity: new LogActivity(activities, directory, notifier),
-    updateActivity: new UpdateActivity(activities, directory, notifier),
-    deleteActivity: new DeleteActivity(activities),
+    logActivity: new LogActivity(activities, directory, notifier, immediateUnitOfWork),
+    updateActivity: new UpdateActivity(activities, directory, notifier, immediateUnitOfWork),
+    deleteActivity: new DeleteActivity(activities, immediateUnitOfWork),
     listMyTasks: new ListMyTasks(activities, directory),
     listRecentActivity: new ListRecentActivity(activities, directory),
   }

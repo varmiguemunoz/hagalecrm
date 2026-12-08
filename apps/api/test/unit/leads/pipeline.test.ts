@@ -17,6 +17,7 @@ import {
   RecordingLeadTimeline,
 } from '@test/support/in-memory-leads'
 import { InMemoryStageRepository } from '@test/support/in-memory-stages'
+import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 const CRM = 'crm_1'
 const NOW = new Date('2026-12-04T15:00:00Z')
@@ -43,6 +44,7 @@ async function setUp() {
     timeline,
     directory: new FakeLeadDirectory(),
     notifier: new RecordingLeadNotifier(),
+    unitOfWork: immediateUnitOfWork,
   })
   const stageList = await stageRepository.listByCrm(CRM)
   const stageId = (name: string) => stageList.find((stage) => stage.name === name)?.id ?? ''
@@ -54,10 +56,10 @@ async function setUp() {
     stageRepository,
     stageId,
     timeline,
-    moveLead: new MoveLead({ leads, stages, auditLog, timeline }),
-    discardLead: new DiscardLead(leads, auditLog, timeline),
+    moveLead: new MoveLead({ leads, stages, auditLog, timeline, unitOfWork: immediateUnitOfWork }),
+    discardLead: new DiscardLead(leads, auditLog, timeline, immediateUnitOfWork),
     getBoard: new GetBoard(leads, stages),
-    saveStages: new SaveStages({ stages: stageRepository, leads, auditLog }),
+    saveStages: new SaveStages({ stages: stageRepository, leads, auditLog, unitOfWork: immediateUnitOfWork }),
   }
 }
 

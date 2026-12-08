@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common'
-import { MongooseModule } from '@nestjs/mongoose'
 import { ACTIVITY_REPOSITORY, type ActivityRepository } from '@/modules/activities/domain/activity.repository'
 import { ActivityPersistenceModule } from '@/modules/activities/infrastructure/activity-persistence.module'
 import { LEAD_STATS, type LeadStats } from '@/modules/leads/domain/lead-stats'
@@ -22,23 +21,13 @@ import { env } from '@/shared/infrastructure/config/env'
 import { AgreementCrmGuarantees } from './agreement.crm-guarantees'
 import { EmailReportMailer } from './email-notification.mailers'
 import { NotificationSettingsController, NotificationsController } from './http/notifications.controller'
-import { JobScheduler } from './jobs/job.scheduler'
-import { MongoJobLock } from './jobs/mongo-job.lock'
 import { NotificationsCoreModule } from './notifications-core.module'
-import { JOB_LOCK_MODEL, JobLockSchema } from './persistence/notification.schemas'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
 
 @Module({
-  imports: [
-    MongooseModule.forFeature([{ name: JOB_LOCK_MODEL, schema: JobLockSchema }]),
-    NotificationsCoreModule,
-    ActivityPersistenceModule,
-    LeadsModule,
-    OrganizationsModule,
-  ],
+  imports: [NotificationsCoreModule, ActivityPersistenceModule, LeadsModule, OrganizationsModule],
   controllers: [NotificationsController, NotificationSettingsController],
   providers: [
-    MongoJobLock,
-    JobScheduler,
     { provide: REPORT_MAILER, inject: [EMAIL_SENDER], useFactory: (email: EmailSender) => new EmailReportMailer(email, env.FRONTEND_URL) },
     {
       provide: CRM_GUARANTEES,
@@ -47,14 +36,14 @@ import { JOB_LOCK_MODEL, JobLockSchema } from './persistence/notification.schema
     },
     {
       provide: MyNotifications,
-      inject: [NOTIFICATION_REPOSITORY],
-      useFactory: (notifications: NotificationRepository) => new MyNotifications(notifications),
+      inject: [NOTIFICATION_REPOSITORY, UNIT_OF_WORK],
+      useFactory: (notifications: NotificationRepository, unitOfWork: UnitOfWork) => new MyNotifications(notifications, unitOfWork),
     },
     {
       provide: ManageNotificationSettings,
-      inject: [NOTIFICATION_SETTINGS_REPOSITORY, NOTIFICATION_DIRECTORY],
-      useFactory: (settings: NotificationSettingsRepository, directory: NotificationDirectory) =>
-        new ManageNotificationSettings(settings, directory),
+      inject: [NOTIFICATION_SETTINGS_REPOSITORY, NOTIFICATION_DIRECTORY, UNIT_OF_WORK],
+      useFactory: (settings: NotificationSettingsRepository, directory: NotificationDirectory, unitOfWork: UnitOfWork) =>
+        new ManageNotificationSettings(settings, directory, unitOfWork),
     },
     {
       provide: NotifyDueTasks,
@@ -74,5 +63,6 @@ import { JOB_LOCK_MODEL, JobLockSchema } from './persistence/notification.schema
       ) => new SendWeeklyReports({ directory, settings, stats, guarantees, mailer }),
     },
   ],
+  exports: [NotifyDueTasks, SendWeeklyReports],
 })
 export class NotificationsModule {}

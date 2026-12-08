@@ -21,6 +21,7 @@ import { TASK_NOTIFIER, type TaskNotifier } from '@/modules/activities/domain/ta
 import { NotificationsCoreModule } from '@/modules/notifications/infrastructure/notifications-core.module'
 import { ActivitiesController } from './http/activities.controller'
 import { LeadActivityDirectory } from './lead-activity.directory'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
 
 const withRepositoryAndDirectory = [ACTIVITY_REPOSITORY, ACTIVITY_DIRECTORY]
 
@@ -35,15 +36,15 @@ const withRepositoryAndDirectory = [ACTIVITY_REPOSITORY, ACTIVITY_DIRECTORY]
     },
     {
       provide: LogActivity,
-      inject: [...withRepositoryAndDirectory, TASK_NOTIFIER],
-      useFactory: (activities: ActivityRepository, directory: ActivityDirectory, notifier: TaskNotifier) =>
-        new LogActivity(activities, directory, notifier),
+      inject: [...withRepositoryAndDirectory, TASK_NOTIFIER, UNIT_OF_WORK],
+      useFactory: (activities: ActivityRepository, directory: ActivityDirectory, notifier: TaskNotifier, unitOfWork: UnitOfWork) =>
+        new LogActivity(activities, directory, notifier, unitOfWork),
     },
     {
       provide: UpdateActivity,
-      inject: [...withRepositoryAndDirectory, TASK_NOTIFIER],
-      useFactory: (activities: ActivityRepository, directory: ActivityDirectory, notifier: TaskNotifier) =>
-        new UpdateActivity(activities, directory, notifier),
+      inject: [...withRepositoryAndDirectory, TASK_NOTIFIER, UNIT_OF_WORK],
+      useFactory: (activities: ActivityRepository, directory: ActivityDirectory, notifier: TaskNotifier, unitOfWork: UnitOfWork) =>
+        new UpdateActivity(activities, directory, notifier, unitOfWork),
     },
     {
       provide: ListLeadActivities,
@@ -67,8 +68,8 @@ const withRepositoryAndDirectory = [ACTIVITY_REPOSITORY, ACTIVITY_DIRECTORY]
     },
     {
       provide: DeleteActivity,
-      inject: [ACTIVITY_REPOSITORY],
-      useFactory: (activities: ActivityRepository) => new DeleteActivity(activities),
+      inject: [ACTIVITY_REPOSITORY, UNIT_OF_WORK],
+      useFactory: (activities: ActivityRepository, unitOfWork: UnitOfWork) => new DeleteActivity(activities, unitOfWork),
     },
     {
       provide: DescribeActivity,

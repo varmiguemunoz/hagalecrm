@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { NotificationEvents } from '@/modules/notifications/application/notification-events'
 import { NotifyUsers } from '@/modules/notifications/application/notify-users'
 import { NotifyDueTasks, SendWeeklyReports } from '@/modules/notifications/application/scheduled-jobs'
-import { weeklyReportRunKey } from '@/modules/notifications/domain/weekly-schedule'
 import { InMemoryActivityRepository } from '@test/support/in-memory-activities'
 import {
   FakeNotificationDirectory,
@@ -36,6 +35,15 @@ describe('NotificationEvents', () => {
       { userId: 'marta', type: 'new_lead', params: { leadName: 'Valentina', crmName: 'Clínica' } },
     ])
     expect(mailer.sent.map((email) => email.to)).toEqual(['marta@example.com'])
+  })
+
+  it('creates the notice only once when the same event runs again', async () => {
+    const { events, notifications } = setUp()
+
+    await events.newLead({ ...lead, actorId: 'system' }, 'event-1')
+    await events.newLead({ ...lead, actorId: 'system' }, 'event-1')
+
+    expect(notifications.items.map((notification) => notification.userId)).toEqual(['marta'])
   })
 
   it('uses the chosen recipients and never notifies the person who acted', async () => {
@@ -94,11 +102,5 @@ describe('Scheduled jobs', () => {
       to: 'marta@example.com',
       report: { crmName: 'Clínica', week: { delivered: 10 }, guaranteedLeadsPerMonth: 25 },
     })
-  })
-
-  it('runs the weekly report on Monday from 8 a.m. in the report time zone', () => {
-    expect(weeklyReportRunKey(new Date('2026-12-07T12:59:00Z'), 'America/Bogota')).toBeNull()
-    expect(weeklyReportRunKey(new Date('2026-12-07T13:00:00Z'), 'America/Bogota')).toBe('weekly-2026-12-07')
-    expect(weeklyReportRunKey(new Date('2026-12-08T13:00:00Z'), 'America/Bogota')).toBeNull()
   })
 })

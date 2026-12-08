@@ -24,7 +24,7 @@ export class NotificationEvents {
     private readonly directory: NotificationDirectory,
   ) {}
 
-  async newLead({ crmId, leadId, leadName, actorId }: LeadEvent) {
+  async newLead({ crmId, leadId, leadName, actorId }: LeadEvent, sourceId?: string) {
     const { newLeadRecipients } = await this.settings.get(crmId)
     const userIds = newLeadRecipients ?? (await this.directory.defaultRecipientIds(crmId))
     await this.notifyUsers.execute({
@@ -34,10 +34,11 @@ export class NotificationEvents {
       type: 'new_lead',
       params: { leadName },
       link: leadLink(crmId, leadId),
+      sourceId,
     })
   }
 
-  async leadAssigned({ crmId, leadId, leadName, actorId }: LeadEvent, ownerId: string) {
+  async leadAssigned({ crmId, leadId, leadName, actorId }: LeadEvent, ownerId: string, sourceId?: string) {
     const actorName = (await this.directory.userName(actorId)) ?? ''
     const params = { leadName, actorName }
     await this.notifyUsers.execute({
@@ -47,10 +48,11 @@ export class NotificationEvents {
       type: 'lead_assigned',
       params,
       link: leadLink(crmId, leadId),
+      sourceId,
     })
   }
 
-  async taskAssigned({ crmId, leadId, title, assigneeId, actorId }: TaskEvent) {
+  async taskAssigned({ crmId, leadId, title, assigneeId, actorId }: TaskEvent, sourceId?: string) {
     const actorName = (await this.directory.userName(actorId)) ?? ''
     const params = { title, actorName }
     await this.notifyUsers.execute({
@@ -60,6 +62,7 @@ export class NotificationEvents {
       type: 'task_assigned',
       params,
       link: leadLink(crmId, leadId),
+      sourceId,
     })
   }
 

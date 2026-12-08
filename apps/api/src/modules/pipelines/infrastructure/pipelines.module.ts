@@ -6,6 +6,7 @@ import { OrganizationsModule } from '@/modules/organizations/infrastructure/orga
 import { StagesController } from './http/stages.controller'
 import { MongoStageRepository } from './persistence/mongo-stage.repository'
 import { STAGE_MODEL, StageSchema } from './persistence/stage.schema'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
 
 @Module({
   imports: [MongooseModule.forFeature([{ name: STAGE_MODEL, schema: StageSchema }]), OrganizationsModule],
@@ -14,8 +15,8 @@ import { STAGE_MODEL, StageSchema } from './persistence/stage.schema'
     { provide: STAGE_REPOSITORY, useClass: MongoStageRepository },
     {
       provide: SeedPipeline,
-      inject: [STAGE_REPOSITORY],
-      useFactory: (stages: StageRepository) => new SeedPipeline(stages),
+      inject: [STAGE_REPOSITORY, UNIT_OF_WORK],
+      useFactory: (stages: StageRepository, unitOfWork: UnitOfWork) => new SeedPipeline(stages, unitOfWork),
     },
   ],
   exports: [SeedPipeline, STAGE_REPOSITORY],

@@ -8,6 +8,7 @@ export interface NotifyCommand {
   type: NotificationType
   params: NotificationParams
   link: string
+  sourceId?: string
 }
 
 export class NotifyUsers {
@@ -17,14 +18,14 @@ export class NotifyUsers {
     private readonly mailer: NotificationMailer,
   ) {}
 
-  async execute({ crmId, userIds, exceptUserId, type, params, link }: NotifyCommand) {
+  async execute({ crmId, userIds, exceptUserId, type, params, link, sourceId }: NotifyCommand) {
     const memberIds = new Set(await this.directory.crmMemberIds(crmId))
     const targets = [...new Set(userIds)].filter((userId) => userId !== exceptUserId && memberIds.has(userId))
     if (targets.length === 0) return []
 
     const crmName = await this.directory.crmName(crmId)
     const created = await this.notifications.createMany(
-      targets.map((userId) => ({ userId, crmId, type, params: { ...params, crmName }, link })),
+      targets.map((userId) => ({ userId, crmId, type, params: { ...params, crmName }, link, sourceId })),
     )
     const recipients = new Map((await this.directory.recipients(targets)).map((recipient) => [recipient.userId, recipient]))
 

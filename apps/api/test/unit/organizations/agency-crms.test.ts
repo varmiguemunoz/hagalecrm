@@ -7,6 +7,7 @@ import { UpdateAgencyCrm } from '@/modules/organizations/application/update-agen
 import { InMemoryAuditLog } from '@test/support/in-memory-audit-log'
 import { InMemoryCrmAgreementRepository, InMemoryOrganizationRepository } from '@test/support/in-memory-organizations'
 import { sampleAgreement } from '@test/support/sample-agreement'
+import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 async function setUp() {
   const organizations = new InMemoryOrganizationRepository()
@@ -19,11 +20,11 @@ async function setUp() {
     agency,
     otherAgency,
     auditLog,
-    createAgencyCrm: new CreateAgencyCrm(organizations, agreements, auditLog),
+    createAgencyCrm: new CreateAgencyCrm(organizations, agreements, auditLog, immediateUnitOfWork),
     findAgencyCrm: new FindAgencyCrm(organizations, agreements),
     listAgencyCrms: new ListAgencyCrms(organizations, agreements),
-    updateAgencyCrm: new UpdateAgencyCrm(organizations, auditLog),
-    saveCrmAgreement: new SaveCrmAgreement(organizations, agreements, auditLog),
+    updateAgencyCrm: new UpdateAgencyCrm(organizations, auditLog, immediateUnitOfWork),
+    saveCrmAgreement: new SaveCrmAgreement(organizations, agreements, auditLog, immediateUnitOfWork),
   }
 }
 

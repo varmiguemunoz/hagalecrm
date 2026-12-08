@@ -5,11 +5,13 @@ import type { Stage, StageDraft } from '@/modules/pipelines/domain/stage'
 import type { StageRepository } from '@/modules/pipelines/domain/stage.repository'
 import type { AuditLog } from '@/shared/domain/audit-log'
 import { DomainError } from '@/shared/domain/domain-error'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 
 export interface SaveStagesPorts {
   stages: StageRepository
   leads: LeadRepository
   auditLog: AuditLog
+  unitOfWork: UnitOfWork
 }
 
 export interface SaveStagesCommand {
@@ -29,24 +31,26 @@ export class SaveStages {
   constructor(private readonly ports: SaveStagesPorts) {}
 
   async execute({ crmId, actorId, drafts }: SaveStagesCommand) {
-    assertStartsOpen(drafts)
-    const current = await this.ports.stages.listByCrm(crmId)
-    const currentIds = new Set(current.map((stage) => stage.id))
-    if (drafts.some((draft) => draft.id !== null && !currentIds.has(draft.id))) throw unknownStage()
+    return this.ports.unitOfWork.run(async () => {
+      assertStartsOpen(drafts)
+      const current = await this.ports.stages.listByCrm(crmId)
+      const currentIds = new Set(current.map((stage) => stage.id))
+      if (drafts.some((draft) => draft.id !== null && !currentIds.has(draft.id))) throw unknownStage()
 
-    const saved = await this.ports.stages.replaceAll(crmId, drafts)
-    await this.moveLeadsOutOfRemovedStages(crmId, current, saved)
-    await Promise.all(saved.map((stage) => this.ports.leads.syncStatusInStage(crmId, stage.id, statusForCategory(stage.category))))
+      const saved = await this.ports.stages.replaceAll(crmId, drafts)
+      await this.moveLeadsOutOfRemovedStages(crmId, current, saved)
+      for (const stage of saved) await this.ports.leads.syncStatusInStage(crmId, stage.id, statusForCategory(stage.category))
 
-    await this.ports.auditLog.record({
-      organizationId: crmId,
-      actorId,
-      action: 'pipeline.saved',
-      entityType: 'pipeline',
-      entityId: crmId,
-      changes: { stages: saved.map(({ name, category }) => ({ name, category })) },
+      await this.ports.auditLog.record({
+        organizationId: crmId,
+        actorId,
+        action: 'pipeline.saved',
+        entityType: 'pipeline',
+        entityId: crmId,
+        changes: { stages: saved.map(({ name, category }) => ({ name, category })) },
+      })
+      return saved
     })
-    return saved
   }
 
   private async moveLeadsOutOfRemovedStages(crmId: string, before: Stage[], after: Stage[]) {

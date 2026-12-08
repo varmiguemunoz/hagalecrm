@@ -1,4 +1,4 @@
-import { Logger, Module } from '@nestjs/common'
+import { Inject, Logger, Module, type OnModuleInit } from '@nestjs/common'
 import { MongooseModule } from '@nestjs/mongoose'
 import { EnsureUser } from '@/modules/auth/application/ensure-user'
 import { USER_REPOSITORY, type UserRepository } from '@/modules/auth/domain/user.repository'
@@ -19,11 +19,14 @@ import { INVITATION_NOTIFIER, type InvitationNotifier } from '@/modules/team/dom
 import { INVITATION_TOKENS, type InvitationTokens } from '@/modules/team/domain/invitation-token'
 import { INVITATION_REPOSITORY, type InvitationRepository } from '@/modules/team/domain/invitation.repository'
 import { TEAM_DIRECTORY, type TeamDirectory } from '@/modules/team/domain/team-directory'
+import { OutboxHandlers } from '@/shared/application/outbox-processor'
 import { AUDIT_LOG, type AuditLog } from '@/shared/domain/audit-log'
+import { EVENT_OUTBOX, type EventOutbox } from '@/shared/domain/event-outbox'
 import { EMAIL_SENDER, type EmailSender } from '@/shared/domain/email-sender'
 import { env } from '@/shared/infrastructure/config/env'
 import { CryptoInvitationTokens } from './crypto-invitation.tokens'
-import { EmailInvitationNotifier } from './email-invitation.notifier'
+import { InvitationMailer } from './invitation.mailer'
+import { handleInvitationEvents, OutboxInvitationNotifier } from './outbox-invitation.notifier'
 import { AgencyTeamController } from './http/agency-team.controller'
 import { CrmTeamController } from './http/crm-team.controller'
 import { InvitationsController } from './http/invitations.controller'
@@ -36,6 +39,7 @@ function reportInvitationFailure(email: string, error: unknown) {
   invitationLogger.error(`Could not invite ${email}`, error instanceof Error ? error.stack : String(error))
 }
 import { UserTeamDirectory } from './user-team.directory'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
 
 @Module({
   imports: [MongooseModule.forFeature([{ name: INVITATION_MODEL, schema: InvitationSchema }]), OrganizationsModule, AuthModule],
@@ -45,8 +49,8 @@ import { UserTeamDirectory } from './user-team.directory'
     { provide: INVITATION_TOKENS, useClass: CryptoInvitationTokens },
     {
       provide: INVITATION_NOTIFIER,
-      inject: [EMAIL_SENDER],
-      useFactory: (emailSender: EmailSender) => new EmailInvitationNotifier(emailSender, env.FRONTEND_URL),
+      inject: [EVENT_OUTBOX],
+      useFactory: (outbox: EventOutbox) => new OutboxInvitationNotifier(outbox),
     },
     {
       provide: TEAM_DIRECTORY,
@@ -55,7 +59,7 @@ import { UserTeamDirectory } from './user-team.directory'
     },
     {
       provide: InviteMember,
-      inject: [WORKSPACE_MEMBERS, INVITATION_REPOSITORY, INVITATION_TOKENS, INVITATION_NOTIFIER, TEAM_DIRECTORY, AUDIT_LOG],
+      inject: [WORKSPACE_MEMBERS, INVITATION_REPOSITORY, INVITATION_TOKENS, INVITATION_NOTIFIER, TEAM_DIRECTORY, AUDIT_LOG, UNIT_OF_WORK],
       useFactory: (
         members: WorkspaceMembers,
         invitations: InvitationRepository,
@@ -63,7 +67,8 @@ import { UserTeamDirectory } from './user-team.directory'
         notifier: InvitationNotifier,
         directory: TeamDirectory,
         auditLog: AuditLog,
-      ) => new InviteMember({ members, invitations, tokens, notifier, directory, auditLog }),
+        unitOfWork: UnitOfWork,
+      ) => new InviteMember({ members, invitations, tokens, notifier, directory, auditLog, unitOfWork }),
     },
     {
       provide: InviteMembers,
@@ -78,18 +83,21 @@ import { UserTeamDirectory } from './user-team.directory'
     },
     {
       provide: ChangeMemberRole,
-      inject: [MEMBERSHIP_REPOSITORY, AUDIT_LOG],
-      useFactory: (memberships: MembershipRepository, auditLog: AuditLog) => new ChangeMemberRole(memberships, auditLog),
+      inject: [MEMBERSHIP_REPOSITORY, AUDIT_LOG, UNIT_OF_WORK],
+      useFactory: (memberships: MembershipRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new ChangeMemberRole(memberships, auditLog, unitOfWork),
     },
     {
       provide: RemoveMember,
-      inject: [MEMBERSHIP_REPOSITORY, AUDIT_LOG],
-      useFactory: (memberships: MembershipRepository, auditLog: AuditLog) => new RemoveMember(memberships, auditLog),
+      inject: [MEMBERSHIP_REPOSITORY, AUDIT_LOG, UNIT_OF_WORK],
+      useFactory: (memberships: MembershipRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new RemoveMember(memberships, auditLog, unitOfWork),
     },
     {
       provide: RevokeInvitation,
-      inject: [INVITATION_REPOSITORY, AUDIT_LOG],
-      useFactory: (invitations: InvitationRepository, auditLog: AuditLog) => new RevokeInvitation(invitations, auditLog),
+      inject: [INVITATION_REPOSITORY, AUDIT_LOG, UNIT_OF_WORK],
+      useFactory: (invitations: InvitationRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new RevokeInvitation(invitations, auditLog, unitOfWork),
     },
     {
       provide: PreviewInvitation,
@@ -103,7 +111,15 @@ import { UserTeamDirectory } from './user-team.directory'
     },
     {
       provide: AcceptInvitation,
-      inject: [INVITATION_REPOSITORY, INVITATION_TOKENS, ORGANIZATION_REPOSITORY, MEMBERSHIP_REPOSITORY, TEAM_DIRECTORY, AUDIT_LOG],
+      inject: [
+        INVITATION_REPOSITORY,
+        INVITATION_TOKENS,
+        ORGANIZATION_REPOSITORY,
+        MEMBERSHIP_REPOSITORY,
+        TEAM_DIRECTORY,
+        AUDIT_LOG,
+        UNIT_OF_WORK,
+      ],
       useFactory: (
         invitations: InvitationRepository,
         tokens: InvitationTokens,
@@ -111,8 +127,18 @@ import { UserTeamDirectory } from './user-team.directory'
         memberships: MembershipRepository,
         directory: TeamDirectory,
         auditLog: AuditLog,
-      ) => new AcceptInvitation({ invitations, tokens, organizations, memberships, directory, auditLog }),
+        unitOfWork: UnitOfWork,
+      ) => new AcceptInvitation({ invitations, tokens, organizations, memberships, directory, auditLog, unitOfWork }),
     },
   ],
 })
-export class TeamModule {}
+export class TeamModule implements OnModuleInit {
+  constructor(
+    private readonly handlers: OutboxHandlers,
+    @Inject(EMAIL_SENDER) private readonly emailSender: EmailSender,
+  ) {}
+
+  onModuleInit() {
+    handleInvitationEvents(this.handlers, new InvitationMailer(this.emailSender, env.FRONTEND_URL))
+  }
+}

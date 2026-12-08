@@ -14,13 +14,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { LEAD_STATS, type LeadStats } from '@/modules/leads/domain/lead-stats'
 import { LEAD_MODEL } from '@/modules/leads/infrastructure/persistence/lead.schema'
 import { NotifyDueTasks, SendWeeklyReports } from '@/modules/notifications/application/scheduled-jobs'
-import { MongoJobLock } from '@/modules/notifications/infrastructure/jobs/mongo-job.lock'
 import type { Organization } from '@/modules/organizations/domain/organization'
 import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
 import { EMAIL_SENDER } from '@/shared/domain/email-sender'
 import { toObjectId } from '@/shared/infrastructure/persistence/object-id'
 import { authHeader } from '@test/support/fake-auth'
 import { InMemoryEmailSender } from '@test/support/in-memory-team'
+import { drainOutbox } from '@test/support/outbox'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 import { workspaceFactory } from '@test/support/workspace-factory'
 
@@ -62,6 +62,7 @@ describe('Notifications', () => {
       .send({ nombre: 'Valentina', telefono: '3001234567' })
       .expect(201)
     leadId = response.body.leadId
+    await drainOutbox(app)
 
     const [notification] = (await notificationsOf('marta')).items
     expect(notification).toMatchObject({ type: 'new_lead', crmId: crm.id, link: `/crm/${crm.id}/leads/${leadId}` })
@@ -72,6 +73,7 @@ describe('Notifications', () => {
 
   it('tells the new owner when a lead is assigned to them', async () => {
     await as('marta').patch(`/crms/${crm.id}/leads/${leadId}`, { ownerId: 'pedro' }).expect(200)
+    await drainOutbox(app)
 
     expect((await notificationsOf('pedro')).items[0]).toMatchObject({ type: 'lead_assigned', params: { leadName: 'Valentina' } })
   })
@@ -81,6 +83,7 @@ describe('Notifications', () => {
     await as('pedro')
       .post(`/crms/${crm.id}/leads/${leadId}/activities`, { type: 'task', title: 'Confirmar cita', body: null, dueAt, assigneeId: 'luis' })
       .expect(201)
+    await drainOutbox(app)
 
     const reminded = await app.get(NotifyDueTasks).execute(new Date())
     const remindedAgain = await app.get(NotifyDueTasks).execute(new Date())
@@ -123,6 +126,7 @@ describe('Notifications', () => {
     await as('pedro')
       .post(`/crms/${crm.id}/leads`, { ...body, valueCents: null, currency: 'USD', ownerId: null, attributes: {} })
       .expect(201)
+    await drainOutbox(app)
     expect((await notificationsOf('luis')).items[0]).toMatchObject({ type: 'new_lead', params: { leadName: 'Andrés' } })
   })
 
@@ -141,15 +145,6 @@ describe('Notifications', () => {
     expect(sent).toBe(2)
     expect(reports.map((email) => email.to).sort()).toEqual(['marta@example.com', 'pedro@example.com'])
     expect(reports[0]?.text).toContain('Leads recibidos: 2')
-  })
-
-  it('lets only one server run a job at a time', async () => {
-    const lock = app.get(MongoJobLock)
-
-    expect(await lock.acquire('test-job', 60_000)).toBe(true)
-    expect(await lock.acquire('test-job', 60_000)).toBe(false)
-    await lock.release('test-job')
-    expect(await lock.acquire('test-job', 60_000)).toBe(true)
   })
 
   it('keeps leads of the CRM intact', async () => {

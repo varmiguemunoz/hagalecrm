@@ -7,8 +7,9 @@ HágaleCRM API: Clerk auth, MongoDB with Mongoose. Lives in the monorepo; see th
 - From the root: `pnpm db:up` (MongoDB in Docker) · `pnpm db:down`.
 - Here: `pnpm dev` · `pnpm build` · `pnpm typecheck` · `pnpm lint` · `pnpm format` · `pnpm test` · `pnpm test:e2e`
 - Unit tests in `test/unit/` cover domain and application with in-memory fakes of the ports (`test/support/`).
-- End to end tests in `test/e2e/` boot the real `AppModule` against MongoDB and Redis in memory (the first run compiles Redis, which takes a few minutes). `SESSION_VERIFIER` and `IDENTITY_PROVIDER` are replaced by fakes; sign a request in with `authHeader(userId)`.
+- End to end tests in `test/e2e/` boot the real `AppModule` against a MongoDB replica set and Redis in memory (the first run compiles Redis, which takes a few minutes). `SESSION_VERIFIER` and `IDENTITY_PROVIDER` are replaced by fakes; sign a request in with `authHeader(userId)`.
 - Tests import with `@/` (src) and `@test/` (test). Never `../`.
+- Events written to the outbox are not sent during a request. In e2e call `drainOutbox(app)` before checking notifications or emails.
 
 ## How to write code here
 
@@ -47,7 +48,7 @@ Domain and application talk to other modules only through ports. Example: the au
 - Controllers return contract types from `@hagalecrm/shared` and map domain objects to them (dates with `toISOString()`). Domain and application never import the shared package.
 - Every route is private unless marked `@Public()`. Webhooks are public, skip throttling and verify signatures on the raw body (that is why `main.ts` enables `rawBody`).
 - Env is validated at boot in `shared/infrastructure/config/env.ts`.
-- Redis: one shared client (`REDIS_CLIENT`) in `shared/infrastructure/redis/`. Use cases cache through the `Cache` port (`shared/domain/cache.ts`); every value needs a TTL and is stored as JSON (dates come back as strings). The rate limiter keeps its counters in Redis so it holds across replicas. Queues (BullMQ) arrive in F6 on the same Redis, which runs with `noeviction`.
+- Redis: one shared client (`REDIS_CLIENT`) in `shared/infrastructure/redis/`. Use cases cache through the `Cache` port (`shared/domain/cache.ts`); every value needs a TTL and is stored as JSON (dates come back as strings). The rate limiter keeps its counters in Redis so it holds across replicas. BullMQ queues share that Redis, which runs with `noeviction`.
 - Unit tests of use cases that cache use `InMemoryCache` from `test/support/`.
 
 ## Leads
@@ -83,9 +84,35 @@ Domain and application talk to other modules only through ports. Example: the au
 ## Notifications and jobs
 
 - Events: `new_lead` (admins or the chosen recipients; never the actor; CSV imports don't notify), `lead_assigned`, `task_assigned`, `task_due` (60 minutes ahead, once per due date). Each one is an in-app notification plus an email through `EmailSender`.
-- `NotificationsCoreModule` holds persistence and the `LEAD_NOTIFIER`/`TASK_NOTIFIER` adapters so Leads and Activities can use them; `NotificationsModule` holds controllers, jobs and the weekly report. A failed notification is logged and never breaks the action that caused it.
-- `JobScheduler` ticks every 5 minutes with a Mongo lock (`job_locks`): due-task reminders and the Monday 8:00 report in `REPORT_TIMEZONE`. Set `JOBS_ENABLED=false` to turn the jobs off (e2e does).
+- `NotificationsCoreModule` holds persistence and the `LEAD_NOTIFIER`/`TASK_NOTIFIER` adapters, which only write outbox events; `NotificationsModule` holds controllers, scheduled jobs and the weekly report.
+- Notifications created from an outbox event carry its id as `sourceId` (unique per user), and emails send `Idempotency-Key`, so running an event twice repeats nothing.
 - Notifications belong to a user, not to a CRM, so the bell shows all of them; the collection is not CRM-scoped.
+
+## Transactions
+
+- Every use case that creates, edits or deletes runs its body inside `UNIT_OF_WORK.run(...)` (`shared/domain/unit-of-work.ts`). If anything throws, every write of that call is undone. Nested calls join the outer transaction.
+- MongoDB transactions need a replica set: docker runs `--replSet rs0`, local URIs end in `?directConnection=true`, Railway runs MongoDB HA.
+- Inside a transaction, run database calls one after another (no `Promise.all`) and only through Mongoose models.
+- Unit tests pass `immediateUnitOfWork` from `test/support/unit-of-work.ts`.
+
+## Outbox and worker
+
+- Side effects (emails, in-app notifications) never run inside a request. Use cases call a port whose adapter writes an event with `EVENT_OUTBOX.add(type, payload)` inside the same transaction (`outbox_events`).
+- Each event type has a handler registered with `OutboxHandlers.on(type, handler)` in the `onModuleInit` of its module. Handlers must be idempotent: they receive the event id.
+- The worker (`apps/worker`) relays due events to the BullMQ queue `outbox-events` every second and processes them with concurrency 5. A failed event retries after 30 s, 1, 2 and 4 min and stays `failed` after the 5th attempt with `lastError`. A lost job is queued again after 5 minutes. Done events drop their payload and expire after 30 days.
+- Scheduled jobs are BullMQ job schedulers on the `schedules` queue: due tasks every 5 minutes and the weekly report on Monday 8:00 in `REPORT_TIMEZONE`.
+- To add a side effect: a domain port, an outbox adapter that writes the event, a handler, and an e2e that calls `drainOutbox(app)`.
+
+## Emails
+
+- Templates live in `shared/infrastructure/email/templates/`: `layout.html`, `email.css` and one partial per shape (`message`, `weekly-report`, `stat-row`). `{{value}}` is escaped, `{{{html}}}` is inserted as is and only for parts already rendered. A missing value throws.
+- `renderEmailHtml` fills the layout and inlines the CSS with juice. Each mailer exposes a pure function that returns the `Email` (subject, html, plain text) and a class that sends it.
+
+## API docs
+
+- Swagger UI at `/docs` and the OpenAPI JSON at `/docs/json`. Open in development; in production it exists only when `DOCS_USER` and `DOCS_PASSWORD` are set, behind Basic Auth.
+- Every route has `@ApiContract({ summary, description?, response?, isPublic? })` as its first decorator, above `@Get`/`@Post`, and every controller has `@ApiTags`. Bodies and queries are documented from their `@Body({ schema })` and `@Query({ schema })`; `response` takes the shared zod schema. The status comes from `@HttpCode` or the verb.
+- Summaries are short English sentences that say what the route does for the user. The e2e `api-docs` fails if a route has no summary.
 
 ## People of a CRM
 
@@ -106,8 +133,8 @@ Domain and application talk to other modules only through ports. Example: the au
 
 ## Endpoints
 
-`GET /health` (public, reports database and cache) · `GET /me` · `PUT /me/last-context` · `POST /onboarding/agency` · `POST /onboarding/crm` · `GET /agencies/:agencyId` · `GET|POST /agencies/:agencyId/crms` · `GET|PATCH /agencies/:agencyId/crms/:crmId` · `PUT /agencies/:agencyId/crms/:crmId/agreement` · `GET /crms/:crmId` · `GET /crms/:crmId/agreement` · `POST /webhooks/clerk` · `GET /agencies/:agencyId/team` and `GET /crms/:crmId/team` with `POST invitations`, `DELETE invitations/:id`, `PATCH|DELETE members/:userId` · `GET /invitations/:token` (public) · `POST /invitations/:token/accept` · `POST /crms/:crmId/convert-to-agency` · `GET /crms/:crmId/stages` · `GET /crms/:crmId/people` · `GET|POST /crms/:crmId/leads` · `GET|PATCH|DELETE /crms/:crmId/leads/:leadId` · `POST /crms/:crmId/leads/:leadId/discard|restore|move` · `GET /crms/:crmId/board` · `PUT /crms/:crmId/stages` (admins) · `GET|POST /crms/:crmId/leads/:leadId/activities` · `PATCH|DELETE /crms/:crmId/activities/:activityId` · `GET /crms/:crmId/my-tasks` · `POST /intake/:key` (public, any origin) · `GET /crms/:crmId/integrations/webhook` · `POST /crms/:crmId/integrations/webhook/key` · `GET /crms/:crmId/intake-events` · `POST /crms/:crmId/leads-import` · `GET /crms/:crmId/leads-export` · `GET|POST /crms/:crmId/companies` · `GET|PATCH|DELETE /crms/:crmId/companies/:companyId` · `GET|POST /crms/:crmId/contacts` · `GET|PATCH|DELETE /crms/:crmId/contacts/:contactId` · `POST /crms/:crmId/leads/:leadId/contact` · `GET /crms/:crmId/activities?leadIds=` · `GET /notifications` · `GET /notifications/unread-count` · `POST /notifications/read-all` · `POST /notifications/:id/read` · `GET|PUT /crms/:crmId/notification-settings` (admins) · `POST /agencies/:agencyId/team/invitations/batch` and `POST /crms/:crmId/team/invitations/batch` (up to 20, result per email) · `PUT /crms/:crmId/integrations/webhook/settings` (admins) · `GET /crms/:crmId/activities/recent` · `GET /crms/:crmId/dashboard?from&to&timeZone` · `GET /agencies/:agencyId/dashboard?from&to&timeZone`
+The full list, with bodies, queries and answers, is in `/docs`.
 
-Modules: `auth`, `organizations` (agencies, CRMs, memberships, agreements, access), `pipelines` (stages), `onboarding` (HTTP that composes organizations and pipelines), `team` (members and invitations), `health`.
+Modules: `auth`, `organizations` (agencies, CRMs, memberships, agreements, access), `pipelines` (stages), `onboarding` (HTTP that composes organizations and pipelines), `team` (members and invitations), `leads`, `activities`, `intake`, `directory`, `notifications`, `dashboards`, `health`.
 
 Email goes through the `EmailSender` port (`shared/domain/email-sender.ts`): Resend when `RESEND_API_KEY` is set, otherwise the email is printed in the log. Invitations store only a SHA-256 hash of their token, last 14 days, and are accepted only by an account whose email matches. A workspace always keeps someone in charge: an owner in an agency, an admin in a standalone CRM.

@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common'
+import { Module, type OnModuleInit } from '@nestjs/common'
 import { MongooseModule } from '@nestjs/mongoose'
 import { TASK_NOTIFIER } from '@/modules/activities/domain/task-notifier'
 import { USER_REPOSITORY, type UserRepository } from '@/modules/auth/domain/user.repository'
@@ -21,10 +21,12 @@ import {
 import { WORKSPACE_MEMBERS, type WorkspaceMembers } from '@/modules/organizations/domain/workspace-members'
 import { ORGANIZATION_REPOSITORY, type OrganizationRepository } from '@/modules/organizations/domain/organization.repository'
 import { OrganizationsModule } from '@/modules/organizations/infrastructure/organizations.module'
+import { OutboxHandlers } from '@/shared/application/outbox-processor'
 import { EMAIL_SENDER, type EmailSender } from '@/shared/domain/email-sender'
+import { EVENT_OUTBOX, type EventOutbox } from '@/shared/domain/event-outbox'
 import { env } from '@/shared/infrastructure/config/env'
 import { EmailNotificationMailer } from './email-notification.mailers'
-import { EventsLeadNotifier, EventsTaskNotifier } from './notification.notifiers'
+import { handleNotificationEvents, OutboxLeadNotifier, OutboxTaskNotifier } from './notification.notifiers'
 import { OrganizationNotificationDirectory } from './organization-notification.directory'
 import {
   NOTIFICATION_MODEL,
@@ -69,8 +71,8 @@ import { MongoNotificationRepository, MongoNotificationSettingsRepository } from
       useFactory: (notifyUsers: NotifyUsers, settings: NotificationSettingsRepository, directory: NotificationDirectory) =>
         new NotificationEvents(notifyUsers, settings, directory),
     },
-    { provide: LEAD_NOTIFIER, inject: [NotificationEvents], useFactory: (events: NotificationEvents) => new EventsLeadNotifier(events) },
-    { provide: TASK_NOTIFIER, inject: [NotificationEvents], useFactory: (events: NotificationEvents) => new EventsTaskNotifier(events) },
+    { provide: LEAD_NOTIFIER, inject: [EVENT_OUTBOX], useFactory: (outbox: EventOutbox) => new OutboxLeadNotifier(outbox) },
+    { provide: TASK_NOTIFIER, inject: [EVENT_OUTBOX], useFactory: (outbox: EventOutbox) => new OutboxTaskNotifier(outbox) },
   ],
   exports: [
     NOTIFICATION_REPOSITORY,
@@ -81,4 +83,13 @@ import { MongoNotificationRepository, MongoNotificationSettingsRepository } from
     TASK_NOTIFIER,
   ],
 })
-export class NotificationsCoreModule {}
+export class NotificationsCoreModule implements OnModuleInit {
+  constructor(
+    private readonly handlers: OutboxHandlers,
+    private readonly events: NotificationEvents,
+  ) {}
+
+  onModuleInit() {
+    handleNotificationEvents(this.handlers, this.events)
+  }
+}

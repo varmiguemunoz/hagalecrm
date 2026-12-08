@@ -7,6 +7,7 @@ Commercial CRM for Ali Muñoz Advisory and its clients: leads, pipeline, activit
 - pnpm workspaces + Turborepo. Always `pnpm`, never npm or yarn.
 - `apps/web`: React 19 + Vite. Rules in `apps/web/AGENTS.md`.
 - `apps/api`: NestJS, strict hexagonal, MongoDB. Rules in `apps/api/AGENTS.md`.
+- `apps/worker`: NestJS background worker, deployed as its own service. It relays the api outbox to BullMQ, processes the events and runs the scheduled jobs. It imports the api modules from the built package (`@hagalecrm/api/<path in src>`), so build the api first.
 - `packages/shared`: API contracts (zod schemas + inferred types) used by web and api.
 - `infrastructure/`: Dockerfiles, local compose and the Railway project as code. Read `infrastructure/README.md`.
 - `docs/plan-mvp.md`: MVP plan and task split. `docs/brand/DESIGN.md`: brand source for the CRM theme.
@@ -18,6 +19,7 @@ Commercial CRM for Ali Muñoz Advisory and its clients: leads, pipeline, activit
 - `pnpm db:up` · `pnpm db:down` · `pnpm stack:up` · `pnpm stack:down`
 - `pnpm infra:plan` · `pnpm infra:apply` (Railway)
 - One package: `pnpm --filter @hagalecrm/web <script>`
+- Worker alone: `pnpm --filter @hagalecrm/worker dev` (reads `apps/api/.env`). Its e2e: `pnpm --filter @hagalecrm/worker test:e2e`.
 
 ## Contracts rule
 

@@ -13,6 +13,7 @@ import type { Organization } from '@/modules/organizations/domain/organization'
 import { EMAIL_SENDER } from '@/shared/domain/email-sender'
 import { authHeader } from '@test/support/fake-auth'
 import { InMemoryEmailSender } from '@test/support/in-memory-team'
+import { drainOutbox } from '@test/support/outbox'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 import { workspaceFactory } from '@test/support/workspace-factory'
 
@@ -56,6 +57,7 @@ describe('Teams and invitations', () => {
       const team = teamSchema.parse((await as('ana').get(`/agencies/${agency.id}/team`).expect(200)).body)
       expect(team.members.map((member) => member.userId)).toEqual(['ana'])
       expect(team.invitations).toEqual([expect.objectContaining({ email: 'amy@example.com', role: 'agency_admin', isExpired: false })])
+      await drainOutbox(app)
       expect(emails.sent.at(-1)).toMatchObject({ to: 'amy@example.com', subject: 'Te invitaron a Agencia Faro en HágaleCRM' })
     })
 
@@ -124,6 +126,7 @@ describe('Teams and invitations', () => {
         .expect(201)
       await as('amy').delete(`/agencies/${agency.id}/team/invitations/${created.body.id}`).expect(204)
 
+      await drainOutbox(app)
       const response = await as('zed')
         .post(`/invitations/${emails.tokenSentTo('zed@example.com')}/accept`)
         .expect(400)
@@ -136,6 +139,7 @@ describe('Teams and invitations', () => {
       await as('carl')
         .post(`/crms/${clientCrm.id}/team/invitations`, { email: 'sam@example.com', role: 'seller', language: 'es' })
         .expect(201)
+      await drainOutbox(app)
       await as('sam')
         .post(`/invitations/${emails.tokenSentTo('sam@example.com')}/accept`)
         .expect(200)
@@ -186,6 +190,7 @@ describe('Teams and invitations', () => {
     })
 
     it('sends nothing when the batch repeats an email or brings a wrong role', async () => {
+      await drainOutbox(app)
       const sentBefore = emails.sent.length
       const repeated = [
         { email: 'paz@example.com', role: 'seller' },
@@ -201,6 +206,7 @@ describe('Teams and invitations', () => {
         .expect(400)
 
       expect(reasonOf(response.body)).toBe('role_mismatch')
+      await drainOutbox(app)
       expect(emails.sent.length).toBe(sentBefore)
     })
 

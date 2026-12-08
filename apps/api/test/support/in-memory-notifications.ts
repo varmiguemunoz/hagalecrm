@@ -9,13 +9,22 @@ import type { NotificationDirectory, NotificationMailer, Recipient } from '@/mod
 import type { ReportMailer, WeeklyReport } from '@/modules/notifications/domain/report-ports'
 import { fakeObjectId } from '@test/support/fake-object-id'
 
+function sameNotice(item: Notification & { sourceId?: string }, notification: NewNotification) {
+  return item.userId === notification.userId && item.sourceId === notification.sourceId && item.type === notification.type
+}
+
 export class InMemoryNotificationRepository implements NotificationRepository {
   items: Notification[] = []
 
   async createMany(notifications: NewNotification[]) {
-    const created = notifications.map((notification) => ({ ...notification, id: fakeObjectId(), readAt: null, createdAt: new Date() }))
+    const fresh = notifications.filter((notification) => !this.alreadyCreated(notification))
+    const created = fresh.map((notification) => ({ ...notification, id: fakeObjectId(), readAt: null, createdAt: new Date() }))
     this.items.push(...created)
-    return created
+    return notifications.flatMap((notification) => this.items.filter((item) => sameNotice(item, notification)))
+  }
+
+  private alreadyCreated(notification: NewNotification) {
+    return notification.sourceId !== undefined && this.items.some((item) => sameNotice(item, notification))
   }
 
   async list(userId: string) {

@@ -14,6 +14,7 @@ import {
   RecordingInvitationNotifier,
   SequentialInvitationTokens,
 } from '@test/support/in-memory-team'
+import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 async function setUp() {
   const organizations = new InMemoryOrganizationRepository()
@@ -30,7 +31,7 @@ async function setUp() {
   await memberships.save({ userId: 'luis', organizationId: standaloneCrm.id, role: 'admin' })
 
   const members = new MembershipWorkspaceMembers(organizations, memberships)
-  const ports = { memberships, members, invitations, tokens, notifier, directory, auditLog }
+  const ports = { memberships, members, invitations, tokens, notifier, directory, auditLog, unitOfWork: immediateUnitOfWork }
   return {
     agency,
     standaloneCrm,
@@ -39,9 +40,9 @@ async function setUp() {
     notifier,
     invite: new InviteMember(ports),
     accept: new AcceptInvitation({ ...ports, organizations }),
-    changeRole: new ChangeMemberRole(memberships, auditLog),
-    remove: new RemoveMember(memberships, auditLog),
-    revoke: new RevokeInvitation(invitations, auditLog),
+    changeRole: new ChangeMemberRole(memberships, auditLog, immediateUnitOfWork),
+    remove: new RemoveMember(memberships, auditLog, immediateUnitOfWork),
+    revoke: new RevokeInvitation(invitations, auditLog, immediateUnitOfWork),
   }
 }
 

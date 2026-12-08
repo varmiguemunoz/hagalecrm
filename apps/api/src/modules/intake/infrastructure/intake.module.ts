@@ -27,6 +27,7 @@ import { IntegrationsController } from './http/integrations.controller'
 import { INTAKE_EVENT_MODEL, IntakeEventSchema } from './persistence/intake-event.schema'
 import { INTEGRATION_MODEL, IntegrationSchema } from './persistence/integration.schema'
 import { MongoIntakeEventRepository, MongoIntegrationRepository } from './persistence/mongo-intake.repositories'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
 
 @Module({
   imports: [
@@ -51,26 +52,31 @@ import { MongoIntakeEventRepository, MongoIntegrationRepository } from './persis
     },
     {
       provide: ReceiveLead,
-      inject: [INTEGRATION_REPOSITORY, INTAKE_EVENT_REPOSITORY, INTAKE_KEYS, LEAD_INTAKE],
-      useFactory: (integrations: IntegrationRepository, events: IntakeEventRepository, keys: IntakeKeys, leads: LeadIntake) =>
-        new ReceiveLead({ integrations, events, keys, leads }),
+      inject: [INTEGRATION_REPOSITORY, INTAKE_EVENT_REPOSITORY, INTAKE_KEYS, LEAD_INTAKE, UNIT_OF_WORK],
+      useFactory: (
+        integrations: IntegrationRepository,
+        events: IntakeEventRepository,
+        keys: IntakeKeys,
+        leads: LeadIntake,
+        unitOfWork: UnitOfWork,
+      ) => new ReceiveLead({ integrations, events, keys, leads, unitOfWork }),
     },
     {
       provide: ImportLeads,
-      inject: [LEAD_INTAKE, AUDIT_LOG],
-      useFactory: (leads: LeadIntake, auditLog: AuditLog) => new ImportLeads(leads, auditLog),
+      inject: [LEAD_INTAKE, AUDIT_LOG, UNIT_OF_WORK],
+      useFactory: (leads: LeadIntake, auditLog: AuditLog, unitOfWork: UnitOfWork) => new ImportLeads(leads, auditLog, unitOfWork),
     },
     {
       provide: RotateIntakeKey,
-      inject: [INTEGRATION_REPOSITORY, INTAKE_KEYS, AUDIT_LOG],
-      useFactory: (integrations: IntegrationRepository, keys: IntakeKeys, auditLog: AuditLog) =>
-        new RotateIntakeKey(integrations, keys, auditLog),
+      inject: [INTEGRATION_REPOSITORY, INTAKE_KEYS, AUDIT_LOG, UNIT_OF_WORK],
+      useFactory: (integrations: IntegrationRepository, keys: IntakeKeys, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new RotateIntakeKey(integrations, keys, auditLog, unitOfWork),
     },
     {
       provide: SaveWebhookSettings,
-      inject: [INTEGRATION_REPOSITORY, LEAD_INTAKE, AUDIT_LOG],
-      useFactory: (integrations: IntegrationRepository, leads: LeadIntake, auditLog: AuditLog) =>
-        new SaveWebhookSettings(integrations, leads, auditLog),
+      inject: [INTEGRATION_REPOSITORY, LEAD_INTAKE, AUDIT_LOG, UNIT_OF_WORK],
+      useFactory: (integrations: IntegrationRepository, leads: LeadIntake, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new SaveWebhookSettings(integrations, leads, auditLog, unitOfWork),
     },
     {
       provide: GetWebhookIntegration,

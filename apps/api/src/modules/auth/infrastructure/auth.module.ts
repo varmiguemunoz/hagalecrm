@@ -14,6 +14,7 @@ import { ClerkWebhookController } from './http/clerk-webhook.controller'
 import { MeController } from './http/me.controller'
 import { MongoUserRepository } from './persistence/mongo-user.repository'
 import { USER_MODEL, UserSchema } from './persistence/user.schema'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
 
 @Module({
   imports: [MongooseModule.forFeature([{ name: USER_MODEL, schema: UserSchema }]), OrganizationsModule],
@@ -25,13 +26,14 @@ import { USER_MODEL, UserSchema } from './persistence/user.schema'
     { provide: SESSION_VERIFIER, useClass: ClerkSessionVerifier },
     {
       provide: EnsureUser,
-      inject: [USER_REPOSITORY, IDENTITY_PROVIDER],
-      useFactory: (users: UserRepository, identityProvider: IdentityProvider) => new EnsureUser(users, identityProvider),
+      inject: [USER_REPOSITORY, IDENTITY_PROVIDER, UNIT_OF_WORK],
+      useFactory: (users: UserRepository, identityProvider: IdentityProvider, unitOfWork: UnitOfWork) =>
+        new EnsureUser(users, identityProvider, unitOfWork),
     },
     {
       provide: SyncUser,
-      inject: [USER_REPOSITORY],
-      useFactory: (users: UserRepository) => new SyncUser(users),
+      inject: [USER_REPOSITORY, UNIT_OF_WORK],
+      useFactory: (users: UserRepository, unitOfWork: UnitOfWork) => new SyncUser(users, unitOfWork),
     },
   ],
   exports: [EnsureUser, USER_REPOSITORY],

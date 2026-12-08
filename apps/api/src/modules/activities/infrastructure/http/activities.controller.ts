@@ -13,8 +13,13 @@ import {
   type TaskPage,
   type UpdateActivity as UpdateActivityBody,
   updateActivitySchema,
+  activitySchema,
+  activityTimelineSchema,
+  taskPageSchema,
 } from '@hagalecrm/shared'
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiContract } from '@/shared/infrastructure/http/api-contract.decorator'
 import {
   DescribeActivity,
   ListActivitiesOfLeads,
@@ -43,6 +48,7 @@ function actorOf(userId: string, access: CrmRequestAccess): ActivityActor {
 
 @CrmRoute()
 @RequirePermission('crm:read')
+@ApiTags('Activities')
 @Controller('crms/:crmId')
 export class ActivitiesController {
   constructor(
@@ -56,6 +62,7 @@ export class ActivitiesController {
     private readonly listRecentActivity: ListRecentActivity,
   ) {}
 
+  @ApiContract({ summary: 'List the timeline of a lead', response: activityTimelineSchema })
   @Get('leads/:leadId/activities')
   async timeline(
     @CurrentCrmAccess() access: CrmRequestAccess,
@@ -66,6 +73,7 @@ export class ActivitiesController {
     return { items: items.map(toActivityResponse), nextCursor }
   }
 
+  @ApiContract({ summary: 'List the activity of the leads of a CRM', response: activityTimelineSchema })
   @Get('activities')
   async leadsTimeline(
     @CurrentCrmAccess() access: CrmRequestAccess,
@@ -75,6 +83,7 @@ export class ActivitiesController {
     return { items: items.map(toActivityResponse), nextCursor }
   }
 
+  @ApiContract({ summary: 'List the latest activity of a CRM', response: activityTimelineSchema })
   @Get('activities/recent')
   async recent(
     @CurrentCrmAccess() access: CrmRequestAccess,
@@ -84,6 +93,7 @@ export class ActivitiesController {
     return { items: items.map(toActivityResponse), nextCursor }
   }
 
+  @ApiContract({ summary: 'Add a note, call or task to a lead', response: activitySchema })
   @Post('leads/:leadId/activities')
   async create(
     @CurrentUserId() actorId: string,
@@ -96,6 +106,7 @@ export class ActivitiesController {
     return toActivityResponse(await this.describeActivity.execute(crmId, activity))
   }
 
+  @ApiContract({ summary: 'Update a note, call or task', response: activitySchema })
   @Patch('activities/:activityId')
   async update(
     @CurrentUserId() userId: string,
@@ -110,12 +121,14 @@ export class ActivitiesController {
     return toActivityResponse(await this.describeActivity.execute(crmId, activity))
   }
 
+  @ApiContract({ summary: 'Delete a note, call or task' })
   @Delete('activities/:activityId')
   @HttpCode(204)
   async remove(@CurrentUserId() userId: string, @CurrentCrmAccess() access: CrmRequestAccess, @Param('activityId') activityId: string) {
     await this.deleteActivity.execute(access.organization.id, activityId, actorOf(userId, access))
   }
 
+  @ApiContract({ summary: 'List the tasks assigned to me', response: taskPageSchema })
   @Get('my-tasks')
   async myTasks(
     @CurrentUserId() userId: string,

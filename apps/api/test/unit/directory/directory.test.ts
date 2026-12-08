@@ -4,6 +4,7 @@ import { LinkLeadContact } from '@/modules/directory/application/link-lead-conta
 import { RepositoryDirectoryLeads } from '@/modules/directory/infrastructure/repository-directory.leads'
 import { InMemoryCompanyRepository, InMemoryContactRepository } from '@test/support/in-memory-directory'
 import { InMemoryLeadRepository, leadFields } from '@test/support/in-memory-leads'
+import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 const CRM = 'crm_1'
 
@@ -29,8 +30,8 @@ async function setUp() {
     leads,
     contacts,
     companies,
-    linkLeadContact: new LinkLeadContact(contacts, companies, directoryLeads),
-    manageCompanies: new ManageCompanies(companies, contacts, directoryLeads),
+    linkLeadContact: new LinkLeadContact(contacts, companies, directoryLeads, immediateUnitOfWork),
+    manageCompanies: new ManageCompanies(companies, contacts, directoryLeads, immediateUnitOfWork),
   }
 }
 

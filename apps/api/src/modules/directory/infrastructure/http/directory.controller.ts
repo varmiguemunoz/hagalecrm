@@ -16,8 +16,17 @@ import {
   updateCompanySchema,
   type UpdateContact,
   updateContactSchema,
+  companyDetailSchema,
+  companyPageSchema,
+  companySchema,
+  contactDetailSchema,
+  contactPageSchema,
+  contactSchema,
+  leadContactLinkSchema,
 } from '@hagalecrm/shared'
 import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiContract } from '@/shared/infrastructure/http/api-contract.decorator'
 import { ManageCompanies } from '@/modules/directory/application/companies'
 import { ManageContacts } from '@/modules/directory/application/contacts'
 import { LinkLeadContact } from '@/modules/directory/application/link-lead-contact'
@@ -31,6 +40,7 @@ import { toCompanyResponse, toContactResponse } from './directory.presenter'
 
 @CrmRoute()
 @RequirePermission('crm:read')
+@ApiTags('Directory')
 @Controller('crms/:crmId')
 export class DirectoryController {
   constructor(
@@ -39,6 +49,7 @@ export class DirectoryController {
     private readonly linkLeadContact: LinkLeadContact,
   ) {}
 
+  @ApiContract({ summary: 'List companies', response: companyPageSchema })
   @Get('companies')
   async listCompanies(
     @CurrentCrmAccess() access: CrmRequestAccess,
@@ -48,6 +59,7 @@ export class DirectoryController {
     return { items: items.map(toCompanyResponse), page: query.page, pageSize: query.pageSize, total }
   }
 
+  @ApiContract({ summary: 'Create a company', response: companySchema })
   @Post('companies')
   async createCompany(
     @CurrentUserId() actorId: string,
@@ -57,6 +69,7 @@ export class DirectoryController {
     return toCompanyResponse(await this.companies.create(access.organization.id, actorId, fields))
   }
 
+  @ApiContract({ summary: 'Get a company with its contacts and leads', response: companyDetailSchema })
   @Get('companies/:companyId')
   async companyDetail(@CurrentCrmAccess() access: CrmRequestAccess, @Param('companyId') companyId: string): Promise<CompanyDetail> {
     const crmId = access.organization.id
@@ -65,6 +78,7 @@ export class DirectoryController {
     return { company: toCompanyResponse(company), contacts: contactViews.map(toContactResponse), leads: leads.map(toLeadResponse) }
   }
 
+  @ApiContract({ summary: 'Update a company', response: companySchema })
   @Patch('companies/:companyId')
   async updateCompany(
     @CurrentCrmAccess() access: CrmRequestAccess,
@@ -74,6 +88,7 @@ export class DirectoryController {
     return toCompanyResponse(await this.companies.update(access.organization.id, companyId, changes))
   }
 
+  @ApiContract({ summary: 'Delete a company' })
   @Delete('companies/:companyId')
   @HttpCode(204)
   @RequirePermission('crm:leads:delete')
@@ -81,6 +96,7 @@ export class DirectoryController {
     await this.companies.delete(access.organization.id, companyId)
   }
 
+  @ApiContract({ summary: 'List contacts', response: contactPageSchema })
   @Get('contacts')
   async listContacts(
     @CurrentCrmAccess() access: CrmRequestAccess,
@@ -90,6 +106,7 @@ export class DirectoryController {
     return { items: items.map(toContactResponse), page: query.page, pageSize: query.pageSize, total }
   }
 
+  @ApiContract({ summary: 'Create a contact', response: contactSchema })
   @Post('contacts')
   async createContact(
     @CurrentUserId() actorId: string,
@@ -99,6 +116,7 @@ export class DirectoryController {
     return toContactResponse(await this.contacts.create(access.organization.id, actorId, fields))
   }
 
+  @ApiContract({ summary: 'Get a contact with its leads', response: contactDetailSchema })
   @Get('contacts/:contactId')
   async contactDetail(@CurrentCrmAccess() access: CrmRequestAccess, @Param('contactId') contactId: string): Promise<ContactDetail> {
     const { contact, company, leads } = await this.contacts.detail(access.organization.id, contactId)
@@ -109,6 +127,7 @@ export class DirectoryController {
     }
   }
 
+  @ApiContract({ summary: 'Update a contact', response: contactSchema })
   @Patch('contacts/:contactId')
   async updateContact(
     @CurrentCrmAccess() access: CrmRequestAccess,
@@ -118,6 +137,7 @@ export class DirectoryController {
     return toContactResponse(await this.contacts.update(access.organization.id, contactId, changes))
   }
 
+  @ApiContract({ summary: 'Delete a contact' })
   @Delete('contacts/:contactId')
   @HttpCode(204)
   @RequirePermission('crm:leads:delete')
@@ -125,6 +145,7 @@ export class DirectoryController {
     await this.contacts.delete(access.organization.id, contactId)
   }
 
+  @ApiContract({ summary: 'Link a contact to a lead', response: leadContactLinkSchema })
   @Post('leads/:leadId/contact')
   @HttpCode(200)
   async linkContact(

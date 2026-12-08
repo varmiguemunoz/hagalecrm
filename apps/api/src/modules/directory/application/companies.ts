@@ -1,27 +1,36 @@
 import type { CompanyFields, CompanyRepository, ContactRepository, DirectoryFilter } from '@/modules/directory/domain/directory'
 import type { DirectoryLeads } from '@/modules/directory/domain/directory-leads'
 import { companyNotFound } from '@/modules/directory/domain/directory-rules'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 
 export class ManageCompanies {
   constructor(
     private readonly companies: CompanyRepository,
     private readonly contacts: ContactRepository,
     private readonly leads: DirectoryLeads,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   create(crmId: string, actorId: string, fields: CompanyFields) {
-    return this.companies.create(crmId, actorId, fields)
+    return this.unitOfWork.run(async () => {
+      return this.companies.create(crmId, actorId, fields)
+    })
   }
 
   async update(crmId: string, companyId: string, changes: Partial<CompanyFields>) {
-    await this.find(crmId, companyId)
-    return this.companies.update(crmId, companyId, changes)
+    return this.unitOfWork.run(async () => {
+      await this.find(crmId, companyId)
+      return this.companies.update(crmId, companyId, changes)
+    })
   }
 
   async delete(crmId: string, companyId: string) {
-    await this.find(crmId, companyId)
-    await Promise.all([this.contacts.unlinkCompany(crmId, companyId), this.leads.unlink(crmId, 'companyId', companyId)])
-    await this.companies.delete(crmId, companyId)
+    return this.unitOfWork.run(async () => {
+      await this.find(crmId, companyId)
+      await this.contacts.unlinkCompany(crmId, companyId)
+      await this.leads.unlink(crmId, 'companyId', companyId)
+      await this.companies.delete(crmId, companyId)
+    })
   }
 
   list(crmId: string, filter: DirectoryFilter) {

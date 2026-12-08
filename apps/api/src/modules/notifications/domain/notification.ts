@@ -12,7 +12,7 @@ export interface Notification {
   createdAt: Date
 }
 
-export type NewNotification = Omit<Notification, 'id' | 'readAt' | 'createdAt'>
+export type NewNotification = Omit<Notification, 'id' | 'readAt' | 'createdAt'> & { sourceId?: string }
 
 export interface NotificationPage {
   cursor?: string

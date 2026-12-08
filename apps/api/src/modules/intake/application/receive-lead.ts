@@ -7,6 +7,7 @@ import { type PayloadExtras, readLeadPayload } from '@/modules/intake/domain/lea
 import type { LeadIntake } from '@/modules/intake/domain/lead-intake'
 import type { LeadFields } from '@/modules/leads/domain/lead'
 import { DomainError } from '@/shared/domain/domain-error'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 import { takeLead } from './take-lead'
 
 export interface ReceiveLeadPorts {
@@ -14,6 +15,7 @@ export interface ReceiveLeadPorts {
   events: IntakeEventRepository
   keys: IntakeKeys
   leads: LeadIntake
+  unitOfWork: UnitOfWork
 }
 
 export class ReceiveLead {
@@ -35,10 +37,13 @@ export class ReceiveLead {
     }
 
     const fields = await this.withDefaults(integration, reading.fields, reading.extras)
-    const result = await takeLead(this.ports.leads, { crmId, actorId: SYSTEM_ACTOR, origin: 'webhook', fields, noteDuplicates: true })
-    if (reading.extras.note) await this.ports.leads.addNote(crmId, result.leadId, reading.extras.note)
-    await this.ports.events.record({ crmId, ...result, error: null, payload: snapshot, receivedAt })
-    return result
+    const note = reading.extras.note
+    return this.ports.unitOfWork.run(async () => {
+      const result = await takeLead(this.ports.leads, { crmId, actorId: SYSTEM_ACTOR, origin: 'webhook', fields, noteDuplicates: true })
+      if (note) await this.ports.leads.addNote(crmId, result.leadId, note)
+      await this.ports.events.record({ crmId, ...result, error: null, payload: snapshot, receivedAt })
+      return result
+    })
   }
 
   private async withDefaults({ crmId, settings }: WebhookIntegration, fields: LeadFields, extras: PayloadExtras): Promise<LeadFields> {

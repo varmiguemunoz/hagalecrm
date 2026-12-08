@@ -2,6 +2,7 @@ import { chooseOwner } from '@/modules/intake/domain/lead-owner'
 import { readLeadPayload } from '@/modules/intake/domain/lead-payload'
 import type { LeadIntake } from '@/modules/intake/domain/lead-intake'
 import type { AuditLog } from '@/shared/domain/audit-log'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 import { takeLead } from './take-lead'
 
 export interface ImportLeadsCommand {
@@ -22,6 +23,7 @@ export class ImportLeads {
   constructor(
     private readonly leads: LeadIntake,
     private readonly auditLog: AuditLog,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute({ crmId, actorId, firstRowNumber, rows }: ImportLeadsCommand) {
@@ -36,8 +38,12 @@ export class ImportLeads {
         continue
       }
       const fields = { ...reading.fields, ownerId: chooseOwner(members, reading.extras.ownerEmail, null) }
-      const result = await takeLead(this.leads, { crmId, actorId, origin: 'csv', fields, noteDuplicates: false })
-      if (reading.extras.note && result.status === 'created') await this.leads.addNote(crmId, result.leadId, reading.extras.note)
+      const note = reading.extras.note
+      const result = await this.unitOfWork.run(async () => {
+        const taken = await takeLead(this.leads, { crmId, actorId, origin: 'csv', fields, noteDuplicates: false })
+        if (note && taken.status === 'created') await this.leads.addNote(crmId, taken.leadId, note)
+        return taken
+      })
       results.push({ rowNumber, ...result, error: null })
     }
 

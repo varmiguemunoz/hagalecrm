@@ -1,5 +1,14 @@
-import { type AgencyCrmPage, type AgencyCrmsQuery, agencyCrmsQuerySchema, type AgencyWorkspace } from '@hagalecrm/shared'
+import {
+  type AgencyCrmPage,
+  type AgencyCrmsQuery,
+  agencyCrmsQuerySchema,
+  type AgencyWorkspace,
+  agencyCrmPageSchema,
+  agencyWorkspaceSchema,
+} from '@hagalecrm/shared'
 import { Controller, Get, Query } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiContract } from '@/shared/infrastructure/http/api-contract.decorator'
 import { ListAgencyCrms } from '@/modules/organizations/application/list-agency-crms'
 import { CurrentAgencyAccess } from './access/current-access.decorators'
 import { RequirePermission } from './access/permission.guard'
@@ -8,15 +17,18 @@ import { AgencyRoute } from './access/workspace-routes'
 import { toAgencyCrmSummary, toAgencyWorkspace } from './workspace.presenter'
 
 @AgencyRoute()
+@ApiTags('Agencies')
 @Controller('agencies/:agencyId')
 export class AgenciesController {
   constructor(private readonly listAgencyCrms: ListAgencyCrms) {}
 
+  @ApiContract({ summary: 'Get an agency workspace', response: agencyWorkspaceSchema })
   @Get()
   detail(@CurrentAgencyAccess() access: AgencyRequestAccess): AgencyWorkspace {
     return toAgencyWorkspace(access)
   }
 
+  @ApiContract({ summary: 'List the client CRMs of an agency', response: agencyCrmPageSchema })
   @Get('crms')
   @RequirePermission('agency:crms:read')
   async crms(

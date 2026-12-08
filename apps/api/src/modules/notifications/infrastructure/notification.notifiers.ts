@@ -1,34 +1,43 @@
-import { Logger } from '@nestjs/common'
 import type { TaskNotice, TaskNotifier } from '@/modules/activities/domain/task-notifier'
 import type { LeadNotice, LeadNotifier } from '@/modules/leads/domain/lead-notifier'
 import type { NotificationEvents } from '@/modules/notifications/application/notification-events'
+import type { OutboxHandlers } from '@/shared/application/outbox-processor'
+import type { EventOutbox } from '@/shared/domain/event-outbox'
 
-const logger = new Logger('Notifications')
+export const NOTIFICATION_EVENT_TYPES = {
+  leadCreated: 'lead.created',
+  leadOwnerChanged: 'lead.owner_changed',
+  taskAssigned: 'task.assigned',
+} as const
 
-async function safely(task: () => Promise<void>) {
-  try {
-    await task()
-  } catch (error) {
-    logger.error('Could not send a notification', error instanceof Error ? error.stack : String(error))
-  }
+interface OwnerChange extends LeadNotice {
+  ownerId: string
 }
 
-export class EventsLeadNotifier implements LeadNotifier {
-  constructor(private readonly events: NotificationEvents) {}
+export class OutboxLeadNotifier implements LeadNotifier {
+  constructor(private readonly outbox: EventOutbox) {}
 
   leadCreated(notice: LeadNotice) {
-    return safely(() => this.events.newLead(notice))
+    return this.outbox.add(NOTIFICATION_EVENT_TYPES.leadCreated, notice)
   }
 
   ownerChanged(notice: LeadNotice, ownerId: string) {
-    return safely(() => this.events.leadAssigned(notice, ownerId))
+    return this.outbox.add(NOTIFICATION_EVENT_TYPES.leadOwnerChanged, { ...notice, ownerId })
   }
 }
 
-export class EventsTaskNotifier implements TaskNotifier {
-  constructor(private readonly events: NotificationEvents) {}
+export class OutboxTaskNotifier implements TaskNotifier {
+  constructor(private readonly outbox: EventOutbox) {}
 
   taskAssigned(notice: TaskNotice) {
-    return safely(() => this.events.taskAssigned(notice))
+    return this.outbox.add(NOTIFICATION_EVENT_TYPES.taskAssigned, notice)
   }
+}
+
+export function handleNotificationEvents(handlers: OutboxHandlers, events: NotificationEvents) {
+  handlers.on<LeadNotice>(NOTIFICATION_EVENT_TYPES.leadCreated, (notice, eventId) => events.newLead(notice, eventId))
+  handlers.on<OwnerChange>(NOTIFICATION_EVENT_TYPES.leadOwnerChanged, ({ ownerId, ...notice }, eventId) =>
+    events.leadAssigned(notice, ownerId, eventId),
+  )
+  handlers.on<TaskNotice>(NOTIFICATION_EVENT_TYPES.taskAssigned, (notice, eventId) => events.taskAssigned(notice, eventId))
 }

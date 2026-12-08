@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
 import { InMemoryStageRepository } from '@test/support/in-memory-stages'
+import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 function setUp() {
   const stages = new InMemoryStageRepository()
-  return { stages, seedPipeline: new SeedPipeline(stages) }
+  return { stages, seedPipeline: new SeedPipeline(stages, immediateUnitOfWork) }
 }
 
 describe('SeedPipeline', () => {

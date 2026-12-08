@@ -1,6 +1,7 @@
 import type { Contact, ContactFields, CompanyRepository, ContactRepository, DirectoryFilter } from '@/modules/directory/domain/directory'
 import type { DirectoryLeads } from '@/modules/directory/domain/directory-leads'
 import { contactNotFound, normalizeContactEmail, unknownCompany } from '@/modules/directory/domain/directory-rules'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 
 export interface ContactView extends Contact {
   companyName: string | null
@@ -11,25 +12,32 @@ export class ManageContacts {
     private readonly contacts: ContactRepository,
     private readonly companies: CompanyRepository,
     private readonly leads: DirectoryLeads,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async create(crmId: string, actorId: string, fields: ContactFields) {
-    await this.assertCompany(crmId, fields.companyId)
-    const contact = await this.contacts.create(crmId, actorId, { ...fields, email: normalizeContactEmail(fields.email) })
-    return this.describe(crmId, contact)
+    return this.unitOfWork.run(async () => {
+      await this.assertCompany(crmId, fields.companyId)
+      const contact = await this.contacts.create(crmId, actorId, { ...fields, email: normalizeContactEmail(fields.email) })
+      return this.describe(crmId, contact)
+    })
   }
 
   async update(crmId: string, contactId: string, changes: Partial<ContactFields>) {
-    await this.find(crmId, contactId)
-    await this.assertCompany(crmId, changes.companyId)
-    const normalized = 'email' in changes ? { ...changes, email: normalizeContactEmail(changes.email) } : changes
-    return this.describe(crmId, await this.contacts.update(crmId, contactId, normalized))
+    return this.unitOfWork.run(async () => {
+      await this.find(crmId, contactId)
+      await this.assertCompany(crmId, changes.companyId)
+      const normalized = 'email' in changes ? { ...changes, email: normalizeContactEmail(changes.email) } : changes
+      return this.describe(crmId, await this.contacts.update(crmId, contactId, normalized))
+    })
   }
 
   async delete(crmId: string, contactId: string) {
-    await this.find(crmId, contactId)
-    await this.leads.unlink(crmId, 'contactId', contactId)
-    await this.contacts.delete(crmId, contactId)
+    return this.unitOfWork.run(async () => {
+      await this.find(crmId, contactId)
+      await this.leads.unlink(crmId, 'contactId', contactId)
+      await this.contacts.delete(crmId, contactId)
+    })
   }
 
   async list(crmId: string, filter: DirectoryFilter) {

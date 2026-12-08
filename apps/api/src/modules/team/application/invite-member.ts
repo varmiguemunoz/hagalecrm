@@ -9,6 +9,7 @@ import type { TeamDirectory } from '@/modules/team/domain/team-directory'
 import { assertRoleFitsOrganization } from '@/modules/team/domain/team-rules'
 import type { AuditLog } from '@/shared/domain/audit-log'
 import { DomainError } from '@/shared/domain/domain-error'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 
 export interface InviteMemberCommand {
   actorId: string
@@ -25,48 +26,51 @@ export interface InviteMemberPorts {
   notifier: InvitationNotifier
   directory: TeamDirectory
   auditLog: AuditLog
+  unitOfWork: UnitOfWork
 }
 
 export class InviteMember {
   constructor(private readonly ports: InviteMemberPorts) {}
 
   async execute({ actorId, organization, role, language, ...command }: InviteMemberCommand) {
-    const email = normalizeEmail(command.email)
-    assertRoleFitsOrganization(role, organization)
-    await this.assertIsNotMember(organization.id, email)
-    await this.revokePreviousInvitations(organization.id, email)
+    return this.ports.unitOfWork.run(async () => {
+      const email = normalizeEmail(command.email)
+      assertRoleFitsOrganization(role, organization)
+      await this.assertIsNotMember(organization.id, email)
+      await this.revokePreviousInvitations(organization.id, email)
 
-    const { token, tokenHash } = this.ports.tokens.create()
-    const invitation = await this.ports.invitations.create({
-      organizationId: organization.id,
-      email,
-      role,
-      tokenHash,
-      invitedBy: actorId,
-      language,
-      expiresAt: invitationExpiry(new Date()),
-    })
+      const { token, tokenHash } = this.ports.tokens.create()
+      const invitation = await this.ports.invitations.create({
+        organizationId: organization.id,
+        email,
+        role,
+        tokenHash,
+        invitedBy: actorId,
+        language,
+        expiresAt: invitationExpiry(new Date()),
+      })
 
-    const [inviter] = await this.ports.directory.findPeople([actorId])
-    await this.ports.notifier.notify({
-      email,
-      token,
-      organizationName: organization.name,
-      organizationType: organization.type,
-      role,
-      inviterName: inviter?.name ?? null,
-      language,
-    })
-    await this.ports.auditLog.record({
-      organizationId: organization.id,
-      actorId,
-      action: 'team.member_invited',
-      entityType: 'invitation',
-      entityId: invitation.id,
-      changes: { email, role },
-    })
+      const [inviter] = await this.ports.directory.findPeople([actorId])
+      await this.ports.notifier.notify({
+        email,
+        token,
+        organizationName: organization.name,
+        organizationType: organization.type,
+        role,
+        inviterName: inviter?.name ?? null,
+        language,
+      })
+      await this.ports.auditLog.record({
+        organizationId: organization.id,
+        actorId,
+        action: 'team.member_invited',
+        entityType: 'invitation',
+        entityId: invitation.id,
+        changes: { email, role },
+      })
 
-    return invitation
+      return invitation
+    })
   }
 
   private async assertIsNotMember(organizationId: string, email: string) {
@@ -79,6 +83,6 @@ export class InviteMember {
   private async revokePreviousInvitations(organizationId: string, email: string) {
     const pending = await this.ports.invitations.listPending(organizationId)
     const previous = pending.filter((invitation) => invitation.email === email)
-    await Promise.all(previous.map((invitation) => this.ports.invitations.revoke(invitation.id)))
+    for (const invitation of previous) await this.ports.invitations.revoke(invitation.id)
   }
 }

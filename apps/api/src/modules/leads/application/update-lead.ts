@@ -12,6 +12,7 @@ import {
 import type { LeadTimeline } from '@/modules/leads/domain/lead-timeline'
 import type { LeadRepository } from '@/modules/leads/domain/lead.repository'
 import type { AuditLog } from '@/shared/domain/audit-log'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 
 export interface UpdateLeadCommand {
   crmId: string
@@ -27,29 +28,32 @@ export interface UpdateLeadPorts {
   timeline: LeadTimeline
   directory: LeadDirectory
   notifier: LeadNotifier
+  unitOfWork: UnitOfWork
 }
 
 export class UpdateLead {
   constructor(private readonly ports: UpdateLeadPorts) {}
 
   async execute({ crmId, leadId, actorId, changes }: UpdateLeadCommand) {
-    const lead = await this.ports.leads.findById(crmId, leadId)
-    if (!lead) throw leadNotFound()
+    return this.ports.unitOfWork.run(async () => {
+      const lead = await this.ports.leads.findById(crmId, leadId)
+      if (!lead) throw leadNotFound()
 
-    const normalized = normalizeLeadFields(changes)
-    await this.assertValid(lead, normalized)
+      const normalized = normalizeLeadFields(changes)
+      await this.assertValid(lead, normalized)
 
-    const updated = await this.ports.leads.update(crmId, leadId, { ...normalized, updatedBy: actorId })
-    await this.ports.auditLog.record({
-      organizationId: crmId,
-      actorId,
-      action: 'lead.updated',
-      entityType: 'lead',
-      entityId: leadId,
-      changes: { ...normalized },
+      const updated = await this.ports.leads.update(crmId, leadId, { ...normalized, updatedBy: actorId })
+      await this.ports.auditLog.record({
+        organizationId: crmId,
+        actorId,
+        action: 'lead.updated',
+        entityType: 'lead',
+        entityId: leadId,
+        changes: { ...normalized },
+      })
+      if (updated.ownerId !== lead.ownerId) await this.recordOwnerChange(lead, updated, actorId)
+      return updated
     })
-    if (updated.ownerId !== lead.ownerId) await this.recordOwnerChange(lead, updated, actorId)
-    return updated
   }
 
   private async assertValid(lead: Lead, changes: Partial<LeadFields>) {

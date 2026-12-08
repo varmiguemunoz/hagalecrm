@@ -5,6 +5,7 @@ import {
   InMemoryMembershipRepository,
   InMemoryOrganizationRepository,
 } from '@test/support/in-memory-organizations'
+import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 async function setUp() {
   const organizations = new InMemoryOrganizationRepository()
@@ -13,7 +14,7 @@ async function setUp() {
   const crm = await organizations.create({ type: 'crm', name: 'CRM', status: 'active', parentAgencyId: null })
   await memberships.save({ userId: 'user_1', organizationId: crm.id, role: 'seller' })
 
-  return { saveLastContext: new SaveLastContext(organizations, memberships, lastContexts), lastContexts, crm }
+  return { saveLastContext: new SaveLastContext(organizations, memberships, lastContexts, immediateUnitOfWork), lastContexts, crm }
 }
 
 describe('SaveLastContext', () => {

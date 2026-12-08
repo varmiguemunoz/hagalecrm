@@ -11,10 +11,10 @@ export class ResendEmailSender implements EmailSender {
     private readonly from: string,
   ) {}
 
-  async send({ to, subject, html, text }: Email) {
+  async send({ to, subject, html, text, idempotencyKey }: Email) {
     const response = await fetch(RESEND_EMAILS_URL, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' },
+      headers: this.headersFor(idempotencyKey),
       body: JSON.stringify({ from: this.from, to: [to], subject, html, text }),
     })
 
@@ -22,5 +22,11 @@ export class ResendEmailSender implements EmailSender {
       this.logger.error(`Resend answered ${response.status}: ${await response.text()}`)
       throw new Error('The email could not be sent')
     }
+  }
+
+  private headersFor(idempotencyKey: string | undefined) {
+    const headers: Record<string, string> = { Authorization: `Bearer ${this.apiKey}`, 'Content-Type': 'application/json' }
+    if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey
+    return headers
   }
 }

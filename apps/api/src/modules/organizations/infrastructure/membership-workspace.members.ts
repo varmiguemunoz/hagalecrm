@@ -9,10 +9,8 @@ export class MembershipWorkspaceMembers implements WorkspaceMembers {
   ) {}
 
   async list(organizationId: string) {
-    const [organization, direct] = await Promise.all([
-      this.organizations.findById(organizationId),
-      this.memberships.listByOrganization(organizationId),
-    ])
+    const organization = await this.organizations.findById(organizationId)
+    const direct = await this.memberships.listByOrganization(organizationId)
     const agencyId = organization?.parentAgencyId
     const fromAgency = agencyId ? await this.memberships.listByOrganization(agencyId) : []
     return membersWithAccess(direct, fromAgency)

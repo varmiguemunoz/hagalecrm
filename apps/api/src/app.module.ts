@@ -17,6 +17,8 @@ import { AuditModule } from '@/shared/infrastructure/audit/audit.module'
 import { EmailModule } from '@/shared/infrastructure/email/email.module'
 import { env } from '@/shared/infrastructure/config/env'
 import { DomainErrorFilter } from '@/shared/infrastructure/http/domain-error.filter'
+import { OutboxModule } from '@/shared/infrastructure/outbox/outbox.module'
+import { PersistenceModule } from '@/shared/infrastructure/persistence/persistence.module'
 import { RedisModule } from '@/shared/infrastructure/redis/redis.module'
 import { RedisThrottlerStorage } from '@/shared/infrastructure/redis/redis-throttler.storage'
 
@@ -26,6 +28,8 @@ const REQUESTS_PER_MINUTE = 120
 @Module({
   imports: [
     MongooseModule.forRoot(env.MONGODB_URI, { dbName: env.MONGODB_DB_NAME }),
+    PersistenceModule,
+    OutboxModule,
     RedisModule,
     AuditModule,
     EmailModule,

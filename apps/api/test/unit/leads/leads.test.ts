@@ -13,6 +13,7 @@ import {
   FakeLeadDirectory,
   RecordingLeadNotifier,
 } from '@test/support/in-memory-leads'
+import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 const CRM = 'crm_1'
 
@@ -33,10 +34,10 @@ function setUp() {
     leads,
     timeline,
     notifier,
-    createLead: new CreateLead({ leads, stages, people, auditLog, timeline, directory, notifier }),
-    updateLead: new UpdateLead({ leads, people, auditLog, timeline, directory, notifier }),
-    discardLead: new DiscardLead(leads, auditLog, timeline),
-    restoreLead: new RestoreLead(leads, stages, auditLog, timeline),
+    createLead: new CreateLead({ leads, stages, people, auditLog, timeline, directory, notifier, unitOfWork: immediateUnitOfWork }),
+    updateLead: new UpdateLead({ leads, people, auditLog, timeline, directory, notifier, unitOfWork: immediateUnitOfWork }),
+    discardLead: new DiscardLead(leads, auditLog, timeline, immediateUnitOfWork),
+    restoreLead: new RestoreLead(leads, stages, auditLog, timeline, immediateUnitOfWork),
   }
 }
 

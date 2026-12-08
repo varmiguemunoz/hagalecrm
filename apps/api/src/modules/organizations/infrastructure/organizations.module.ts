@@ -35,6 +35,7 @@ import { MongoLastContextRepository } from './persistence/mongo-last-context.rep
 import { MongoMembershipRepository } from './persistence/mongo-membership.repository'
 import { MongoOrganizationRepository } from './persistence/mongo-organization.repository'
 import { ORGANIZATION_MODEL, OrganizationSchema } from './persistence/organization.schema'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
 
 const repositories = [ORGANIZATION_REPOSITORY, MEMBERSHIP_REPOSITORY]
 const repositoriesWithLastContext = [...repositories, LAST_CONTEXT_REPOSITORY]
@@ -82,21 +83,21 @@ const agreementPorts = [ORGANIZATION_REPOSITORY, CRM_AGREEMENT_REPOSITORY, AUDIT
     },
     {
       provide: CreateAgency,
-      inject: onboardingPorts,
-      useFactory: (organizations: OrganizationRepository, memberships: MembershipRepository, auditLog: AuditLog) =>
-        new CreateAgency(organizations, memberships, auditLog),
+      inject: [...onboardingPorts, UNIT_OF_WORK],
+      useFactory: (organizations: OrganizationRepository, memberships: MembershipRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new CreateAgency(organizations, memberships, auditLog, unitOfWork),
     },
     {
       provide: CreateStandaloneCrm,
-      inject: onboardingPorts,
-      useFactory: (organizations: OrganizationRepository, memberships: MembershipRepository, auditLog: AuditLog) =>
-        new CreateStandaloneCrm(organizations, memberships, auditLog),
+      inject: [...onboardingPorts, UNIT_OF_WORK],
+      useFactory: (organizations: OrganizationRepository, memberships: MembershipRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new CreateStandaloneCrm(organizations, memberships, auditLog, unitOfWork),
     },
     {
       provide: CreateAgencyCrm,
-      inject: agreementPorts,
-      useFactory: (organizations: OrganizationRepository, agreements: CrmAgreementRepository, auditLog: AuditLog) =>
-        new CreateAgencyCrm(organizations, agreements, auditLog),
+      inject: [...agreementPorts, UNIT_OF_WORK],
+      useFactory: (organizations: OrganizationRepository, agreements: CrmAgreementRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new CreateAgencyCrm(organizations, agreements, auditLog, unitOfWork),
     },
     {
       provide: FindAgencyCrm,
@@ -106,20 +107,21 @@ const agreementPorts = [ORGANIZATION_REPOSITORY, CRM_AGREEMENT_REPOSITORY, AUDIT
     },
     {
       provide: UpdateAgencyCrm,
-      inject: [ORGANIZATION_REPOSITORY, AUDIT_LOG],
-      useFactory: (organizations: OrganizationRepository, auditLog: AuditLog) => new UpdateAgencyCrm(organizations, auditLog),
+      inject: [ORGANIZATION_REPOSITORY, AUDIT_LOG, UNIT_OF_WORK],
+      useFactory: (organizations: OrganizationRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new UpdateAgencyCrm(organizations, auditLog, unitOfWork),
     },
     {
       provide: SaveCrmAgreement,
-      inject: agreementPorts,
-      useFactory: (organizations: OrganizationRepository, agreements: CrmAgreementRepository, auditLog: AuditLog) =>
-        new SaveCrmAgreement(organizations, agreements, auditLog),
+      inject: [...agreementPorts, UNIT_OF_WORK],
+      useFactory: (organizations: OrganizationRepository, agreements: CrmAgreementRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new SaveCrmAgreement(organizations, agreements, auditLog, unitOfWork),
     },
     {
       provide: ConvertCrmToAgency,
-      inject: onboardingPorts,
-      useFactory: (organizations: OrganizationRepository, memberships: MembershipRepository, auditLog: AuditLog) =>
-        new ConvertCrmToAgency(organizations, memberships, auditLog),
+      inject: [...onboardingPorts, UNIT_OF_WORK],
+      useFactory: (organizations: OrganizationRepository, memberships: MembershipRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new ConvertCrmToAgency(organizations, memberships, auditLog, unitOfWork),
     },
     {
       provide: GetCrmAgreement,
@@ -134,9 +136,13 @@ const agreementPorts = [ORGANIZATION_REPOSITORY, CRM_AGREEMENT_REPOSITORY, AUDIT
     },
     {
       provide: SaveLastContext,
-      inject: repositoriesWithLastContext,
-      useFactory: (organizations: OrganizationRepository, memberships: MembershipRepository, lastContexts: LastContextRepository) =>
-        new SaveLastContext(organizations, memberships, lastContexts),
+      inject: [...repositoriesWithLastContext, UNIT_OF_WORK],
+      useFactory: (
+        organizations: OrganizationRepository,
+        memberships: MembershipRepository,
+        lastContexts: LastContextRepository,
+        unitOfWork: UnitOfWork,
+      ) => new SaveLastContext(organizations, memberships, lastContexts, unitOfWork),
     },
     AgencyAccessGuard,
     CrmAccessGuard,

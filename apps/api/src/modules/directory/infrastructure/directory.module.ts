@@ -15,6 +15,7 @@ import { OrganizationsModule } from '@/modules/organizations/infrastructure/orga
 import { DirectoryPersistenceModule } from './directory-persistence.module'
 import { DirectoryController } from './http/directory.controller'
 import { RepositoryDirectoryLeads } from './repository-directory.leads'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
 
 const repositories = [COMPANY_REPOSITORY, CONTACT_REPOSITORY, DIRECTORY_LEADS]
 
@@ -25,21 +26,21 @@ const repositories = [COMPANY_REPOSITORY, CONTACT_REPOSITORY, DIRECTORY_LEADS]
     { provide: DIRECTORY_LEADS, inject: [LEAD_REPOSITORY], useFactory: (leads: LeadRepository) => new RepositoryDirectoryLeads(leads) },
     {
       provide: ManageCompanies,
-      inject: repositories,
-      useFactory: (companies: CompanyRepository, contacts: ContactRepository, leads: DirectoryLeads) =>
-        new ManageCompanies(companies, contacts, leads),
+      inject: [...repositories, UNIT_OF_WORK],
+      useFactory: (companies: CompanyRepository, contacts: ContactRepository, leads: DirectoryLeads, unitOfWork: UnitOfWork) =>
+        new ManageCompanies(companies, contacts, leads, unitOfWork),
     },
     {
       provide: ManageContacts,
-      inject: [CONTACT_REPOSITORY, COMPANY_REPOSITORY, DIRECTORY_LEADS],
-      useFactory: (contacts: ContactRepository, companies: CompanyRepository, leads: DirectoryLeads) =>
-        new ManageContacts(contacts, companies, leads),
+      inject: [CONTACT_REPOSITORY, COMPANY_REPOSITORY, DIRECTORY_LEADS, UNIT_OF_WORK],
+      useFactory: (contacts: ContactRepository, companies: CompanyRepository, leads: DirectoryLeads, unitOfWork: UnitOfWork) =>
+        new ManageContacts(contacts, companies, leads, unitOfWork),
     },
     {
       provide: LinkLeadContact,
-      inject: [CONTACT_REPOSITORY, COMPANY_REPOSITORY, DIRECTORY_LEADS],
-      useFactory: (contacts: ContactRepository, companies: CompanyRepository, leads: DirectoryLeads) =>
-        new LinkLeadContact(contacts, companies, leads),
+      inject: [CONTACT_REPOSITORY, COMPANY_REPOSITORY, DIRECTORY_LEADS, UNIT_OF_WORK],
+      useFactory: (contacts: ContactRepository, companies: CompanyRepository, leads: DirectoryLeads, unitOfWork: UnitOfWork) =>
+        new LinkLeadContact(contacts, companies, leads, unitOfWork),
     },
   ],
 })

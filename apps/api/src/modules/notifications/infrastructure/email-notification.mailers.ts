@@ -1,10 +1,12 @@
 import type { Notification } from '@/modules/notifications/domain/notification'
 import type { NotificationMailer, Recipient } from '@/modules/notifications/domain/notification-ports'
 import type { ReportMailer, WeeklyReport } from '@/modules/notifications/domain/report-ports'
-import type { EmailSender } from '@/shared/domain/email-sender'
-import { escapeHtml, renderEmail } from '@/shared/infrastructure/email/email-layout'
+import type { Email, EmailSender } from '@/shared/domain/email-sender'
+import { renderEmailHtml, renderPart } from '@/shared/infrastructure/email/email-templates'
 
-const FOOTER = 'Recibes este aviso porque eres parte de este CRM en HágaleCRM.'
+const LANGUAGE = 'es'
+const NOTIFICATION_FOOTER = 'Recibes este aviso porque eres parte de este CRM en HágaleCRM.'
+const REPORT_FOOTER = 'Este reporte llega cada lunes. Un Admin del CRM puede cambiar quién lo recibe.'
 const DATE_TIME = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' })
 const DATE = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeZone: 'America/Bogota' })
 
@@ -41,27 +43,16 @@ function copyOf({ type, params }: Notification) {
   }
 }
 
-export class EmailNotificationMailer implements NotificationMailer {
-  constructor(
-    private readonly email: EmailSender,
-    private readonly frontendUrl: string,
-  ) {}
-
-  async send(notification: Notification, recipient: Recipient) {
-    if (!recipient.email) return
-    const { subject, intro, action } = copyOf(notification)
-    const link = `${this.frontendUrl}${notification.link}`
-    await this.email.send({
-      to: recipient.email,
-      subject,
-      html: renderEmail({ intro, action, link, footer: FOOTER }),
-      text: `${intro}\n\n${action}: ${link}`,
-    })
+export function notificationEmail(notification: Notification, to: string, frontendUrl: string): Email {
+  const { subject, intro, action } = copyOf(notification)
+  const link = `${frontendUrl}${notification.link}`
+  return {
+    to,
+    subject,
+    html: renderEmailHtml('message', { language: LANGUAGE, subject, footer: NOTIFICATION_FOOTER }, { intro, action, link }),
+    text: `${intro}\n\n${action}: ${link}`,
+    idempotencyKey: `notification-${notification.id}`,
   }
-}
-
-function row(label: string, value: string) {
-  return `<tr><td style="padding:6px 0;color:#5c574f">${escapeHtml(label)}</td><td style="padding:6px 0;text-align:right;font-weight:600">${escapeHtml(value)}</td></tr>`
 }
 
 function reportRows({ week, month, guaranteedLeadsPerMonth }: WeeklyReport) {
@@ -78,6 +69,36 @@ function reportRows({ week, month, guaranteedLeadsPerMonth }: WeeklyReport) {
   ]
 }
 
+export function weeklyReportEmail(report: WeeklyReport, to: string, frontendUrl: string): Email {
+  const subject = `Reporte semanal de ${report.crmName}`
+  const intro = `Así le fue a ${report.crmName} esta semana (${DATE.format(report.from)} – ${DATE.format(report.to)}).`
+  const rows = reportRows(report)
+  const link = `${frontendUrl}/crm/${report.crmId}`
+  const rowsHtml = rows.map(([label = '', value = '']) => renderPart('stat-row', { label, value })).join('')
+  return {
+    to,
+    subject,
+    html: renderEmailHtml(
+      'weekly-report',
+      { language: LANGUAGE, subject, footer: REPORT_FOOTER },
+      { intro, rows: rowsHtml, action: 'Abrir el CRM', link },
+    ),
+    text: `${intro}\n\n${rows.map(([label, value]) => `${label}: ${value}`).join('\n')}\n\n${link}`,
+  }
+}
+
+export class EmailNotificationMailer implements NotificationMailer {
+  constructor(
+    private readonly email: EmailSender,
+    private readonly frontendUrl: string,
+  ) {}
+
+  async send(notification: Notification, recipient: Recipient) {
+    if (!recipient.email) return
+    await this.email.send(notificationEmail(notification, recipient.email, this.frontendUrl))
+  }
+}
+
 export class EmailReportMailer implements ReportMailer {
   constructor(
     private readonly email: EmailSender,
@@ -86,21 +107,6 @@ export class EmailReportMailer implements ReportMailer {
 
   async sendWeeklyReport(report: WeeklyReport, recipient: Recipient) {
     if (!recipient.email) return
-    const period = `${DATE.format(report.from)} – ${DATE.format(report.to)}`
-    const intro = `Así le fue a ${report.crmName} esta semana (${period}).`
-    const rows = reportRows(report)
-    const link = `${this.frontendUrl}/crm/${report.crmId}`
-    await this.email.send({
-      to: recipient.email,
-      subject: `Reporte semanal de ${report.crmName}`,
-      html: renderEmail({
-        intro,
-        body: `<table role="presentation" width="100%" style="font-size:15px">${rows.map(([label, value]) => row(label ?? '', value ?? '')).join('')}</table>`,
-        action: 'Abrir el CRM',
-        link,
-        footer: 'Este reporte llega cada lunes. Un Admin del CRM puede cambiar quién lo recibe.',
-      }),
-      text: `${intro}\n\n${rows.map(([label, value]) => `${label}: ${value}`).join('\n')}\n\n${link}`,
-    })
+    await this.email.send(weeklyReportEmail(report, recipient.email, this.frontendUrl))
   }
 }

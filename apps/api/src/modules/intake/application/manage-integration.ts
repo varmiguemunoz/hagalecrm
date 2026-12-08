@@ -4,26 +4,30 @@ import type { IntegrationRepository, WebhookSettings } from '@/modules/intake/do
 import type { LeadIntake } from '@/modules/intake/domain/lead-intake'
 import type { AuditLog } from '@/shared/domain/audit-log'
 import { DomainError } from '@/shared/domain/domain-error'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 
 export class RotateIntakeKey {
   constructor(
     private readonly integrations: IntegrationRepository,
     private readonly keys: IntakeKeys,
     private readonly auditLog: AuditLog,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute(crmId: string, actorId: string) {
-    const { key, keyHash, keyPrefix } = this.keys.create()
-    await this.integrations.saveKey(crmId, { keyHash, keyPrefix, rotatedAt: new Date() })
-    await this.auditLog.record({
-      organizationId: crmId,
-      actorId,
-      action: 'intake.key_rotated',
-      entityType: 'integration',
-      entityId: crmId,
-      changes: { keyPrefix },
+    return this.unitOfWork.run(async () => {
+      const { key, keyHash, keyPrefix } = this.keys.create()
+      await this.integrations.saveKey(crmId, { keyHash, keyPrefix, rotatedAt: new Date() })
+      await this.auditLog.record({
+        organizationId: crmId,
+        actorId,
+        action: 'intake.key_rotated',
+        entityType: 'integration',
+        entityId: crmId,
+        changes: { keyPrefix },
+      })
+      return { key, keyPrefix }
     })
-    return { key, keyPrefix }
   }
 }
 
@@ -48,22 +52,25 @@ export class SaveWebhookSettings {
     private readonly integrations: IntegrationRepository,
     private readonly leads: LeadIntake,
     private readonly auditLog: AuditLog,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute(crmId: string, actorId: string, settings: WebhookSettings) {
-    await this.assertOwnerBelongs(crmId, settings.defaultOwnerId)
-    const integration = await this.integrations.saveSettings(crmId, settings)
-    if (!integration) throw new DomainError('CONFLICT', 'Create the webhook key first', { reason: 'webhook_not_configured' })
+    return this.unitOfWork.run(async () => {
+      await this.assertOwnerBelongs(crmId, settings.defaultOwnerId)
+      const integration = await this.integrations.saveSettings(crmId, settings)
+      if (!integration) throw new DomainError('CONFLICT', 'Create the webhook key first', { reason: 'webhook_not_configured' })
 
-    await this.auditLog.record({
-      organizationId: crmId,
-      actorId,
-      action: 'intake.settings_saved',
-      entityType: 'integration',
-      entityId: crmId,
-      changes: { ...settings },
+      await this.auditLog.record({
+        organizationId: crmId,
+        actorId,
+        action: 'intake.settings_saved',
+        entityType: 'integration',
+        entityId: crmId,
+        changes: { ...settings },
+      })
+      return integration
     })
-    return integration
   }
 
   private async assertOwnerBelongs(crmId: string, ownerId: string | null) {

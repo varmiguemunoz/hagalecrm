@@ -42,6 +42,7 @@ import { MembershipCrmPeople } from './membership-crm.people'
 import { LEAD_MODEL, LeadSchema } from './persistence/lead.schema'
 import { MongoLeadRepository } from './persistence/mongo-lead.repository'
 import { StageRepositoryPipelineStages } from './stage-repository.pipeline-stages'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
 
 @Module({
   imports: [
@@ -79,7 +80,7 @@ import { StageRepositoryPipelineStages } from './stage-repository.pipeline-stage
     },
     {
       provide: CreateLead,
-      inject: [LEAD_REPOSITORY, PIPELINE_STAGES, CRM_PEOPLE, AUDIT_LOG, LEAD_TIMELINE, LEAD_DIRECTORY, LEAD_NOTIFIER],
+      inject: [LEAD_REPOSITORY, PIPELINE_STAGES, CRM_PEOPLE, AUDIT_LOG, LEAD_TIMELINE, LEAD_DIRECTORY, LEAD_NOTIFIER, UNIT_OF_WORK],
       useFactory: (
         leads: LeadRepository,
         stages: PipelineStages,
@@ -88,11 +89,12 @@ import { StageRepositoryPipelineStages } from './stage-repository.pipeline-stage
         timeline: LeadTimeline,
         directory: LeadDirectory,
         notifier: LeadNotifier,
-      ) => new CreateLead({ leads, stages, people, auditLog, timeline, directory, notifier }),
+        unitOfWork: UnitOfWork,
+      ) => new CreateLead({ leads, stages, people, auditLog, timeline, directory, notifier, unitOfWork }),
     },
     {
       provide: UpdateLead,
-      inject: [LEAD_REPOSITORY, CRM_PEOPLE, AUDIT_LOG, LEAD_TIMELINE, LEAD_DIRECTORY, LEAD_NOTIFIER],
+      inject: [LEAD_REPOSITORY, CRM_PEOPLE, AUDIT_LOG, LEAD_TIMELINE, LEAD_DIRECTORY, LEAD_NOTIFIER, UNIT_OF_WORK],
       useFactory: (
         leads: LeadRepository,
         people: CrmPeople,
@@ -100,25 +102,27 @@ import { StageRepositoryPipelineStages } from './stage-repository.pipeline-stage
         timeline: LeadTimeline,
         directory: LeadDirectory,
         notifier: LeadNotifier,
-      ) => new UpdateLead({ leads, people, auditLog, timeline, directory, notifier }),
+        unitOfWork: UnitOfWork,
+      ) => new UpdateLead({ leads, people, auditLog, timeline, directory, notifier, unitOfWork }),
     },
     { provide: GetLead, inject: [LEAD_REPOSITORY], useFactory: (leads: LeadRepository) => new GetLead(leads) },
     { provide: ListLeads, inject: [LEAD_REPOSITORY], useFactory: (leads: LeadRepository) => new ListLeads(leads) },
     {
       provide: DiscardLead,
-      inject: [LEAD_REPOSITORY, AUDIT_LOG, LEAD_TIMELINE],
-      useFactory: (leads: LeadRepository, auditLog: AuditLog, timeline: LeadTimeline) => new DiscardLead(leads, auditLog, timeline),
+      inject: [LEAD_REPOSITORY, AUDIT_LOG, LEAD_TIMELINE, UNIT_OF_WORK],
+      useFactory: (leads: LeadRepository, auditLog: AuditLog, timeline: LeadTimeline, unitOfWork: UnitOfWork) =>
+        new DiscardLead(leads, auditLog, timeline, unitOfWork),
     },
     {
       provide: RestoreLead,
-      inject: [LEAD_REPOSITORY, PIPELINE_STAGES, AUDIT_LOG, LEAD_TIMELINE],
-      useFactory: (leads: LeadRepository, stages: PipelineStages, auditLog: AuditLog, timeline: LeadTimeline) =>
-        new RestoreLead(leads, stages, auditLog, timeline),
+      inject: [LEAD_REPOSITORY, PIPELINE_STAGES, AUDIT_LOG, LEAD_TIMELINE, UNIT_OF_WORK],
+      useFactory: (leads: LeadRepository, stages: PipelineStages, auditLog: AuditLog, timeline: LeadTimeline, unitOfWork: UnitOfWork) =>
+        new RestoreLead(leads, stages, auditLog, timeline, unitOfWork),
     },
     {
       provide: DeleteLead,
-      inject: [LEAD_REPOSITORY, AUDIT_LOG],
-      useFactory: (leads: LeadRepository, auditLog: AuditLog) => new DeleteLead(leads, auditLog),
+      inject: [LEAD_REPOSITORY, AUDIT_LOG, UNIT_OF_WORK],
+      useFactory: (leads: LeadRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) => new DeleteLead(leads, auditLog, unitOfWork),
     },
     {
       provide: ExportLeads,
@@ -132,14 +136,15 @@ import { StageRepositoryPipelineStages } from './stage-repository.pipeline-stage
     },
     {
       provide: MoveLead,
-      inject: [LEAD_REPOSITORY, PIPELINE_STAGES, AUDIT_LOG, LEAD_TIMELINE],
-      useFactory: (leads: LeadRepository, stages: PipelineStages, auditLog: AuditLog, timeline: LeadTimeline) =>
-        new MoveLead({ leads, stages, auditLog, timeline }),
+      inject: [LEAD_REPOSITORY, PIPELINE_STAGES, AUDIT_LOG, LEAD_TIMELINE, UNIT_OF_WORK],
+      useFactory: (leads: LeadRepository, stages: PipelineStages, auditLog: AuditLog, timeline: LeadTimeline, unitOfWork: UnitOfWork) =>
+        new MoveLead({ leads, stages, auditLog, timeline, unitOfWork }),
     },
     {
       provide: SaveStages,
-      inject: [STAGE_REPOSITORY, LEAD_REPOSITORY, AUDIT_LOG],
-      useFactory: (stages: StageRepository, leads: LeadRepository, auditLog: AuditLog) => new SaveStages({ stages, leads, auditLog }),
+      inject: [STAGE_REPOSITORY, LEAD_REPOSITORY, AUDIT_LOG, UNIT_OF_WORK],
+      useFactory: (stages: StageRepository, leads: LeadRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
+        new SaveStages({ stages, leads, auditLog, unitOfWork }),
     },
   ],
   exports: [LEAD_REPOSITORY, CRM_PEOPLE, LEAD_TIMELINE, LEAD_STATS, CreateLead, MoveLead, PIPELINE_STAGES],

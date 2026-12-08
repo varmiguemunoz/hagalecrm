@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
-import type { Model, QueryFilter } from 'mongoose'
+import { type Model, type QueryFilter, Types } from 'mongoose'
 import type {
   NewNotification,
   Notification,
@@ -22,10 +22,26 @@ export class MongoNotificationRepository implements NotificationRepository {
   constructor(@InjectModel(NOTIFICATION_MODEL) private readonly model: Model<NotificationDocument>) {}
 
   async createMany(notifications: NewNotification[]) {
-    const documents = await this.model.insertMany(
-      notifications.map((notification) => ({ ...notification, crmId: toObjectId(notification.crmId) })),
-    )
+    const [first] = notifications
+    if (first?.sourceId) return this.createOnce(first.sourceId, first.crmId, notifications)
+
+    const documents = await this.model.insertMany(notifications.map(toDocument))
     return documents.map((document) => toNotification(document.toObject()))
+  }
+
+  private async createOnce(sourceId: string, crmId: string, notifications: NewNotification[]) {
+    const userIds = notifications.map((notification) => notification.userId)
+    await this.model.bulkWrite(
+      notifications.map((notification) => ({
+        updateOne: {
+          filter: { sourceId, userId: notification.userId },
+          update: { $setOnInsert: { _id: new Types.ObjectId(), ...toDocument(notification) } },
+          upsert: true,
+        },
+      })),
+    )
+    const documents = await this.model.find({ sourceId, crmId: toObjectId(crmId), userId: { $in: userIds } }).lean()
+    return documents.map(toNotification)
   }
 
   async list(userId: string, { cursor, limit }: NotificationPage) {
@@ -75,6 +91,10 @@ export class MongoNotificationSettingsRepository implements NotificationSettings
 
 function paramsOf(params: NotificationDocument['params']) {
   return params instanceof Map ? Object.fromEntries(params) : { ...params }
+}
+
+function toDocument(notification: NewNotification) {
+  return { ...notification, crmId: toObjectId(notification.crmId) }
 }
 
 function toNotification(document: NotificationDocument): Notification {

@@ -8,8 +8,13 @@ import {
   type SaveStages as SaveStagesBody,
   saveStagesSchema,
   type StageList,
+  boardSchema,
+  leadSchema,
+  stageListSchema,
 } from '@hagalecrm/shared'
 import { Body, Controller, Get, HttpCode, Param, Post, Put, Query } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiContract } from '@/shared/infrastructure/http/api-contract.decorator'
 import { GetBoard } from '@/modules/leads/application/get-board'
 import { MoveLead } from '@/modules/leads/application/move-lead'
 import { SaveStages } from '@/modules/leads/application/save-stages'
@@ -22,6 +27,7 @@ import { toLeadResponse } from './lead.presenter'
 
 @CrmRoute()
 @RequirePermission('crm:read')
+@ApiTags('Pipeline')
 @Controller('crms/:crmId')
 export class PipelineController {
   constructor(
@@ -30,12 +36,14 @@ export class PipelineController {
     private readonly saveStages: SaveStages,
   ) {}
 
+  @ApiContract({ summary: 'Get the pipeline board', response: boardSchema })
   @Get('board')
   async board(@CurrentCrmAccess() access: CrmRequestAccess, @Query({ schema: boardQuerySchema }) query: BoardQuery): Promise<Board> {
     const columns = await this.getBoard.execute(access.organization.id, query)
     return { columns: columns.map((column) => ({ ...column, leads: column.leads.map(toLeadResponse) })) }
   }
 
+  @ApiContract({ summary: 'Move a lead to another stage', response: leadSchema })
   @Post('leads/:leadId/move')
   @HttpCode(200)
   async move(
@@ -47,6 +55,11 @@ export class PipelineController {
     return toLeadResponse(await this.moveLead.execute({ crmId: access.organization.id, leadId, actorId, ...body }))
   }
 
+  @ApiContract({
+    summary: 'Replace the stages of the pipeline',
+    description: 'Leads in a removed stage move to the first stage.',
+    response: stageListSchema,
+  })
   @Put('stages')
   @RequirePermission('crm:settings:manage')
   async replaceStages(

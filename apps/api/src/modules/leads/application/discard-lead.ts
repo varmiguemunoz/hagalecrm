@@ -5,6 +5,7 @@ import type { LeadRepository } from '@/modules/leads/domain/lead.repository'
 import type { LeadTimeline } from '@/modules/leads/domain/lead-timeline'
 import type { PipelineStages } from '@/modules/leads/domain/pipeline-stages'
 import type { AuditLog } from '@/shared/domain/audit-log'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 
 export interface DiscardLeadCommand {
   crmId: string
@@ -19,26 +20,29 @@ export class DiscardLead {
     private readonly leads: LeadRepository,
     private readonly auditLog: AuditLog,
     private readonly timeline: LeadTimeline,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute({ crmId, leadId, actorId, category, reason }: DiscardLeadCommand) {
-    if (!(await this.leads.findById(crmId, leadId))) throw leadNotFound()
+    return this.unitOfWork.run(async () => {
+      if (!(await this.leads.findById(crmId, leadId))) throw leadNotFound()
 
-    const lead = await this.leads.update(crmId, leadId, {
-      status: 'discarded',
-      discard: { category, reason, discardedAt: new Date() },
-      updatedBy: actorId,
+      const lead = await this.leads.update(crmId, leadId, {
+        status: 'discarded',
+        discard: { category, reason, discardedAt: new Date() },
+        updatedBy: actorId,
+      })
+      await this.auditLog.record({
+        organizationId: crmId,
+        actorId,
+        action: 'lead.discarded',
+        entityType: 'lead',
+        entityId: leadId,
+        changes: { category, reason },
+      })
+      await this.timeline.record({ crmId, leadId, actorId, event: 'lead_discarded', data: { category, reason } })
+      return lead
     })
-    await this.auditLog.record({
-      organizationId: crmId,
-      actorId,
-      action: 'lead.discarded',
-      entityType: 'lead',
-      entityId: leadId,
-      changes: { category, reason },
-    })
-    await this.timeline.record({ crmId, leadId, actorId, event: 'lead_discarded', data: { category, reason } })
-    return lead
   }
 }
 
@@ -48,23 +52,30 @@ export class RestoreLead {
     private readonly stages: PipelineStages,
     private readonly auditLog: AuditLog,
     private readonly timeline: LeadTimeline,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute(crmId: string, leadId: string, actorId: string) {
-    const lead = await this.leads.findById(crmId, leadId)
-    if (!lead) throw leadNotFound()
+    return this.unitOfWork.run(async () => {
+      const lead = await this.leads.findById(crmId, leadId)
+      if (!lead) throw leadNotFound()
 
-    const restored = await this.leads.update(crmId, leadId, { status: await this.statusFromStage(lead), discard: null, updatedBy: actorId })
-    await this.auditLog.record({
-      organizationId: crmId,
-      actorId,
-      action: 'lead.restored',
-      entityType: 'lead',
-      entityId: leadId,
-      changes: null,
+      const restored = await this.leads.update(crmId, leadId, {
+        status: await this.statusFromStage(lead),
+        discard: null,
+        updatedBy: actorId,
+      })
+      await this.auditLog.record({
+        organizationId: crmId,
+        actorId,
+        action: 'lead.restored',
+        entityType: 'lead',
+        entityId: leadId,
+        changes: null,
+      })
+      await this.timeline.record({ crmId, leadId, actorId, event: 'lead_restored', data: {} })
+      return restored
     })
-    await this.timeline.record({ crmId, leadId, actorId, event: 'lead_restored', data: {} })
-    return restored
   }
 
   private async statusFromStage(lead: Lead): Promise<LeadStatus> {
@@ -77,19 +88,22 @@ export class DeleteLead {
   constructor(
     private readonly leads: LeadRepository,
     private readonly auditLog: AuditLog,
+    private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute(crmId: string, leadId: string, actorId: string) {
-    if (!(await this.leads.findById(crmId, leadId))) throw leadNotFound()
+    return this.unitOfWork.run(async () => {
+      if (!(await this.leads.findById(crmId, leadId))) throw leadNotFound()
 
-    await this.leads.softDelete(crmId, leadId, actorId)
-    await this.auditLog.record({
-      organizationId: crmId,
-      actorId,
-      action: 'lead.deleted',
-      entityType: 'lead',
-      entityId: leadId,
-      changes: null,
+      await this.leads.softDelete(crmId, leadId, actorId)
+      await this.auditLog.record({
+        organizationId: crmId,
+        actorId,
+        action: 'lead.deleted',
+        entityType: 'lead',
+        entityId: leadId,
+        changes: null,
+      })
     })
   }
 }

@@ -7,6 +7,7 @@ import type { LeadRepository } from '@/modules/leads/domain/lead.repository'
 import type { LeadTimeline } from '@/modules/leads/domain/lead-timeline'
 import type { PipelineStages } from '@/modules/leads/domain/pipeline-stages'
 import type { AuditLog } from '@/shared/domain/audit-log'
+import type { UnitOfWork } from '@/shared/domain/unit-of-work'
 
 export interface CreateLeadCommand {
   crmId: string
@@ -23,39 +24,42 @@ export interface CreateLeadPorts {
   timeline: LeadTimeline
   directory: LeadDirectory
   notifier: LeadNotifier
+  unitOfWork: UnitOfWork
 }
 
 export class CreateLead {
   constructor(private readonly ports: CreateLeadPorts) {}
 
   async execute({ crmId, actorId, origin, fields }: CreateLeadCommand) {
-    const normalized = normalizeLeadFields(fields)
-    await this.assertNotDuplicate(crmId, normalized)
-    assertOwnerBelongsToCrm(normalized.ownerId, await this.ports.people.list(crmId))
-    await assertDirectoryLinks(crmId, normalized, this.ports.directory)
+    return this.ports.unitOfWork.run(async () => {
+      const normalized = normalizeLeadFields(fields)
+      await this.assertNotDuplicate(crmId, normalized)
+      assertOwnerBelongsToCrm(normalized.ownerId, await this.ports.people.list(crmId))
+      await assertDirectoryLinks(crmId, normalized, this.ports.directory)
 
-    const lead = await this.ports.leads.create({
-      ...normalized,
-      crmId,
-      origin,
-      stageId: await this.firstStageId(crmId),
-      status: 'open',
-      milestones: EMPTY_MILESTONES,
-      discard: null,
-      createdBy: actorId,
-      updatedBy: actorId,
+      const lead = await this.ports.leads.create({
+        ...normalized,
+        crmId,
+        origin,
+        stageId: await this.firstStageId(crmId),
+        status: 'open',
+        milestones: EMPTY_MILESTONES,
+        discard: null,
+        createdBy: actorId,
+        updatedBy: actorId,
+      })
+      await this.ports.auditLog.record({
+        organizationId: crmId,
+        actorId,
+        action: 'lead.created',
+        entityType: 'lead',
+        entityId: lead.id,
+        changes: { origin },
+      })
+      await this.ports.timeline.record({ crmId, leadId: lead.id, actorId, event: 'lead_created', data: { origin } })
+      await this.notify({ crmId, leadId: lead.id, leadName: lead.name, actorId }, origin, lead.ownerId)
+      return lead
     })
-    await this.ports.auditLog.record({
-      organizationId: crmId,
-      actorId,
-      action: 'lead.created',
-      entityType: 'lead',
-      entityId: lead.id,
-      changes: { origin },
-    })
-    await this.ports.timeline.record({ crmId, leadId: lead.id, actorId, event: 'lead_created', data: { origin } })
-    await this.notify({ crmId, leadId: lead.id, leadName: lead.name, actorId }, origin, lead.ownerId)
-    return lead
   }
 
   async findDuplicate(crmId: string, fields: Pick<LeadFields, 'email' | 'phone'>) {
