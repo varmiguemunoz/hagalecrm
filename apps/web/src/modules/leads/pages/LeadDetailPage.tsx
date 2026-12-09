@@ -1,19 +1,17 @@
-import type { Lead } from '@hagalecrm/shared'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { type ReactNode, useState } from 'react'
+import { useState } from 'react'
 import { LuArchiveX, LuArrowLeft, LuPencil, LuUndo2 } from 'react-icons/lu'
 import { Link, useParams } from 'react-router'
 import { LeadHistory } from '@/modules/activities'
-import { companyPath, directoryMessages } from '@/modules/directory'
 import { PageHeader } from '@/modules/core/components/PageHeader'
+import { Section } from '@/modules/core/components/Section'
 import { Button } from '@/modules/core/design-system/Button'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { formatLongDate, formatMoney, formatPhone } from '@/modules/core/utils/format'
-import { type DetailItem, DetailList } from '@/modules/leads/components/DetailList'
-import { DiscardLeadDialog } from '@/modules/leads/components/DiscardLeadDialog'
-import { LeadFormDrawer } from '@/modules/leads/components/LeadFormDrawer'
-import { LeadContactLink } from '@/modules/leads/components/LeadContactLink'
-import { LeadStageControl } from '@/modules/leads/components/LeadStageControl'
+import { formatLongDate } from '@/modules/core/lib/format'
+import { DetailList } from '@/modules/core/components/DetailList'
+import { DiscardLeadDialog } from '@/modules/leads/components/dialogs/DiscardLeadDialog'
+import { LeadFormDrawer } from '@/modules/leads/components/lead-form/LeadFormDrawer'
+import { LeadStageControl } from '@/modules/leads/components/detail/LeadStageControl'
 import { LeadStatusBadge } from '@/modules/leads/components/LeadStatusBadge'
 import { useRestoreLead } from '@/modules/leads/hooks/leads.mutations'
 import { leadsQueries } from '@/modules/leads/hooks/leads.queries'
@@ -21,79 +19,8 @@ import { useCrmDirectory } from '@/modules/leads/hooks/useCrmDirectory'
 import { leadsPath } from '@/modules/leads/lib/lead-paths'
 import { leadsMessages } from '@/modules/leads/messages'
 import { useCurrentWorkspace } from '@/modules/workspaces'
-
-const linkClasses = 'underline-offset-4 hover:underline'
-
-function useContactItems(lead: Lead): DetailItem[] {
-  const t = useT(leadsMessages)
-  const tDirectory = useT(directoryMessages)
-  const company = lead.companyId ? (
-    <Link to={companyPath(lead.crmId, lead.companyId)} className={`font-semibold ${linkClasses}`}>
-      {lead.company ?? tDirectory('company')}
-    </Link>
-  ) : (
-    lead.company
-  )
-
-  return [
-    {
-      label: t('phone'),
-      value: lead.phone && (
-        <a href={`tel:${lead.phone}`} className={`tabular-nums ${linkClasses}`}>
-          {formatPhone(lead.phone)}
-        </a>
-      ),
-    },
-    {
-      label: t('email'),
-      value: lead.email && (
-        <a href={`mailto:${lead.email}`} className={linkClasses}>
-          {lead.email}
-        </a>
-      ),
-    },
-    { label: tDirectory('contactOfLead'), value: <LeadContactLink crmId={lead.crmId} lead={lead} /> },
-    { label: t('company'), value: company },
-    { label: t('city'), value: lead.city },
-  ]
-}
-
-function useDealItems(lead: Lead): DetailItem[] {
-  const t = useT(leadsMessages)
-  const { locale } = useLocale()
-
-  return [
-    { label: t('value'), value: lead.valueCents === null ? null : formatMoney(lead.valueCents, lead.currency, locale) },
-    { label: t('source'), value: lead.source },
-    { label: t('campaign'), value: lead.campaign },
-    { label: t('origin'), value: t(lead.origin) },
-  ]
-}
-
-function DiscardNotice({ lead }: { lead: Lead }) {
-  const t = useT(leadsMessages)
-  const { locale } = useLocale()
-  if (!lead.discard) return null
-
-  const date = formatLongDate(lead.discard.discardedAt, locale)
-  return (
-    <div className="mb-8 max-w-3xl rounded-ui bg-warning-soft px-4 py-3 text-warning">
-      <p className="font-semibold">{t('discardedOn', { date, category: t(lead.discard.category) })}</p>
-      {lead.discard.reason && <p className="mt-1 text-sm">{lead.discard.reason}</p>}
-    </div>
-  )
-}
-
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <h2 id={id} className="title-display text-section-title">
-        {title}
-      </h2>
-      {children}
-    </section>
-  )
-}
+import { useContactItems, useDealItems } from '@/modules/leads/hooks/useLeadDetailItems'
+import { DiscardNotice } from '@/modules/leads/components/detail/DiscardNotice'
 
 export function LeadDetailPage() {
   const t = useT(leadsMessages)
@@ -146,14 +73,14 @@ export function LeadDetailPage() {
       <DiscardNotice lead={lead} />
 
       <div className="grid max-w-5xl gap-10 lg:grid-cols-2">
-        <Section id="contact-title" title={t('contactSection')}>
+        <Section title={t('contactSection')}>
           <DetailList items={contactItems} />
         </Section>
-        <Section id="deal-title" title={t('dealSection')}>
+        <Section title={t('dealSection')}>
           <DetailList items={dealItems} />
         </Section>
         <div className="lg:col-span-2">
-          <Section id="attributes-title" title={t('attributesSection')}>
+          <Section title={t('attributesSection')}>
             {attributes.length > 0 ? <DetailList items={attributes} /> : <p className="text-muted">{t('noAttributes')}</p>}
           </Section>
         </div>

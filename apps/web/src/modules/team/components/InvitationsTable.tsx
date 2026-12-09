@@ -1,12 +1,13 @@
 import type { PendingInvitation, WorkspaceRef } from '@hagalecrm/shared'
 import { LuX } from 'react-icons/lu'
-import { type Column, DataTable } from '@/modules/core/components/table/DataTable'
+import { DataTable } from '@/modules/core/components/table/DataTable'
 import { Badge } from '@/modules/core/design-system/Badge'
 import { Button } from '@/modules/core/design-system/Button'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { formatMediumDate } from '@/modules/core/utils/format'
+import { formatMediumDate } from '@/modules/core/lib/format'
 import { useRevokeInvitation } from '@/modules/team/hooks/team.mutations'
 import { teamMessages } from '@/modules/team/messages'
+import type { Column } from '@/modules/core/types/table.types'
 
 export function InvitationsTable({ workspace, invitations }: { workspace: WorkspaceRef; invitations: PendingInvitation[] }) {
   const t = useT(teamMessages)

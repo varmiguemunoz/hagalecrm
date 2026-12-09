@@ -4,7 +4,7 @@ import { Spinner } from '@/modules/core/design-system/Spinner'
 import { useT } from '@/modules/core/lib/i18n'
 import { coreMessages } from '@/modules/core/messages'
 
-const toastIcons = {
+const TOAST_ICONS = {
   success: <LuCircleCheck aria-hidden className="size-5 text-success" />,
   error: <LuCircleAlert aria-hidden className="size-5 text-danger" />,
   warning: <LuTriangleAlert aria-hidden className="size-5 text-warning" />,
@@ -12,7 +12,7 @@ const toastIcons = {
   loading: <Spinner className="size-5 text-muted" />,
 }
 
-const toastClassNames = {
+const TOAST_CLASS_NAMES = {
   toast:
     'flex w-(--width) items-start gap-3 rounded-ui border border-line-strong bg-surface p-4 text-sm text-ink shadow-[0_12px_40px_var(--app-shadow-color)]',
   icon: 'relative mt-px size-5 shrink-0',
@@ -31,8 +31,8 @@ export function AppToaster() {
       theme="dark"
       position="bottom-right"
       containerAriaLabel={t('notifications')}
-      icons={toastIcons}
-      toastOptions={{ unstyled: true, classNames: toastClassNames }}
+      icons={TOAST_ICONS}
+      toastOptions={{ unstyled: true, classNames: TOAST_CLASS_NAMES }}
     />
   )
 }

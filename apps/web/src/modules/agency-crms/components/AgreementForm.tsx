@@ -2,19 +2,15 @@ import type { CrmAgreement, SavedCrmAgreement } from '@hagalecrm/shared'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { LuSave } from 'react-icons/lu'
-import {
-  type AgreementFormInput,
-  agreementFormDefaults,
-  agreementFormSchema,
-  type AgreementFormValues,
-  toCrmAgreement,
-} from '@/modules/agency-crms/lib/agreement-form'
+import { agreementFormDefaults, agreementFormSchema, toCrmAgreement, today } from '@/modules/agency-crms/lib/agreement-form'
 import { agencyCrmsMessages } from '@/modules/agency-crms/messages'
 import { FormError } from '@/modules/core/components/form/FormError'
 import { SelectField } from '@/modules/core/components/form/SelectField'
 import { TextField } from '@/modules/core/components/form/TextField'
-import { Button, ButtonLink } from '@/modules/core/design-system/Button'
+import { Button } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
+import { ButtonLink } from '@/modules/core/design-system/ButtonLink'
+import type { AgreementFormInput, AgreementFormValues } from '@/modules/agency-crms/types/agency-crms.types'
 
 interface AgreementFormProps {
   agreement: SavedCrmAgreement | null
@@ -25,13 +21,6 @@ interface AgreementFormProps {
 }
 
 const BILLING_DAYS = Array.from({ length: 28 }, (_, index) => String(index + 1))
-
-function today() {
-  const now = new Date()
-  const month = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
-  return `${now.getFullYear()}-${month}-${day}`
-}
 
 export function AgreementForm({ agreement, cancelPath, isSaving, failureMessage, onSave }: AgreementFormProps) {
   const t = useT(agencyCrmsMessages)

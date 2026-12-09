@@ -2,13 +2,14 @@ import type { Role, TeamMember, WorkspaceRef } from '@hagalecrm/shared'
 import { useState } from 'react'
 import { LuChevronDown, LuUserMinus } from 'react-icons/lu'
 import { ConfirmDialog } from '@/modules/core/components/ConfirmDialog'
-import { type Column, DataTable } from '@/modules/core/components/table/DataTable'
+import { DataTable } from '@/modules/core/components/table/DataTable'
 import { Badge } from '@/modules/core/design-system/Badge'
 import { Button } from '@/modules/core/design-system/Button'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { formatMediumDate } from '@/modules/core/utils/format'
+import { formatMediumDate } from '@/modules/core/lib/format'
 import { useChangeRole, useRemoveMember } from '@/modules/team/hooks/team.mutations'
 import { teamMessages } from '@/modules/team/messages'
+import type { Column } from '@/modules/core/types/table.types'
 
 interface MembersTableProps {
   workspace: WorkspaceRef
@@ -18,7 +19,7 @@ interface MembersTableProps {
   isLoading: boolean
 }
 
-const roleSelectClasses = 'h-9 appearance-none rounded-ui border border-line-strong bg-paper pr-8 pl-3 text-sm text-ink'
+const ROLE_SELECT_CLASSES = 'h-9 appearance-none rounded-ui border border-line-strong bg-paper pr-8 pl-3 text-sm text-ink'
 
 export function MembersTable({ workspace, members, roles, currentUserId, isLoading }: MembersTableProps) {
   const t = useT(teamMessages)
@@ -34,7 +35,7 @@ export function MembersTable({ workspace, members, roles, currentUserId, isLoadi
         aria-label={t('roleOf', { name: displayName(member) })}
         value={member.role}
         onChange={(event) => changeRole.mutate({ userId: member.userId, role: event.target.value as Role })}
-        className={roleSelectClasses}
+        className={ROLE_SELECT_CLASSES}
       >
         {roles.map((role) => (
           <option key={role} value={role}>

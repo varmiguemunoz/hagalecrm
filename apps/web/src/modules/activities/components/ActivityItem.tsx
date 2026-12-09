@@ -2,35 +2,16 @@ import type { Activity } from '@hagalecrm/shared'
 import { TaskCheckbox } from '@/modules/activities/components/TaskCheckbox'
 import { describeEvent } from '@/modules/activities/lib/describe-event'
 import { activitiesMessages } from '@/modules/activities/messages'
-import { Badge } from '@/modules/core/design-system/Badge'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { cn } from '@/modules/core/utils/cn'
-import { formatDateTime } from '@/modules/core/utils/format'
+import { cn } from '@/modules/core/lib/cn'
+import { formatDateTime } from '@/modules/core/lib/format'
+import { TaskMeta } from '@/modules/activities/components/TaskMeta'
 
 interface ActivityItemProps {
   crmId: string
   activity: Activity
   nameOf: (userId: string) => string
   showLead?: boolean
-}
-
-export function isOverdue(task: Activity, now = new Date()) {
-  return task.completedAt === null && task.dueAt !== null && new Date(task.dueAt) < now
-}
-
-function TaskMeta({ task }: { task: Activity }) {
-  const t = useT(activitiesMessages)
-  const { locale } = useLocale()
-  if (!task.dueAt) return null
-
-  const due = t('dueOn', { date: formatDateTime(task.dueAt, locale) })
-  return (
-    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
-      {isOverdue(task) ? <Badge tone="danger">{t('overdue')}</Badge> : null}
-      <span>{task.completedAt ? t('completedOn', { date: formatDateTime(task.completedAt, locale) }) : due}</span>
-      <span>{t('assignedTo', { name: task.assigneeName ?? t('unassigned') })}</span>
-    </p>
-  )
 }
 
 export function ActivityItem({ crmId, activity, nameOf, showLead = false }: ActivityItemProps) {

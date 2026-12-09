@@ -1,5 +1,5 @@
 import { FONT_STACKS } from '@/modules/core/theme/font-stacks'
-import type { Theme } from '@/modules/core/theme/theme.schema'
+import type { Theme } from '@/modules/core/types/theme.types'
 
 function toKebabCase(name: string) {
   return name.replace(/[A-Z0-9]+/g, (match) => `-${match.toLowerCase()}`)

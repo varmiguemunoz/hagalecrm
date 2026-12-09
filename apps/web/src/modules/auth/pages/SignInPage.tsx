@@ -1,7 +1,7 @@
 import { SignIn } from '@clerk/react'
 import { useSearchParams } from 'react-router'
 import { ClerkCard } from '@/modules/auth/components/ClerkCard'
-import { safeRedirectPath } from '@/modules/core/utils/safe-redirect-path'
+import { safeRedirectPath } from '@/modules/core/lib/safe-redirect-path'
 
 export function SignInPage() {
   const [searchParams] = useSearchParams()

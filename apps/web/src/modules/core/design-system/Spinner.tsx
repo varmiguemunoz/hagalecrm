@@ -1,4 +1,4 @@
-import { cn } from '@/modules/core/utils/cn'
+import { cn } from '@/modules/core/lib/cn'
 
 interface SpinnerProps {
   label?: string

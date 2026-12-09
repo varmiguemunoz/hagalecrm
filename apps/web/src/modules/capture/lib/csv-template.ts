@@ -1,6 +1,6 @@
-import type { LeadColumn } from '@/modules/capture/lib/column-mapping'
+import type { LeadColumn } from '@/modules/capture/types/capture.types'
 
-export const TEMPLATE_FILE_NAME = 'plantilla-leads.csv'
+const TEMPLATE_FILE_NAME = 'plantilla-leads.csv'
 const BYTE_ORDER_MARK = String.fromCharCode(0xfeff)
 const LINE_BREAK = '\r\n'
 

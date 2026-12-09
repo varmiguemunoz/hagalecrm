@@ -1,4 +1,3 @@
-import type { AgencyMembership, CrmMembership, Membership } from '@hagalecrm/shared'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { authQueries } from '@/modules/auth'
@@ -8,17 +7,9 @@ import { AgencyCrmsGroup } from '@/modules/workspaces/components/AgencyCrmsGroup
 import { OptionGroup } from '@/modules/workspaces/components/OptionGroup'
 import { WorkspaceOption } from '@/modules/workspaces/components/WorkspaceOption'
 import { useCurrentWorkspace } from '@/modules/workspaces/hooks/current-workspace'
-import { matchesSearch, pickContextAgencyId } from '@/modules/workspaces/lib/workspace-search'
+import { matchesSearch, pickContextAgencyId, isAgency, isCrm } from '@/modules/workspaces/lib/workspace-search'
 import { agencyPath, crmPath } from '@/modules/workspaces/lib/workspace-paths'
 import { workspacesMessages } from '@/modules/workspaces/messages'
-
-function isAgency(membership: Membership): membership is AgencyMembership {
-  return membership.organizationType === 'agency'
-}
-
-function isCrm(membership: Membership): membership is CrmMembership {
-  return membership.organizationType === 'crm'
-}
 
 export function WorkspaceSwitcherPanel({ onPick }: { onPick: () => void }) {
   const t = useT(workspacesMessages)

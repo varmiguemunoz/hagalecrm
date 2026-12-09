@@ -1,13 +1,6 @@
-import { can, type Permission, type Role } from '@hagalecrm/shared'
+import { can, type Permission } from '@hagalecrm/shared'
 import { createContext, use } from 'react'
-
-export interface CurrentWorkspace {
-  kind: 'agency' | 'crm'
-  id: string
-  name: string
-  role: Role
-  parentAgencyId: string | null
-}
+import type { CurrentWorkspace } from '@/modules/workspaces/types/workspaces.types'
 
 export const CurrentWorkspaceContext = createContext<CurrentWorkspace | null>(null)
 

@@ -2,7 +2,7 @@ import { AppName } from '@/modules/core/components/shell/AppName'
 import { MainContent } from '@/modules/core/components/shell/MainContent'
 import { MobileHeader } from '@/modules/core/components/shell/MobileHeader'
 import { NavigationLink } from '@/modules/core/components/shell/NavigationLink'
-import type { ShellProps } from '@/modules/core/components/shell/types'
+import type { ShellProps } from '@/modules/core/types/shell.types'
 import { useT } from '@/modules/core/lib/i18n'
 import { coreMessages } from '@/modules/core/messages'
 

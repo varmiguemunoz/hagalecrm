@@ -9,7 +9,7 @@ import {
 } from '@hagalecrm/shared'
 import { http } from '@/modules/core/lib/http'
 
-export function teamPath({ kind, id }: WorkspaceRef) {
+function teamPath({ kind, id }: WorkspaceRef) {
   return kind === 'agency' ? `/agencies/${id}/team` : `/crms/${id}/team`
 }
 

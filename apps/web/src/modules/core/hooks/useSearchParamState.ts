@@ -1,6 +1,5 @@
 import { useSearchParams } from 'react-router'
-
-export type SearchParamChanges = Record<string, string>
+import type { SearchParamChanges } from '@/modules/core/types/url-state.types'
 
 export function useSearchParamsPatch() {
   const [, setSearchParams] = useSearchParams()

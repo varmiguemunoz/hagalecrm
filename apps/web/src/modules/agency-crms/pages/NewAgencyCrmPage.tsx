@@ -1,20 +1,18 @@
-import { createCrmSchema } from '@hagalecrm/shared'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
-import type { z } from 'zod'
 import { useCreateAgencyCrm } from '@/modules/agency-crms/hooks/agency-crm.mutations'
 import { agencyCrmsPath } from '@/modules/agency-crms/lib/agency-crm-paths'
 import { agencyCrmsMessages } from '@/modules/agency-crms/messages'
 import { FormError } from '@/modules/core/components/form/FormError'
 import { TextField } from '@/modules/core/components/form/TextField'
 import { PageHeader } from '@/modules/core/components/PageHeader'
-import { Button, ButtonLink } from '@/modules/core/design-system/Button'
+import { Button } from '@/modules/core/design-system/Button'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
 import { PipelineTemplateField } from '@/modules/pipelines'
 import { useCurrentWorkspace } from '@/modules/workspaces'
-
-const newCrmSchema = createCrmSchema.omit({ language: true })
-type NewCrmForm = z.infer<typeof newCrmSchema>
+import { ButtonLink } from '@/modules/core/design-system/ButtonLink'
+import { newCrmSchema } from '@/modules/agency-crms/lib/new-crm-form'
+import type { NewCrmForm } from '@/modules/agency-crms/types/agency-crms.types'
 
 export function NewAgencyCrmPage() {
   const t = useT(agencyCrmsMessages)

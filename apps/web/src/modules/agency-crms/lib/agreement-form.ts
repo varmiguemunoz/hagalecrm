@@ -1,5 +1,6 @@
 import { type CrmAgreement, currencySchema, type SavedCrmAgreement } from '@hagalecrm/shared'
 import { z } from 'zod'
+import type { AgreementFormInput, AgreementFormValues } from '@/modules/agency-crms/types/agency-crms.types'
 
 const MAX_LEADS = 100_000
 const CENTS_PER_UNIT = 100
@@ -49,9 +50,6 @@ function hasOrderedEstimate({
   return estimatedLeadsMax >= estimatedLeadsMin
 }
 
-export type AgreementFormInput = z.input<typeof agreementFormSchema>
-export type AgreementFormValues = z.output<typeof agreementFormSchema>
-
 function centsToText(cents: number) {
   return String(cents / CENTS_PER_UNIT)
 }
@@ -94,4 +92,11 @@ export function toCrmAgreement(values: AgreementFormValues, addOns: CrmAgreement
     billingDay: values.billingDay,
     addOns,
   }
+}
+
+export function today() {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
 }

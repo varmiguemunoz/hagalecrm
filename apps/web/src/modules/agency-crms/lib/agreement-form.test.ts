@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agreementFormDefaults, agreementFormSchema, toCrmAgreement } from '@/modules/agency-crms/lib/agreement-form'
+import { agreementFormDefaults, agreementFormSchema, toCrmAgreement, today } from '@/modules/agency-crms/lib/agreement-form'
 
 const filledForm = {
   guaranteedLeadsPerMonth: '25',
@@ -51,5 +51,11 @@ describe('agreementFormDefaults', () => {
   it('shows saved cents as plain amounts', () => {
     const saved = { ...toCrmAgreement(agreementFormSchema.parse(filledForm), []), updatedAt: '2026-12-04T10:00:00.000Z' }
     expect(agreementFormDefaults(saved, '2026-12-04')).toMatchObject({ adSpend: '1500', monthlyPrice: '900.5', estimatedLeadsMin: '' })
+  })
+})
+
+describe('today', () => {
+  it('gives the local date as YYYY-MM-DD', () => {
+    expect(today()).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 })

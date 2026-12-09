@@ -4,9 +4,10 @@ import { toast } from 'sonner'
 import { activitiesKeys } from '@/modules/activities'
 import { useT } from '@/modules/core/lib/i18n'
 import { leadsKeys } from '@/modules/leads/hooks/leads.queries'
-import { type BoardMove, moveBetweenColumns } from '@/modules/leads/lib/board'
+import { moveBetweenColumns } from '@/modules/leads/lib/board'
 import { pipelineMessages } from '@/modules/leads/pipeline-messages'
 import { leadsService } from '@/modules/leads/services/leads.service'
+import type { BoardMove } from '@/modules/leads/types/leads.types'
 
 export function useMoveLead(crmId: string, filter: BoardQuery) {
   const t = useT(pipelineMessages)

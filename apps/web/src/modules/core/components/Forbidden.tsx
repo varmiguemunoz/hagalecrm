@@ -1,8 +1,8 @@
 import { LuLock } from 'react-icons/lu'
 import { StateMessage } from '@/modules/core/components/StateMessage'
-import { ButtonLink } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
 import { coreMessages } from '@/modules/core/messages'
+import { ButtonLink } from '@/modules/core/design-system/ButtonLink'
 
 export function Forbidden() {
   const t = useT(coreMessages)

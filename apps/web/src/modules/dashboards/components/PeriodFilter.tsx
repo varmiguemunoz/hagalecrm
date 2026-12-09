@@ -1,6 +1,7 @@
 import { useT } from '@/modules/core/lib/i18n'
-import { PERIOD_PRESETS, type PeriodPreset } from '@/modules/dashboards/lib/period'
+import { PERIOD_PRESETS } from '@/modules/dashboards/lib/period'
 import { dashboardsMessages } from '@/modules/dashboards/messages'
+import type { PeriodPreset } from '@/modules/dashboards/types/dashboards.types'
 
 interface PeriodFilterProps {
   preset: PeriodPreset

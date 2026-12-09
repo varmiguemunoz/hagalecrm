@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { agencyCrmsService, type CrmListFilter } from '@/modules/agency-crms/services/agency-crms.service'
+import { agencyCrmsService } from '@/modules/agency-crms/services/agency-crms.service'
+import type { CrmListFilter } from '@/modules/agency-crms/types/agency-crms.types'
 
 export const agencyCrmsKeys = {
   all: (agencyId: string) => ['agency-crms', agencyId] as const,

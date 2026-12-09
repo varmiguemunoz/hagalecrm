@@ -1,8 +1,6 @@
-import { createCrmSchema } from '@hagalecrm/shared'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { LuArrowLeft } from 'react-icons/lu'
-import type { z } from 'zod'
 import { FormError } from '@/modules/core/components/form/FormError'
 import { TextField } from '@/modules/core/components/form/TextField'
 import { PageHeader } from '@/modules/core/components/PageHeader'
@@ -12,9 +10,8 @@ import { useCreateFailureMessage, useCreateWorkspace } from '@/modules/onboardin
 import { onboardingMessages } from '@/modules/onboarding/messages'
 import { onboardingService } from '@/modules/onboarding/services/onboarding.service'
 import { PipelineTemplateField } from '@/modules/pipelines'
-
-const crmFormSchema = createCrmSchema.omit({ language: true })
-type CrmForm = z.infer<typeof crmFormSchema>
+import { crmFormSchema } from '@/modules/onboarding/lib/crm-form'
+import type { CrmForm } from '@/modules/onboarding/types/onboarding.types'
 
 export function CrmOnboardingForm({ onBack }: { onBack: () => void }) {
   const t = useT(onboardingMessages)

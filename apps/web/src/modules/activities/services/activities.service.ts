@@ -1,21 +1,9 @@
-import {
-  activitySchema,
-  activityTimelineSchema,
-  type CreateActivity,
-  type TaskStatus,
-  taskPageSchema,
-  type UpdateActivity,
-} from '@hagalecrm/shared'
+import { activitySchema, activityTimelineSchema, type CreateActivity, taskPageSchema, type UpdateActivity } from '@hagalecrm/shared'
 import { http } from '@/modules/core/lib/http'
+import type { TaskFilter } from '@/modules/activities/types/activities.types'
 
-export const TIMELINE_PAGE_SIZE = 20
-export const RECENT_PAGE_SIZE = 8
-
-export interface TaskFilter {
-  status: TaskStatus
-  page: number
-  pageSize: number
-}
+const TIMELINE_PAGE_SIZE = 20
+const RECENT_PAGE_SIZE = 8
 
 const activityPath = (crmId: string, activityId: string) => `/crms/${crmId}/activities/${activityId}`
 const leadActivitiesPath = (crmId: string, leadId: string) => `/crms/${crmId}/leads/${leadId}/activities`

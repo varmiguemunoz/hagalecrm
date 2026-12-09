@@ -1,16 +1,5 @@
-import type { LoaderFunctionArgs, RouteObject } from 'react-router'
-import { agencyCrmsQueries } from '@/modules/agency-crms/hooks/agency-crms.queries'
-import { queryClient } from '@/modules/core/lib/query-client'
-
-async function agencyCrmLoader({ params }: LoaderFunctionArgs) {
-  await queryClient.ensureQueryData(agencyCrmsQueries.detail(params.agencyId ?? '', params.crmId ?? ''))
-  return null
-}
-
-async function clientAgreementLoader({ params }: LoaderFunctionArgs) {
-  await queryClient.ensureQueryData(agencyCrmsQueries.clientAgreement(params.crmId ?? ''))
-  return null
-}
+import type { RouteObject } from 'react-router'
+import { agencyCrmLoader, clientAgreementLoader } from '@/modules/agency-crms/loaders/agency-crms.loaders'
 
 export const agencyCrmsPages: RouteObject[] = [
   {

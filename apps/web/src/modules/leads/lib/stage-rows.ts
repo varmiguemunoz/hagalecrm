@@ -1,13 +1,5 @@
 import type { Stage, StageCategory, StageDraft } from '@hagalecrm/shared'
-
-export interface StageRow {
-  key: string
-  id?: string
-  name: string
-  category: StageCategory
-}
-
-export type StageProblem = 'emptyStageName' | 'duplicateStageName' | 'firstStageClosed'
+import type { StageRow, StageProblem } from '@/modules/leads/types/leads.types'
 
 const CLOSED_CATEGORIES: StageCategory[] = ['won', 'lost']
 

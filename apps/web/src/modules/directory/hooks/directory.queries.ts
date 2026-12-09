@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { type DirectoryFilter, directoryService } from '@/modules/directory/services/directory.service'
+import { directoryService } from '@/modules/directory/services/directory.service'
+import type { DirectoryFilter } from '@/modules/directory/types/directory.types'
 
 export const directoryKeys = {
   all: (crmId: string) => ['directory', crmId] as const,

@@ -1,4 +1,4 @@
-export const WEBHOOK_EXAMPLE = {
+const WEBHOOK_EXAMPLE = {
   nombre: 'Laura Gómez',
   telefono: '+57 300 111 2233',
   correo: 'laura@example.com',
@@ -28,3 +28,5 @@ const VISIBLE_KEY_LENGTH = 8
 export function maskedKey(keyPrefix: string) {
   return `${keyPrefix.slice(0, VISIBLE_KEY_LENGTH)}••••••••`
 }
+
+export const WEBHOOK_EXAMPLE_JSON = JSON.stringify(WEBHOOK_EXAMPLE, null, 2)

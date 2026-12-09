@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { durationParts, funnelOf, niceCeiling, shareOf } from '@/modules/dashboards/lib/chart'
+import { asItems, asPercent, durationParts, funnelOf, niceCeiling, shareOf } from '@/modules/dashboards/lib/chart'
 
 describe('chart helpers', () => {
   it('rounds the scale up to a readable number', () => {
@@ -35,5 +35,13 @@ describe('chart helpers', () => {
     expect(durationParts(4.4)).toEqual({ unit: 'minutes', value: 4 })
     expect(durationParts(150)).toEqual({ unit: 'hours', value: 2.5 })
     expect(durationParts(4320)).toEqual({ unit: 'days', value: 3 })
+  })
+})
+
+describe('panel helpers', () => {
+  it('turns counts into bar items and caps a share at 100%', () => {
+    expect(asItems([{ key: 'Facebook', count: 3 }])).toEqual([{ key: 'Facebook', label: 'Facebook', count: 3 }])
+    expect(asPercent(0.4)).toBe('40%')
+    expect(asPercent(1.5)).toBe('100%')
   })
 })

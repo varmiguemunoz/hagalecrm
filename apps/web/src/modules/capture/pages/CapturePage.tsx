@@ -6,9 +6,9 @@ import { WebhookSection } from '@/modules/capture/components/WebhookSection'
 import { importLeadsPath } from '@/modules/capture/lib/capture-paths'
 import { captureMessages } from '@/modules/capture/messages'
 import { PageHeader } from '@/modules/core/components/PageHeader'
-import { ButtonLink } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
 import { Can, useCurrentWorkspace } from '@/modules/workspaces'
+import { ButtonLink } from '@/modules/core/design-system/ButtonLink'
 
 export function CapturePage() {
   const t = useT(captureMessages)

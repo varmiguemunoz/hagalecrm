@@ -43,10 +43,6 @@
   --color-warning-soft: var(--app-warning-soft);
   --color-danger: var(--app-danger);
   --color-danger-soft: var(--app-danger-soft);
-
-  --color-stamp-1: var(--app-stamp-1);
-  --color-stamp-2: var(--app-stamp-2);
-  --color-stamp-3: var(--app-stamp-3);
 }
 
 @utility title-display {

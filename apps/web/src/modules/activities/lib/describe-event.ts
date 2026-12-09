@@ -1,9 +1,5 @@
 import type { Activity } from '@hagalecrm/shared'
-import type { activitiesMessages } from '@/modules/activities/messages'
-
-type MessageKey = keyof (typeof activitiesMessages)['es']
-type Translate = (key: MessageKey, values?: Record<string, string | number>) => string
-type NameOf = (userId: string) => string
+import type { MessageKey, Translate, NameOf } from '@/modules/activities/types/activities.types'
 
 const ORIGINS: MessageKey[] = ['manual', 'webhook', 'api', 'csv']
 const CATEGORIES: MessageKey[] = ['invalid', 'duplicate', 'spam', 'not_interested', 'unreachable', 'other']

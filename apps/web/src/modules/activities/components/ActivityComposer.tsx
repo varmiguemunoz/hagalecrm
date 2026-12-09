@@ -1,17 +1,19 @@
-import type { CreateActivity, CrmPerson, ManualActivityType } from '@hagalecrm/shared'
+import type { CrmPerson, ManualActivityType } from '@hagalecrm/shared'
 import { type FormEvent, useId, useState } from 'react'
 import { LuSend } from 'react-icons/lu'
 import { useLogActivity } from '@/modules/activities/hooks/activities.mutations'
 import { activitiesMessages } from '@/modules/activities/messages'
-import { controlClasses } from '@/modules/core/components/form/FieldFrame'
 import { FormError } from '@/modules/core/components/form/FormError'
 import { SelectField } from '@/modules/core/components/form/SelectField'
 import { TextField } from '@/modules/core/components/form/TextField'
 import { Button } from '@/modules/core/design-system/Button'
 import { readApiErrorReason } from '@/modules/core/lib/api-error'
 import { useT } from '@/modules/core/lib/i18n'
-import { cn } from '@/modules/core/utils/cn'
+import { cn } from '@/modules/core/lib/cn'
 import { knownAssignee } from '@/modules/activities/lib/assignee'
+import { controlClasses } from '@/modules/core/lib/form-field-classes'
+import type { Draft } from '@/modules/activities/types/activities.types'
+import { emptyDraft, toActivity } from '@/modules/activities/lib/activity-draft'
 
 const TYPES: ManualActivityType[] = ['note', 'call', 'meeting', 'comment', 'task']
 const PLACEHOLDERS = {
@@ -20,35 +22,6 @@ const PLACEHOLDERS = {
   meeting: 'meetingPlaceholder',
   comment: 'commentPlaceholder',
 } as const
-
-function tomorrowAtNine() {
-  const date = new Date()
-  date.setDate(date.getDate() + 1)
-  date.setHours(9, 0, 0, 0)
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T09:00`
-}
-
-interface Draft {
-  body: string
-  title: string
-  dueAt: string
-  assigneeId: string
-}
-
-const emptyDraft = (assigneeId: string): Draft => ({ body: '', title: '', dueAt: tomorrowAtNine(), assigneeId })
-
-function toActivity(type: ManualActivityType, draft: Draft): CreateActivity | null {
-  if (type !== 'task') return draft.body.trim() ? { type, title: null, body: draft.body.trim() } : null
-  if (!draft.title.trim() || !draft.dueAt) return null
-  return {
-    type,
-    title: draft.title.trim(),
-    body: draft.body.trim() || null,
-    dueAt: new Date(draft.dueAt).toISOString(),
-    assigneeId: draft.assigneeId || null,
-  }
-}
 
 interface ActivityComposerProps {
   crmId: string

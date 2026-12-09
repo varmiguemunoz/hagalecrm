@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { moveRow, type StageRow, stageProblemOf, toStageDraft } from '@/modules/leads/lib/stage-rows'
+import { moveRow, stageProblemOf, toStageDraft } from '@/modules/leads/lib/stage-rows'
+import type { StageRow } from '@/modules/leads/types/leads.types'
 
 const row = (key: string, category: StageRow['category'] = 'in_progress'): StageRow => ({ key, id: key, name: key, category })
 

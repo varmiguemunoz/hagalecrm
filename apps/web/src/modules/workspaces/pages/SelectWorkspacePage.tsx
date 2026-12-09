@@ -1,4 +1,3 @@
-import type { Membership } from '@hagalecrm/shared'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { LuChevronRight } from 'react-icons/lu'
 import { Link } from 'react-router'
@@ -7,11 +6,7 @@ import { PageHeader } from '@/modules/core/components/PageHeader'
 import { useT } from '@/modules/core/lib/i18n'
 import { workspacePath } from '@/modules/workspaces/lib/workspace-paths'
 import { workspacesMessages } from '@/modules/workspaces/messages'
-
-function agenciesFirst(first: Membership, second: Membership) {
-  if (first.organizationType === second.organizationType) return first.organizationName.localeCompare(second.organizationName)
-  return first.organizationType === 'agency' ? -1 : 1
-}
+import { agenciesFirst } from '@/modules/workspaces/lib/workspace-search'
 
 export function SelectWorkspacePage() {
   const t = useT(workspacesMessages)

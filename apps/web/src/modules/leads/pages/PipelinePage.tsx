@@ -9,30 +9,18 @@ import { Button } from '@/modules/core/design-system/Button'
 import { useDebouncedValue } from '@/modules/core/hooks/useDebouncedValue'
 import { useSearchParamState } from '@/modules/core/hooks/useSearchParamState'
 import { useT } from '@/modules/core/lib/i18n'
-import { BoardColumnSkeleton } from '@/modules/leads/components/BoardColumn'
 import { FiltersButton } from '@/modules/core/components/filters/FiltersButton'
 import { FiltersDrawer } from '@/modules/core/components/filters/FiltersDrawer'
 import { SelectField } from '@/modules/core/components/form/SelectField'
 import { useFiltersPanel } from '@/modules/core/hooks/useFiltersPanel'
-import { PipelineBoard } from '@/modules/leads/components/PipelineBoard'
-import { StagesEditorModal } from '@/modules/leads/components/StagesEditorModal'
+import { PipelineBoard } from '@/modules/leads/components/board/PipelineBoard'
+import { StagesEditorModal } from '@/modules/leads/components/stages/StagesEditorModal'
 import { leadsQueries } from '@/modules/leads/hooks/leads.queries'
 import { useCrmDirectory } from '@/modules/leads/hooks/useCrmDirectory'
 import { leadsMessages } from '@/modules/leads/messages'
 import { pipelineMessages } from '@/modules/leads/pipeline-messages'
 import { useCurrentWorkspace, usePermission } from '@/modules/workspaces'
-
-const SKELETON_COLUMNS = 4
-
-function BoardSkeleton() {
-  return (
-    <div className="flex gap-3 overflow-hidden">
-      {Array.from({ length: SKELETON_COLUMNS }, (_, index) => (
-        <BoardColumnSkeleton key={index} />
-      ))}
-    </div>
-  )
-}
+import { BoardSkeleton } from '@/modules/leads/skeletons/BoardSkeleton'
 
 export function PipelinePage() {
   const t = useT(pipelineMessages)

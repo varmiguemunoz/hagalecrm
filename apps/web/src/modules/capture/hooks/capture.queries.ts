@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { captureService, type IntakeEventFilter } from '@/modules/capture/services/capture.service'
+import { captureService } from '@/modules/capture/services/capture.service'
+import type { IntakeEventFilter } from '@/modules/capture/types/capture.types'
 
 export const captureKeys = {
   webhook: (crmId: string) => ['capture', crmId, 'webhook'] as const,

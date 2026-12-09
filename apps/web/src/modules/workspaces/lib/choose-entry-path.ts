@@ -1,7 +1,6 @@
 import type { Me, WorkspaceRef } from '@hagalecrm/shared'
 import { ONBOARDING_PATH, SELECT_WORKSPACE_PATH, workspacePath } from '@/modules/workspaces/lib/workspace-paths'
-
-type Memberships = Me['memberships']
+import type { Memberships } from '@/modules/workspaces/types/workspaces.types'
 
 function hasMembershipIn(memberships: Memberships, workspace: WorkspaceRef) {
   return memberships.some((membership) => membership.organizationType === workspace.kind && membership.organizationId === workspace.id)

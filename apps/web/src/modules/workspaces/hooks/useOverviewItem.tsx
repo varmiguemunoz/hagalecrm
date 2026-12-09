@@ -1,5 +1,5 @@
 import { LuLayoutGrid } from 'react-icons/lu'
-import type { NavigationItem } from '@/modules/core/components/shell/types'
+import type { NavigationItem } from '@/modules/core/types/shell.types'
 import { useT } from '@/modules/core/lib/i18n'
 import { workspacesMessages } from '@/modules/workspaces/messages'
 

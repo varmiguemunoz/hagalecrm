@@ -1,5 +1,6 @@
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { activitiesService, type TaskFilter } from '@/modules/activities/services/activities.service'
+import { activitiesService } from '@/modules/activities/services/activities.service'
+import type { TaskFilter } from '@/modules/activities/types/activities.types'
 
 export const activitiesKeys = {
   all: (crmId: string) => ['activities', crmId] as const,

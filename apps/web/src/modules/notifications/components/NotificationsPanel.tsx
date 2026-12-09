@@ -4,40 +4,11 @@ import { LuCheckCheck, LuRotateCcw, LuX } from 'react-icons/lu'
 import { useNavigate } from 'react-router'
 import { Button } from '@/modules/core/design-system/Button'
 import { Skeleton } from '@/modules/core/design-system/Skeleton'
-import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { cn } from '@/modules/core/utils/cn'
-import { formatDateTime } from '@/modules/core/utils/format'
+import { useT } from '@/modules/core/lib/i18n'
 import { useMarkAllNotificationsRead, useMarkNotificationRead } from '@/modules/notifications/hooks/notifications.mutations'
 import { notificationsQueries } from '@/modules/notifications/hooks/notifications.queries'
-import { describeNotification } from '@/modules/notifications/lib/describe-notification'
 import { notificationsMessages } from '@/modules/notifications/messages'
-
-function NotificationItem({ notification, onOpen }: { notification: Notification; onOpen: (notification: Notification) => void }) {
-  const t = useT(notificationsMessages)
-  const { locale } = useLocale()
-  const isUnread = notification.readAt === null
-
-  return (
-    <li>
-      <button
-        type="button"
-        onClick={() => onOpen(notification)}
-        className={cn('flex w-full gap-3 px-5 py-3 text-left hover:bg-sunken', isUnread && 'bg-accent/5')}
-      >
-        <span aria-hidden className={cn('mt-2 size-2 shrink-0 rounded-full', isUnread ? 'bg-accent' : 'bg-transparent')} />
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className={cn('text-sm', isUnread && 'font-semibold')}>
-            {isUnread && <span className="sr-only">{t('unread')}: </span>}
-            {describeNotification(notification, t)}
-          </span>
-          <span className="text-xs text-muted">
-            {notification.params.crmName} · {formatDateTime(notification.createdAt, locale)}
-          </span>
-        </span>
-      </button>
-    </li>
-  )
-}
+import { NotificationItem } from '@/modules/notifications/components/NotificationItem'
 
 export function NotificationsPanel({ onClose }: { onClose: () => void }) {
   const t = useT(notificationsMessages)

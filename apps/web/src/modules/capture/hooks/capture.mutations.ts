@@ -1,14 +1,14 @@
-import type { ImportRow, ImportRowResult, WebhookSettings } from '@hagalecrm/shared'
+import { IMPORT_BATCH_SIZE, type ImportRow, type ImportRowResult, type WebhookSettings } from '@hagalecrm/shared'
 import { toast } from 'sonner'
 import { captureMessages } from '@/modules/capture/messages'
 import { useT } from '@/modules/core/lib/i18n'
-import { IMPORT_BATCH_SIZE } from '@hagalecrm/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { captureKeys } from '@/modules/capture/hooks/capture.queries'
 import { chunk } from '@/modules/capture/lib/column-mapping'
 import { captureService } from '@/modules/capture/services/capture.service'
 import { leadsKeys } from '@/modules/leads'
+import type { ImportState } from '@/modules/capture/types/capture.types'
 
 export function useRotateWebhookKey(crmId: string) {
   const queryClient = useQueryClient()
@@ -31,12 +31,6 @@ export function useSaveWebhookSettings(crmId: string) {
     },
   })
 }
-
-type ImportState =
-  | { phase: 'idle' }
-  | { phase: 'running'; done: number; total: number }
-  | { phase: 'finished'; results: ImportRowResult[] }
-  | { phase: 'failed'; results: ImportRowResult[]; failedAtRow: number }
 
 export function useLeadImport(crmId: string) {
   const queryClient = useQueryClient()

@@ -11,15 +11,7 @@ import {
   type UpdateLead,
 } from '@hagalecrm/shared'
 import { http } from '@/modules/core/lib/http'
-
-export interface LeadListFilter {
-  search: string
-  page: number
-  pageSize: number
-  stageId: string
-  ownerId: string
-  status: string
-}
+import type { LeadListFilter } from '@/modules/leads/types/leads.types'
 
 const leadsPath = (crmId: string) => `/crms/${crmId}/leads`
 const leadPath = (crmId: string, leadId: string) => `${leadsPath(crmId)}/${leadId}`

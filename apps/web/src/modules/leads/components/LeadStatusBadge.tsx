@@ -1,9 +1,10 @@
 import type { LeadStatus } from '@hagalecrm/shared'
-import { Badge, type BadgeTone } from '@/modules/core/design-system/Badge'
+import { Badge } from '@/modules/core/design-system/Badge'
 import { useT } from '@/modules/core/lib/i18n'
 import { leadsMessages } from '@/modules/leads/messages'
+import type { BadgeTone } from '@/modules/core/types/design-system.types'
 
-const statusTones: Record<LeadStatus, BadgeTone> = {
+const STATUS_TONES: Record<LeadStatus, BadgeTone> = {
   open: 'neutral',
   won: 'success',
   lost: 'danger',
@@ -12,5 +13,5 @@ const statusTones: Record<LeadStatus, BadgeTone> = {
 
 export function LeadStatusBadge({ status }: { status: LeadStatus }) {
   const t = useT(leadsMessages)
-  return <Badge tone={statusTones[status]}>{t(status)}</Badge>
+  return <Badge tone={STATUS_TONES[status]}>{t(status)}</Badge>
 }

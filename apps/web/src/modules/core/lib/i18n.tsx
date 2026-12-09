@@ -1,11 +1,6 @@
 import { createContext, type ReactNode, startTransition, use, useEffect, useState } from 'react'
-import type { Locale } from '@/modules/core/lib/app-config'
 import { applyValidationLocale } from '@/modules/core/lib/validation-messages'
-
-export type { Locale }
-
-type Messages<Key extends string> = Record<Key, string>
-export type Dictionary<Key extends string> = Record<Locale, Messages<Key>>
+import type { Locale, Messages, Dictionary, LocaleContextValue } from '@/modules/core/types/i18n.types'
 
 export function defineMessages<const Key extends string>(spanish: Messages<Key>, english: Messages<NoInfer<Key>>): Dictionary<Key> {
   return { es: spanish, en: english }
@@ -29,11 +24,6 @@ function detectLocale(): Locale {
 function saveLocaleCookie(locale: Locale) {
   const oneYearInSeconds = 60 * 60 * 24 * 365
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${oneYearInSeconds}; samesite=lax`
-}
-
-interface LocaleContextValue {
-  locale: Locale
-  setLocale: (locale: Locale) => void
 }
 
 const LocaleContext = createContext<LocaleContextValue | null>(null)

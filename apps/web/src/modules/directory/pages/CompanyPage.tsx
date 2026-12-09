@@ -2,18 +2,16 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import { PageHeader } from '@/modules/core/components/PageHeader'
 import { useT } from '@/modules/core/lib/i18n'
-import { formatPhone } from '@/modules/core/utils/format'
-import { Details, Opportunities, Section } from '@/modules/directory/components/DirectorySections'
+import { formatPhone } from '@/modules/core/lib/format'
+import { linkClasses } from '@/modules/core/lib/link-classes'
+import { DetailList } from '@/modules/core/components/DetailList'
 import { directoryQueries } from '@/modules/directory/hooks/directory.queries'
 import { contactPath } from '@/modules/directory/lib/directory-paths'
 import { directoryMessages } from '@/modules/directory/messages'
 import { useCurrentWorkspace } from '@/modules/workspaces'
-
-const linkClasses = 'underline-offset-4 hover:underline'
-
-function websiteHref(website: string) {
-  return /^https?:\/\//i.test(website) ? website : `https://${website}`
-}
+import { Section } from '@/modules/core/components/Section'
+import { Opportunities } from '@/modules/directory/components/Opportunities'
+import { websiteHref } from '@/modules/directory/lib/website'
 
 export function CompanyPage() {
   const t = useT(directoryMessages)
@@ -41,7 +39,7 @@ export function CompanyPage() {
       <PageHeader title={company.name} description={t('companyTitle')} />
       <div className="grid max-w-5xl gap-10 lg:grid-cols-2">
         <Section title={t('details')}>
-          <Details items={details} />
+          <DetailList items={details} />
         </Section>
         <Section title={t('contacts')}>
           {contacts.length === 0 ? (

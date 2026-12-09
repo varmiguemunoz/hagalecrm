@@ -1,6 +1,7 @@
 import type { Activity } from '@hagalecrm/shared'
 import { describe, expect, it } from 'vitest'
-import { prependToTimeline, removeFromTimeline, replaceInTimeline, type TimelineData } from '@/modules/activities/lib/activity-cache'
+import { prependToTimeline, removeFromTimeline, replaceInTimeline } from '@/modules/activities/lib/activity-cache'
+import type { TimelineData } from '@/modules/activities/types/activities.types'
 
 const activity = (id: string) => ({ id, title: id }) as Activity
 const timeline: TimelineData = {

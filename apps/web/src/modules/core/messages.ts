@@ -32,7 +32,6 @@ export const coreMessages = defineMessages(
     nextPage: 'Siguiente',
     pageOf: 'Página {page} de {pageCount}',
     showingRange: '{from}–{to} de {total}',
-    noRows: 'Sin resultados',
   },
   {
     skipToContent: 'Skip to content',
@@ -65,6 +64,5 @@ export const coreMessages = defineMessages(
     nextPage: 'Next',
     pageOf: 'Page {page} of {pageCount}',
     showingRange: '{from}–{to} of {total}',
-    noRows: 'No results',
   },
 )

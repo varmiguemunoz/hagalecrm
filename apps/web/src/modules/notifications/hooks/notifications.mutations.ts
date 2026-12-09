@@ -1,9 +1,8 @@
-import type { NotificationPage, NotificationSettings } from '@hagalecrm/shared'
-import { type InfiniteData, useMutation, useQueryClient } from '@tanstack/react-query'
+import type { NotificationSettings } from '@hagalecrm/shared'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { notificationsKeys } from '@/modules/notifications/hooks/notifications.queries'
 import { notificationsService } from '@/modules/notifications/services/notifications.service'
-
-type ListData = InfiniteData<NotificationPage, string | null>
+import type { ListData } from '@/modules/notifications/types/notifications.types'
 
 function markInList(data: ListData | undefined, isTarget: (id: string) => boolean): ListData | undefined {
   if (!data) return data

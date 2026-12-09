@@ -1,6 +1,5 @@
 import { useState } from 'react'
-
-export type FilterValues = Record<string, string>
+import type { FilterValues } from '@/modules/core/types/url-state.types'
 
 export function countActive(values: FilterValues) {
   return Object.values(values).filter((value) => value !== '').length

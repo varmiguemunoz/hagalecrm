@@ -2,17 +2,12 @@ import type { Activity, CreateActivity, TaskPage, UpdateActivity } from '@hagale
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { activitiesKeys } from '@/modules/activities/hooks/activities.queries'
-import {
-  prependToTimeline,
-  removeFromTimeline,
-  replaceInTimeline,
-  type TimelineData,
-  updateInTasks,
-} from '@/modules/activities/lib/activity-cache'
+import { prependToTimeline, removeFromTimeline, replaceInTimeline, updateInTasks } from '@/modules/activities/lib/activity-cache'
 import { activitiesMessages } from '@/modules/activities/messages'
 import { activitiesService } from '@/modules/activities/services/activities.service'
 import { authQueries } from '@/modules/auth'
 import { useT } from '@/modules/core/lib/i18n'
+import type { TimelineData } from '@/modules/activities/types/activities.types'
 
 function draftActivity(crmId: string, leadId: string, activity: CreateActivity, actor: { id: string; name: string | null }): Activity {
   const now = new Date().toISOString()

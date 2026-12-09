@@ -1,6 +1,6 @@
 import type { ComponentProps } from 'react'
 import { LuSearch } from 'react-icons/lu'
-import { cn } from '@/modules/core/utils/cn'
+import { cn } from '@/modules/core/lib/cn'
 
 interface SearchInputProps extends Omit<ComponentProps<'input'>, 'type' | 'value' | 'onChange'> {
   label: string

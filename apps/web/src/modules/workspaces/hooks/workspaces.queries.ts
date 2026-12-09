@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { type AgencyCrmsFilter, workspacesService } from '@/modules/workspaces/services/workspaces.service'
+import { workspacesService } from '@/modules/workspaces/services/workspaces.service'
+import type { AgencyCrmsFilter } from '@/modules/workspaces/types/workspaces.types'
 
 export const workspacesQueries = {
   agency: (agencyId: string) =>

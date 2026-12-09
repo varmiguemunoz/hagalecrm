@@ -1,13 +1,10 @@
 import type { ComponentProps } from 'react'
 import { LuChevronDown } from 'react-icons/lu'
-import { controlClasses, FieldFrame } from '@/modules/core/components/form/FieldFrame'
-import { useFieldIds } from '@/modules/core/components/form/useFieldIds'
-import { cn } from '@/modules/core/utils/cn'
-
-export interface SelectOption {
-  value: string
-  label: string
-}
+import { FieldFrame } from '@/modules/core/components/form/FieldFrame'
+import { useFieldIds } from '@/modules/core/hooks/useFieldIds'
+import { cn } from '@/modules/core/lib/cn'
+import type { SelectOption } from '@/modules/core/types/form.types'
+import { controlClasses } from '@/modules/core/lib/form-field-classes'
 
 interface SelectFieldProps extends ComponentProps<'select'> {
   label: string

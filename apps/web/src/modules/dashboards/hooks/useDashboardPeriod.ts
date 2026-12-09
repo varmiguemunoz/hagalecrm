@@ -1,5 +1,6 @@
 import { useSearchParamState } from '@/modules/core/hooks/useSearchParamState'
-import { DEFAULT_PERIOD, type PeriodPreset, periodRange, readPeriodPreset } from '@/modules/dashboards/lib/period'
+import { DEFAULT_PERIOD, periodRange, readPeriodPreset } from '@/modules/dashboards/lib/period'
+import type { PeriodPreset } from '@/modules/dashboards/types/dashboards.types'
 
 export function useDashboardPeriod() {
   const [value, setValue] = useSearchParamState('period')

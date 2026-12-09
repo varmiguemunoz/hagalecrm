@@ -1,6 +1,5 @@
 import type { InvitationDraft, InvitationOutcome } from '@hagalecrm/shared'
-
-export type RowOutcomes = Record<string, InvitationOutcome>
+import type { RowOutcomes } from '@/modules/team/types/team.types'
 
 const keyOf = (email: string) => email.trim().toLowerCase()
 

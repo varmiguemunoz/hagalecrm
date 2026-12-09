@@ -17,11 +17,22 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
 
 ## Structure (screaming architecture)
 
-- `src/app/`: the composition root. `App.tsx` (providers), `router.tsx`, `layouts/`, navigation.
-- `src/modules/<feature>/`: `pages/ components/ hooks/ services/ lib/` as needed, plus `messages.ts` (es/en copy), `routes.tsx` and `index.ts` (public API).
-- Other modules are imported only through their `index.ts`. Dependency direction: feature modules → `core`, and `auth` is used by all. Never import back up that chain.
-- `core/`: design system, shells, http (axios), query client, i18n, app config.
-- Data: `services/` call the API and parse with schemas from `@hagalecrm/shared` (never local schemas for API data); `hooks/*.queries.ts` expose TanStack `queryOptions`; route loaders prefetch; pages use `useSuspenseQuery` inside `Suspense` with a skeleton of the same shape.
+- `src/app/`: the composition root only: `App.tsx` (providers), `router.tsx` and `ClerkProviderWithLocale.tsx`.
+- `src/modules/layouts/`: route layouts, error pages and the navigation of each workspace. It is the only module allowed to import several feature modules, and only `app/router.tsx` imports it.
+- `src/modules/<feature>/` has these folders, each with one job:
+  - `pages/`: one page per file. A page only calls hooks and composes components.
+  - `components/`: one component per file. Group them in subfolders by area when a module has many (`leads/components/board/`).
+  - `skeletons/`: loading states (skeletons, loading rows), one per file.
+  - `types/`: the interfaces and types of the module (`<feature>.types.ts`). Only a component's own `Props` stay next to it.
+  - `hooks/`: TanStack queries (`*.queries.ts`), mutations (`*.mutations.ts`) and UI hooks such as table columns.
+  - `lib/`: pure functions with their tests: helpers, paths, form schemas (`<name>-form.ts`).
+  - `services/`: calls to the API.
+  - `loaders/`: route loaders that prefetch data.
+  - `messages.ts` (es/en copy), `routes.tsx` and `index.ts` (public API).
+- A file in `components/`, `skeletons/` or `pages/` holds one component, its `Props` and UPPER_CASE constants. Helpers, hooks, types and schemas live in their folders. The lint rules in `eslint/structure-rules.js` enforce it.
+- Other modules are imported only through their `index.ts`. Dependency direction: `layouts` → feature modules → `core`, and `auth` is used by all. Never import back up that chain.
+- `core/` follows the same folders and holds the design system, shells, http (axios), query client, i18n and app config.
+- Data: `services/` call the API and parse with schemas from `@hagalecrm/shared` (never local schemas for API data); `hooks/*.queries.ts` expose TanStack `queryOptions`; `loaders/` prefetch; pages use `useSuspenseQuery` inside `Suspense` with a skeleton of the same shape.
 - Modals, drawers and `ConfirmDialog`: native `<dialog>` rendered with `createPortal` into `#overlay-root`. Anchored panels (menus, switchers) use the native `popover` attribute with the `anchored-popover` class.
 - Toasts: `toast` from `sonner` (`toast.success`, `toast.error`, `toast.promise`). `<AppToaster />` is mounted once in `App.tsx`; don't add another.
 - Forms: `react-hook-form` + `zodResolver`, with `TextField`, `TextAreaField`, `SelectField` and `FormError` from `core/components/form/`. Spread `register('field')` into the field and pass `errors.field?.message` as `error`. Zod messages are localized in `core/lib/validation-messages.ts`.
@@ -36,7 +47,7 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
 
 - UI work goes through the `impeccable` skill; frontend platform work through `modern-web-guidance`. Read `PRODUCT.md`, `DESIGN.md` and `.impeccable/surfaces/src.md` first.
 - Components use semantic tokens only: colors (`bg-surface`, `text-muted`, `bg-accent`), type utilities (`title-display`, `text-page-title`, `text-section-title`, `label-text`, `numeric`, `text-numeral-lg`, `text-numeral-sm`) and `rounded-ui`. Tailwind's default palette and fonts are disabled.
-- Themes are JSON files in `src/themes/` (registered in `src/themes/index.ts`), selected by name in `src/app.config.json`. `core/theme/apply-theme.ts` turns the JSON into `--app-*` variables at startup. `/dev/preview` (development only) shows every token and component with sample data.
+- Themes are JSON files in `src/themes/` (registered in `src/themes/index.ts`), selected by name in `src/app.config.json`. `core/theme/apply-theme.ts` turns the JSON into `--app-*` variables at startup.
 - A theme chooses `layout`: `rail` (side navigation) or `topbar`. `core/components/shell/AppShell.tsx` picks the shell; pages don't know which one is active.
 - Fonts: Departure Mono (display, label, numeral) and Montserrat (body), declared in `core/design-system/fonts.css` with stacks in `core/theme/font-stacks.ts`. `hagale` is the only theme.
 - Every screen has loading, empty, error and success states. All copy goes in `messages.ts` in both languages.

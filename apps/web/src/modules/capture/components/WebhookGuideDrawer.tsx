@@ -1,11 +1,9 @@
-import { WEBHOOK_EXAMPLE, WEBHOOK_FIELDS } from '@/modules/capture/lib/webhook-guide'
+import { WEBHOOK_FIELDS, WEBHOOK_EXAMPLE_JSON } from '@/modules/capture/lib/webhook-guide'
 import { captureMessages } from '@/modules/capture/messages'
 import { CopyButton } from '@/modules/core/components/CopyButton'
 import { Drawer } from '@/modules/core/components/Drawer'
 import { DrawerPanel } from '@/modules/core/components/DrawerPanel'
 import { useT } from '@/modules/core/lib/i18n'
-
-const exampleJson = JSON.stringify(WEBHOOK_EXAMPLE, null, 2)
 
 export function WebhookGuideDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const t = useT(captureMessages)
@@ -39,9 +37,9 @@ export function WebhookGuideDrawer({ isOpen, onClose }: { isOpen: boolean; onClo
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-semibold">{t('webhookGuideExampleTitle')}</h3>
-              <CopyButton text={exampleJson} />
+              <CopyButton text={WEBHOOK_EXAMPLE_JSON} />
             </div>
-            <pre className="overflow-x-auto rounded-ui bg-paper p-4 font-mono text-xs text-ink">{exampleJson}</pre>
+            <pre className="overflow-x-auto rounded-ui bg-paper p-4 font-mono text-xs text-ink">{WEBHOOK_EXAMPLE_JSON}</pre>
           </section>
         </div>
       </DrawerPanel>

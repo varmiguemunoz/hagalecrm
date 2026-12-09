@@ -1,7 +1,8 @@
 import type { ComponentProps } from 'react'
-import { controlClasses, FieldFrame } from '@/modules/core/components/form/FieldFrame'
-import { useFieldIds } from '@/modules/core/components/form/useFieldIds'
-import { cn } from '@/modules/core/utils/cn'
+import { FieldFrame } from '@/modules/core/components/form/FieldFrame'
+import { useFieldIds } from '@/modules/core/hooks/useFieldIds'
+import { cn } from '@/modules/core/lib/cn'
+import { controlClasses } from '@/modules/core/lib/form-field-classes'
 
 interface TextAreaFieldProps extends ComponentProps<'textarea'> {
   label: string

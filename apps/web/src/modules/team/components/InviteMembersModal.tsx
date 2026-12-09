@@ -1,77 +1,25 @@
-import { inviteMembersSchema, MAX_INVITATIONS_PER_BATCH, type Role, type WorkspaceRef } from '@hagalecrm/shared'
+import { MAX_INVITATIONS_PER_BATCH, type Role, type WorkspaceRef } from '@hagalecrm/shared'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import { type FieldErrors, useFieldArray, useForm, type UseFormRegister } from 'react-hook-form'
-import { LuPlus, LuSend, LuX } from 'react-icons/lu'
-import type { z } from 'zod'
-import { controlClasses } from '@/modules/core/components/form/FieldFrame'
+import { useFieldArray, useForm } from 'react-hook-form'
+import { LuPlus, LuSend } from 'react-icons/lu'
 import { FormError } from '@/modules/core/components/form/FormError'
 import { Modal } from '@/modules/core/components/Modal'
 import { Button } from '@/modules/core/design-system/Button'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { cn } from '@/modules/core/utils/cn'
 import { useInviteMembers } from '@/modules/team/hooks/team.mutations'
 import { useTeamErrorMessage } from '@/modules/team/hooks/useTeamErrorMessage'
-import { outcomeOf, outcomesByEmail, type RowOutcomes, rowsLeftToSend } from '@/modules/team/lib/invite-rows'
+import { outcomeOf, outcomesByEmail, rowsLeftToSend } from '@/modules/team/lib/invite-rows'
 import { teamMessages } from '@/modules/team/messages'
-
-const formSchema = inviteMembersSchema.omit({ language: true })
-type InviteFormValues = z.infer<typeof formSchema>
+import { inviteFormSchema } from '@/modules/team/lib/invite-form'
+import type { InviteFormValues, RowOutcomes } from '@/modules/team/types/team.types'
+import { InviteRow } from '@/modules/team/components/InviteRow'
 
 interface InviteMembersModalProps {
   workspace: WorkspaceRef
   roles: Role[]
   isOpen: boolean
   onClose: () => void
-}
-
-interface InviteRowProps {
-  index: number
-  roles: Role[]
-  register: UseFormRegister<InviteFormValues>
-  errors: FieldErrors<InviteFormValues>
-  problem?: string
-  onRemove?: () => void
-}
-
-function InviteRow({ index, roles, register, errors, problem, onRemove }: InviteRowProps) {
-  const t = useT(teamMessages)
-  const position = index + 1
-  const emailError = errors.invitations?.[index]?.email?.message
-  const message = emailError ?? problem
-
-  return (
-    <li className="flex flex-col gap-1.5">
-      <div className="grid grid-cols-[minmax(0,1fr)_2rem] items-center gap-2 sm:grid-cols-[minmax(0,1fr)_9rem_2rem]">
-        <input
-          type="email"
-          autoComplete="off"
-          placeholder="ana@empresa.com"
-          aria-label={t('emailOf', { position })}
-          aria-invalid={message ? true : undefined}
-          className={cn(controlClasses, 'col-span-2 h-10 sm:col-span-1')}
-          {...register(`invitations.${index}.email`)}
-        />
-        <select aria-label={t('roleOfRow', { position })} className={cn(controlClasses, 'h-10')} {...register(`invitations.${index}.role`)}>
-          {roles.map((role) => (
-            <option key={role} value={role}>
-              {t(role)}
-            </option>
-          ))}
-        </select>
-        {onRemove && (
-          <Button
-            variant="ghost"
-            size="sm"
-            aria-label={t('removeRow', { position })}
-            icon={<LuX aria-hidden className="size-4" />}
-            onClick={onRemove}
-          />
-        )}
-      </div>
-      {message && <p className="text-sm text-danger">{message}</p>}
-    </li>
-  )
 }
 
 export function InviteMembersModal({ workspace, roles, isOpen, onClose }: InviteMembersModalProps) {
@@ -82,7 +30,7 @@ export function InviteMembersModal({ workspace, roles, isOpen, onClose }: Invite
   const [outcomes, setOutcomes] = useState<RowOutcomes>({})
   const emptyRow = { email: '', role: roles[roles.length - 1] ?? 'seller' }
   const { register, control, handleSubmit, reset, formState } = useForm<InviteFormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(inviteFormSchema),
     defaultValues: { invitations: [emptyRow] },
   })
   const { fields, append, remove } = useFieldArray({ control, name: 'invitations' })

@@ -12,13 +12,9 @@ import {
   type UpdateContact,
 } from '@hagalecrm/shared'
 import { http } from '@/modules/core/lib/http'
+import type { DirectoryFilter } from '@/modules/directory/types/directory.types'
 
-export const DIRECTORY_PAGE_SIZE = 25
-
-export interface DirectoryFilter {
-  search: string
-  page: number
-}
+const DIRECTORY_PAGE_SIZE = 25
 
 const listParams = ({ search, page }: DirectoryFilter) => ({ page, pageSize: DIRECTORY_PAGE_SIZE, search: search || undefined })
 

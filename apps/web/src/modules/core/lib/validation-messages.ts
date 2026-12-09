@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { en, es } from 'zod/locales'
-import type { Locale } from '@/modules/core/lib/app-config'
+import type { Locale } from '@/modules/core/types/i18n.types'
+import type { Issue, CustomReason } from '@/modules/core/types/validation.types'
 
 const validationMessages = {
   es: {
@@ -30,10 +31,6 @@ const validationMessages = {
     tooBigNumber: 'Use a number up to {max}.',
   },
 } satisfies Record<Locale, Record<string, string>>
-
-type Issue = z.core.$ZodRawIssue
-
-type CustomReason = 'wholeNumber' | 'amount' | 'estimatedRangeOrder' | 'phoneOrEmail' | 'invalidEmail' | 'duplicateEmails'
 const CUSTOM_REASONS: CustomReason[] = ['wholeNumber', 'amount', 'estimatedRangeOrder', 'phoneOrEmail', 'invalidEmail', 'duplicateEmails']
 
 function customMessage(reason: unknown, locale: Locale) {

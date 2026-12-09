@@ -1,13 +1,7 @@
 import { useDebouncedValue } from '@/modules/core/hooks/useDebouncedValue'
 import { usePageParams } from '@/modules/core/hooks/usePageParams'
 import { useSearchParamState, useSearchParamsPatch } from '@/modules/core/hooks/useSearchParamState'
-import type { LeadListFilter } from '@/modules/leads/services/leads.service'
-
-export interface LeadPanelFilters extends Record<string, string> {
-  stage: string
-  owner: string
-  status: string
-}
+import type { LeadPanelFilters, LeadListFilter } from '@/modules/leads/types/leads.types'
 
 export function useLeadFilters() {
   const [search] = useSearchParamState('q')

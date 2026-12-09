@@ -1,6 +1,6 @@
 import { LuChevronDown } from 'react-icons/lu'
-import type { SelectOption } from '@/modules/core/components/form/SelectField'
-import { cn } from '@/modules/core/utils/cn'
+import { cn } from '@/modules/core/lib/cn'
+import type { SelectOption } from '@/modules/core/types/form.types'
 
 interface FilterSelectProps {
   label: string

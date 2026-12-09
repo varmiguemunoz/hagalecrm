@@ -2,19 +2,13 @@ import {
   type ImportRow,
   importReportSchema,
   intakeEventPageSchema,
-  type IntakeStatus,
   webhookIntegrationSchema,
   webhookKeySchema,
   type WebhookSettings,
 } from '@hagalecrm/shared'
 import { env } from '@/modules/core/lib/env'
 import { http } from '@/modules/core/lib/http'
-
-export interface IntakeEventFilter {
-  status: IntakeStatus | ''
-  page: number
-  pageSize: number
-}
+import type { IntakeEventFilter } from '@/modules/capture/types/capture.types'
 
 export const intakeUrl = (key: string) => `${env.VITE_API_URL}/intake/${key}`
 

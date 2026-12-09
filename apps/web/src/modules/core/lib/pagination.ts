@@ -1,3 +1,5 @@
+import type { PageSize } from '@/modules/core/types/table.types'
+
 export function countPages(total: number, pageSize: number) {
   return Math.max(1, Math.ceil(total / pageSize))
 }
@@ -10,7 +12,6 @@ export function describeRange(page: number, pageSize: number, total: number) {
 }
 
 export const PAGE_SIZES = [15, 25, 50] as const
-export type PageSize = (typeof PAGE_SIZES)[number]
 export const DEFAULT_PAGE_SIZE: PageSize = 15
 
 export function readPageSize(value: string): PageSize {

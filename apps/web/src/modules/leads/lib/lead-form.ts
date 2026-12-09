@@ -1,14 +1,14 @@
 import { type CreateLead, currencySchema, type Lead } from '@hagalecrm/shared'
 import { z } from 'zod'
-
-const CENTS_PER_UNIT = 100
+import { amountTextToCents, centsToText, isAmountText } from '@/modules/leads/lib/amount'
+import type { LeadFormInput, LeadFormValues } from '@/modules/leads/types/leads.types'
 
 const optionalAmountText = z
   .string()
   .trim()
   .transform((text) => text.replaceAll(',', ''))
-  .refine((text) => text === '' || /^\d+(\.\d{1,2})?$/.test(text), { params: { reason: 'amount' } })
-  .transform((text) => (text === '' ? null : Math.round(Number(text) * CENTS_PER_UNIT)))
+  .refine(isAmountText, { params: { reason: 'amount' } })
+  .transform(amountTextToCents)
 
 function isEmptyOrEmail(text: string) {
   return text === '' || z.email().safeParse(text).success
@@ -36,14 +36,7 @@ export const leadFormSchema = z
   })
   .refine(({ phone, email }) => Boolean(phone || email), { path: ['phone'], params: { reason: 'phoneOrEmail' } })
 
-export type LeadFormInput = z.input<typeof leadFormSchema>
-export type LeadFormValues = z.output<typeof leadFormSchema>
-
 const textOrNull = (text: string) => text.trim() || null
-
-function centsToText(cents: number | null) {
-  return cents === null ? '' : String(cents / CENTS_PER_UNIT)
-}
 
 export function leadFormDefaults(lead: Lead | null): LeadFormInput {
   return {

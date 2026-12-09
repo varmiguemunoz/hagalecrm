@@ -1,9 +1,9 @@
-import type { CsvTable } from '@/modules/capture/lib/csv'
-import { type ColumnTarget, LEAD_COLUMNS } from '@/modules/capture/lib/column-mapping'
+import { LEAD_COLUMNS } from '@/modules/capture/lib/column-mapping'
 import { captureMessages } from '@/modules/capture/messages'
-import { controlClasses } from '@/modules/core/components/form/FieldFrame'
 import { useT } from '@/modules/core/lib/i18n'
-import { cn } from '@/modules/core/utils/cn'
+import { cn } from '@/modules/core/lib/cn'
+import { controlClasses } from '@/modules/core/lib/form-field-classes'
+import type { ColumnTarget, CsvTable } from '@/modules/capture/types/capture.types'
 
 interface ColumnMappingStepProps {
   table: CsvTable

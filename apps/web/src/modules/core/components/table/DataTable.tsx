@@ -1,15 +1,8 @@
 import type { ReactNode } from 'react'
-import { Skeleton } from '@/modules/core/design-system/Skeleton'
 import { useTallerThanViewport } from '@/modules/core/hooks/useTallerThanViewport'
-import { cn } from '@/modules/core/utils/cn'
-
-export interface Column<Row> {
-  key: string
-  header: string
-  cell: (row: Row) => ReactNode
-  align?: 'start' | 'end'
-  wrap?: boolean
-}
+import { cn } from '@/modules/core/lib/cn'
+import type { Column } from '@/modules/core/types/table.types'
+import { LoadingRows } from '@/modules/core/skeletons/LoadingRows'
 
 interface DataTableProps<Row> {
   caption: string
@@ -22,19 +15,7 @@ interface DataTableProps<Row> {
   loadingRowCount?: number
 }
 
-const alignClasses = { start: 'text-start', end: 'text-end' }
-
-function LoadingRows({ columnCount, rowCount }: { columnCount: number; rowCount: number }) {
-  return Array.from({ length: rowCount }, (_, rowIndex) => (
-    <tr key={rowIndex} className="border-b border-line last:border-0">
-      {Array.from({ length: columnCount }, (_, cellIndex) => (
-        <td key={cellIndex} className="px-4 py-3.5">
-          <Skeleton className="h-4 w-3/4" />
-        </td>
-      ))}
-    </tr>
-  ))
-}
+const ALIGN_CLASSES = { start: 'text-start', end: 'text-end' }
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
   const { caption, columns, rows, getRowKey, isLoading = false, isRefreshing = false, emptyState, loadingRowCount = 5 } = props
@@ -56,7 +37,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               <th
                 key={column.key}
                 scope="col"
-                className={cn('label-text px-4 py-3 font-normal text-muted', alignClasses[column.align ?? 'start'])}
+                className={cn('label-text px-4 py-3 font-normal text-muted', ALIGN_CLASSES[column.align ?? 'start'])}
               >
                 {column.header}
               </th>
@@ -81,7 +62,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     className={cn(
                       'px-4 py-3 tabular-nums',
                       column.wrap ? 'min-w-44' : 'whitespace-nowrap',
-                      alignClasses[column.align ?? 'start'],
+                      ALIGN_CLASSES[column.align ?? 'start'],
                     )}
                   >
                     {column.cell(row)}

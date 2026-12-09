@@ -11,10 +11,11 @@ import { agencyCrmsMessages } from '@/modules/agency-crms/messages'
 import { ConfirmDialog } from '@/modules/core/components/ConfirmDialog'
 import { PageHeader } from '@/modules/core/components/PageHeader'
 import { StateMessage } from '@/modules/core/components/StateMessage'
-import { Button, ButtonLink } from '@/modules/core/design-system/Button'
+import { Button } from '@/modules/core/design-system/Button'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { formatLongDate } from '@/modules/core/utils/format'
+import { formatLongDate } from '@/modules/core/lib/format'
 import { Can, crmPath, useCurrentWorkspace } from '@/modules/workspaces'
+import { ButtonLink } from '@/modules/core/design-system/ButtonLink'
 
 export function AgencyCrmPage() {
   const t = useT(agencyCrmsMessages)

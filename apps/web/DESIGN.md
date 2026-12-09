@@ -162,7 +162,7 @@ Flat panels with hairlines. Depth comes from the three ground steps, not shadows
 
 ## Themes
 
-A theme is a JSON file in `src/themes/`. `src/app.config.json` picks one by name; `applyTheme` validates it with zod and writes it to CSS custom properties before the first render. In development, `?theme=<name>` previews any theme without editing the config, and `/dev/preview` shows every token and component with sample data (development builds only).
+A theme is a JSON file in `src/themes/`. `src/app.config.json` picks one by name; `applyTheme` validates it with zod and writes it to CSS custom properties before the first render. In development, `?theme=<name>` previews any theme without editing the config.
 
 `hagale` is the only theme. Its fonts (Departure Mono and Montserrat) are the only faces shipped in `src/assets/fonts/`.
 
@@ -175,7 +175,7 @@ A theme is a JSON file in `src/themes/`. `src/app.config.json` picks one by name
 
 1. Copy the closest JSON in `src/themes/` and rename it.
 2. Register it in `src/themes/index.ts`.
-3. Preview with `?theme=<name>` and `/dev/preview` in `pnpm dev`, check contrast, then set it in `src/app.config.json`.
+3. Preview with `?theme=<name>` in `pnpm dev`, check contrast, then set it in `src/app.config.json`.
 4. A new font family needs its files in `src/assets/fonts/`, an `@font-face` in `src/modules/core/design-system/fonts.css` and an entry in `src/modules/core/theme/font-stacks.ts`.
 
 ## Do's and Don'ts

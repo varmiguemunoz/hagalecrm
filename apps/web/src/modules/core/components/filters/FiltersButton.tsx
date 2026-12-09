@@ -1,7 +1,7 @@
 import { LuListFilter } from 'react-icons/lu'
 import { useT } from '@/modules/core/lib/i18n'
 import { coreMessages } from '@/modules/core/messages'
-import { cn } from '@/modules/core/utils/cn'
+import { cn } from '@/modules/core/lib/cn'
 
 export function FiltersButton({ activeCount, onClick }: { activeCount: number; onClick: () => void }) {
   const t = useT(coreMessages)

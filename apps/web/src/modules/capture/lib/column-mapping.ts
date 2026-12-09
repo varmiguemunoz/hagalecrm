@@ -1,6 +1,6 @@
+import type { LeadColumn, ColumnTarget } from '@/modules/capture/types/capture.types'
+
 export const LEAD_COLUMNS = ['name', 'company', 'phone', 'email', 'city', 'source', 'campaign'] as const
-export type LeadColumn = (typeof LEAD_COLUMNS)[number]
-export type ColumnTarget = LeadColumn | 'attribute' | 'ignore'
 
 export const MAX_IMPORT_ROWS = 10_000
 
@@ -14,7 +14,7 @@ export const COLUMN_ALIASES: Record<LeadColumn, string[]> = {
   campaign: ['campaign', 'campana', 'utm_campaign'],
 }
 
-export function normalizeHeader(header: string) {
+function normalizeHeader(header: string) {
   return header
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')

@@ -1,19 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { LuRotateCcw, LuTriangleAlert } from 'react-icons/lu'
-import { isAxiosError } from 'axios'
-import { isRouteErrorResponse, useRevalidator, useRouteError } from 'react-router'
+import { useRevalidator, useRouteError } from 'react-router'
 import { Forbidden } from '@/modules/core/components/Forbidden'
 import { NotFound } from '@/modules/core/components/NotFound'
 import { StateMessage } from '@/modules/core/components/StateMessage'
 import { Button } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
 import { coreMessages } from '@/modules/core/messages'
-
-function readStatus(error: unknown) {
-  if (isRouteErrorResponse(error)) return error.status
-  if (isAxiosError(error)) return error.response?.status
-  return undefined
-}
+import { readStatus } from '@/modules/core/lib/api-error'
 
 export function RouteError() {
   const t = useT(coreMessages)

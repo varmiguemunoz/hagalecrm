@@ -3,14 +3,15 @@ import { Link, useParams } from 'react-router'
 import { LeadsHistory } from '@/modules/activities'
 import { PageHeader } from '@/modules/core/components/PageHeader'
 import { useT } from '@/modules/core/lib/i18n'
-import { formatPhone } from '@/modules/core/utils/format'
-import { Details, Opportunities, Section } from '@/modules/directory/components/DirectorySections'
+import { formatPhone } from '@/modules/core/lib/format'
+import { linkClasses } from '@/modules/core/lib/link-classes'
+import { DetailList } from '@/modules/core/components/DetailList'
 import { directoryQueries } from '@/modules/directory/hooks/directory.queries'
 import { companyPath } from '@/modules/directory/lib/directory-paths'
 import { directoryMessages } from '@/modules/directory/messages'
 import { crmPeopleQuery, useCurrentWorkspace } from '@/modules/workspaces'
-
-const linkClasses = 'underline-offset-4 hover:underline'
+import { Section } from '@/modules/core/components/Section'
+import { Opportunities } from '@/modules/directory/components/Opportunities'
 
 export function ContactPage() {
   const t = useT(directoryMessages)
@@ -54,7 +55,7 @@ export function ContactPage() {
       <PageHeader title={contact.name} description={[contact.jobTitle, company?.name].filter(Boolean).join(' · ') || t('contactTitle')} />
       <div className="grid max-w-5xl gap-10 lg:grid-cols-2">
         <Section title={t('details')}>
-          <Details items={details} />
+          <DetailList items={details} />
         </Section>
         <Section title={t('opportunities')}>
           <Opportunities crmId={crm.id} leads={leads} />

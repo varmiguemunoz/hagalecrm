@@ -1,7 +1,4 @@
-export interface CsvTable {
-  headers: string[]
-  rows: string[][]
-}
+import type { CsvTable } from '@/modules/capture/types/capture.types'
 
 const BYTE_ORDER_MARK = '﻿'
 

@@ -104,32 +104,6 @@ dialog.overlay-drawer[data-side='right'] {
   }
 }
 
-.stamp {
-  --hole: 3px;
-  --pitch: 10px;
-  padding: calc(var(--hole) * 2);
-  mask:
-    radial-gradient(var(--hole), #0000 97%, #000) round calc(var(--pitch) / -2) calc(var(--pitch) / -2) / var(--pitch) var(--pitch),
-    linear-gradient(#000 0 0) calc(var(--hole) * 2) calc(var(--hole) * 2) / calc(100% - var(--hole) * 4) calc(100% - var(--hole) * 4)
-      no-repeat;
-}
-
-.cancel-mark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.cancel-mark::before {
-  content: '';
-  inline-size: 1.75rem;
-  block-size: 0.875rem;
-  background-color: var(--app-accent);
-  opacity: 0.55;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='14' viewBox='0 0 24 14'%3E%3Cpath d='M0 4q3-3 6 0t6 0 6 0 6 0M0 10q3-3 6 0t6 0 6 0 6 0' fill='none' stroke='%23000' stroke-width='1.25'/%3E%3C/svg%3E")
-    repeat-x left center / 24px 14px;
-}
-
 progress.spinner {
   appearance: none;
   inline-size: 1em;

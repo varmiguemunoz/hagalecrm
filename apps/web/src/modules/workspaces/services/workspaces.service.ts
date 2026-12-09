@@ -1,10 +1,6 @@
 import { agencyCrmPageSchema, agencyWorkspaceSchema, crmWorkspaceSchema, type WorkspaceRef } from '@hagalecrm/shared'
 import { http } from '@/modules/core/lib/http'
-
-export interface AgencyCrmsFilter {
-  search: string
-  page: number
-}
+import type { AgencyCrmsFilter } from '@/modules/workspaces/types/workspaces.types'
 
 const CRMS_PAGE_SIZE = 20
 

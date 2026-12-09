@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/modules/core/utils/cn'
+import { cn } from '@/modules/core/lib/cn'
 
 export function CenteredPage({ children, className }: { children: ReactNode; className?: string }) {
   return (

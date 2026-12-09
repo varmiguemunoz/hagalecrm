@@ -1,6 +1,6 @@
 import { MainContent } from '@/modules/core/components/shell/MainContent'
 import { MobileHeader } from '@/modules/core/components/shell/MobileHeader'
-import type { ShellProps } from '@/modules/core/components/shell/types'
+import type { ShellProps } from '@/modules/core/types/shell.types'
 import { VerticalNavigation } from '@/modules/core/components/shell/VerticalNavigation'
 
 export function RailShell(props: ShellProps) {

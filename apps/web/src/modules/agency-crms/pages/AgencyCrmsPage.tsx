@@ -1,64 +1,21 @@
-import type { AgencyCrmSummary } from '@hagalecrm/shared'
 import { useQuery } from '@tanstack/react-query'
 import { LuBuilding2, LuPlus, LuRotateCcw, LuSearchX, LuTriangleAlert } from 'react-icons/lu'
-import { Link } from 'react-router'
-import { CrmStatusBadge } from '@/modules/agency-crms/components/CrmStatusBadge'
 import { agencyCrmsQueries } from '@/modules/agency-crms/hooks/agency-crms.queries'
-import { agencyCrmPath, newAgencyCrmPath } from '@/modules/agency-crms/lib/agency-crm-paths'
+import { newAgencyCrmPath } from '@/modules/agency-crms/lib/agency-crm-paths'
 import { agencyCrmsMessages } from '@/modules/agency-crms/messages'
 import { PageHeader } from '@/modules/core/components/PageHeader'
 import { SearchInput } from '@/modules/core/components/SearchInput'
 import { StateMessage } from '@/modules/core/components/StateMessage'
-import { type Column, DataTable } from '@/modules/core/components/table/DataTable'
+import { DataTable } from '@/modules/core/components/table/DataTable'
 import { Pagination } from '@/modules/core/components/table/Pagination'
-import { Button, ButtonLink } from '@/modules/core/design-system/Button'
+import { Button } from '@/modules/core/design-system/Button'
 import { useDebouncedValue } from '@/modules/core/hooks/useDebouncedValue'
 import { usePageParams } from '@/modules/core/hooks/usePageParams'
 import { useSearchParamState, useSearchParamsPatch } from '@/modules/core/hooks/useSearchParamState'
-import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { formatLongDate, formatMoney, formatNumber } from '@/modules/core/utils/format'
+import { useT } from '@/modules/core/lib/i18n'
 import { Can, useCurrentWorkspace } from '@/modules/workspaces'
-
-function useCrmColumns(agencyId: string): Column<AgencyCrmSummary>[] {
-  const t = useT(agencyCrmsMessages)
-  const { locale } = useLocale()
-
-  return [
-    {
-      key: 'name',
-      header: t('columnCrm'),
-      cell: (crm) => (
-        <Link to={agencyCrmPath(agencyId, crm.id)} className="font-semibold underline-offset-4 hover:underline">
-          {crm.name}
-        </Link>
-      ),
-    },
-    { key: 'status', header: t('columnStatus'), cell: (crm) => <CrmStatusBadge status={crm.status} /> },
-    {
-      key: 'guarantee',
-      header: t('columnGuarantee'),
-      align: 'end',
-      cell: (crm) =>
-        crm.agreement ? (
-          t('perMonth', { count: formatNumber(crm.agreement.guaranteedLeadsPerMonth, locale) })
-        ) : (
-          <span className="text-muted">{t('noAgreement')}</span>
-        ),
-    },
-    {
-      key: 'price',
-      header: t('columnPrice'),
-      align: 'end',
-      cell: (crm) =>
-        crm.agreement ? (
-          formatMoney(crm.agreement.monthlyPriceCents, crm.agreement.currency, locale)
-        ) : (
-          <span className="text-muted">—</span>
-        ),
-    },
-    { key: 'created', header: t('columnCreated'), cell: (crm) => formatLongDate(crm.createdAt, locale) },
-  ]
-}
+import { ButtonLink } from '@/modules/core/design-system/ButtonLink'
+import { useAgencyCrmColumns } from '@/modules/agency-crms/hooks/useAgencyCrmColumns'
 
 export function AgencyCrmsPage() {
   const t = useT(agencyCrmsMessages)
@@ -68,7 +25,7 @@ export function AgencyCrmsPage() {
   const { page, pageSize, setPage, setPageSize } = usePageParams()
   const debouncedSearch = useDebouncedValue(search.trim())
   const crmsQuery = useQuery(agencyCrmsQueries.list(agency.id, { search: debouncedSearch, page, pageSize }))
-  const columns = useCrmColumns(agency.id)
+  const columns = useAgencyCrmColumns(agency.id)
 
   const changeSearch = (value: string) => {
     patchSearchParams({ q: value, page: '' })

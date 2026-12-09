@@ -1,4 +1,3 @@
-import type { WebhookIntegration } from '@hagalecrm/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { LuBookOpen, LuKeyRound, LuRefreshCw } from 'react-icons/lu'
@@ -6,43 +5,13 @@ import { WebhookGuideDrawer } from '@/modules/capture/components/WebhookGuideDra
 import { WebhookSettingsForm } from '@/modules/capture/components/WebhookSettingsForm'
 import { useRotateWebhookKey } from '@/modules/capture/hooks/capture.mutations'
 import { captureQueries } from '@/modules/capture/hooks/capture.queries'
-import { maskedKey } from '@/modules/capture/lib/webhook-guide'
 import { captureMessages } from '@/modules/capture/messages'
-import { intakeUrl } from '@/modules/capture/services/capture.service'
 import { ConfirmDialog } from '@/modules/core/components/ConfirmDialog'
-import { CopyButton } from '@/modules/core/components/CopyButton'
 import { FormError } from '@/modules/core/components/form/FormError'
 import { Button } from '@/modules/core/design-system/Button'
 import { Skeleton } from '@/modules/core/design-system/Skeleton'
-import { useLocale, useT } from '@/modules/core/lib/i18n'
-import { formatDateTime } from '@/modules/core/utils/format'
-
-function WebhookAddress({ integration, freshKey }: { integration: WebhookIntegration; freshKey: string | null }) {
-  const t = useT(captureMessages)
-  const { locale } = useLocale()
-  const address = freshKey ? intakeUrl(freshKey) : intakeUrl(maskedKey(integration.keyPrefix ?? ''))
-
-  return (
-    <div className="flex flex-col gap-2">
-      <p className="text-sm font-semibold">{t('webhookUrl')}</p>
-      <div className="flex flex-wrap items-center gap-3">
-        <code className="min-w-0 flex-1 overflow-x-auto rounded-ui border border-line-strong bg-paper px-3 py-2 font-mono text-sm whitespace-nowrap">
-          <span className="text-muted">POST </span>
-          {address}
-        </code>
-        {freshKey && <CopyButton text={intakeUrl(freshKey)} />}
-      </div>
-      <p className={freshKey ? 'text-sm font-semibold text-warning' : 'text-sm text-muted'}>
-        {freshKey ? t('webhookNewKey') : t('webhookMasked')}
-      </p>
-      <p className="text-sm text-muted">
-        {integration.lastReceivedAt
-          ? t('webhookLastReceived', { date: formatDateTime(integration.lastReceivedAt, locale) })
-          : t('webhookNeverReceived')}
-      </p>
-    </div>
-  )
-}
+import { useT } from '@/modules/core/lib/i18n'
+import { WebhookAddress } from '@/modules/capture/components/WebhookAddress'
 
 export function WebhookSection({ crmId }: { crmId: string }) {
   const t = useT(captureMessages)

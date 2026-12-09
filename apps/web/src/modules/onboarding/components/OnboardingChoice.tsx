@@ -2,8 +2,7 @@ import { LuBriefcase, LuChevronRight, LuStore } from 'react-icons/lu'
 import { PageHeader } from '@/modules/core/components/PageHeader'
 import { useT } from '@/modules/core/lib/i18n'
 import { onboardingMessages } from '@/modules/onboarding/messages'
-
-export type OnboardingKind = 'crm' | 'agency'
+import type { OnboardingKind } from '@/modules/onboarding/types/onboarding.types'
 
 interface ChoiceProps {
   onChoose: (kind: OnboardingKind) => void

@@ -1,21 +1,23 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { PersonalLayout } from '@/app/layouts/PersonalLayout'
-import { PrivateLayout } from '@/app/layouts/PrivateLayout'
-import { PublicLayout } from '@/app/layouts/PublicLayout'
-import { RootErrorPage } from '@/app/layouts/RootErrorPage'
-import { WorkspaceErrorPage } from '@/app/layouts/WorkspaceErrorPage'
-import { AgencyWorkspaceLayout, CrmWorkspaceLayout } from '@/app/layouts/WorkspaceLayouts'
 import { agencyCrmsPages, clientAgreementPages } from '@/modules/agency-crms'
 import { authPrivateRoutes, authPublicRoutes, requireAuth } from '@/modules/auth'
 import { BootScreen } from '@/modules/core/components/BootScreen'
 import { NotFound } from '@/modules/core/components/NotFound'
 import { RouteError } from '@/modules/core/components/RouteError'
-import { devPreviewRoutes, devPreviewShellRoutes } from '@/modules/dev-preview'
 import { crmSettingsPages } from '@/modules/crm-settings'
 import { leadsPages } from '@/modules/leads'
 import { myTasksPages } from '@/modules/activities'
 import { capturePages } from '@/modules/capture'
 import { directoryPages } from '@/modules/directory'
+import {
+  AgencyWorkspaceLayout,
+  CrmWorkspaceLayout,
+  PersonalLayout,
+  PrivateLayout,
+  PublicLayout,
+  RootErrorPage,
+  WorkspaceErrorPage,
+} from '@/modules/layouts'
 import { onboardingRoutes } from '@/modules/onboarding'
 import { agencyTeamPages, crmUsersPages, invitationRoutes } from '@/modules/team'
 import { agencyLoader, crmLoader, workspaceEntryRoute, workspacePersonalRoutes } from '@/modules/workspaces'
@@ -26,7 +28,7 @@ const publicPages: RouteObject = {
   children: [
     {
       errorElement: <RouteError />,
-      children: [...authPublicRoutes, ...invitationRoutes, ...devPreviewRoutes],
+      children: [...authPublicRoutes, ...invitationRoutes],
     },
     { path: '*', Component: NotFound },
   ],
@@ -77,6 +79,6 @@ export const router = createBrowserRouter([
   {
     HydrateFallback: BootScreen,
     errorElement: <RootErrorPage />,
-    children: [publicPages, privatePages, ...devPreviewShellRoutes],
+    children: [publicPages, privatePages],
   },
 ])

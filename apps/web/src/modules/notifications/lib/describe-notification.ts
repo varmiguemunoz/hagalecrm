@@ -1,8 +1,5 @@
 import type { Notification } from '@hagalecrm/shared'
-import type { notificationsMessages } from '@/modules/notifications/messages'
-
-type MessageKey = keyof (typeof notificationsMessages)['es']
-type Translate = (key: MessageKey, values?: Record<string, string | number>) => string
+import type { Translate } from '@/modules/notifications/types/notifications.types'
 
 export function describeNotification({ type, params }: Pick<Notification, 'type' | 'params'>, t: Translate) {
   const values = { leadName: params.leadName ?? '', title: params.title ?? '', actorName: params.actorName ?? '' }

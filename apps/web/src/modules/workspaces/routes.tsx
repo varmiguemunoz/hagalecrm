@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router'
-import { entryLoader, meLoader } from '@/modules/workspaces/lib/workspace-loaders'
+import { entryLoader, meLoader } from '@/modules/workspaces/loaders/workspaces.loaders'
 
 export const workspaceEntryRoute: RouteObject = { index: true, loader: entryLoader }
 

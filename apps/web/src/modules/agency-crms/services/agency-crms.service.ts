@@ -8,12 +8,7 @@ import {
   type UpdateAgencyCrm,
 } from '@hagalecrm/shared'
 import { http } from '@/modules/core/lib/http'
-
-export interface CrmListFilter {
-  search: string
-  page: number
-  pageSize: number
-}
+import type { CrmListFilter } from '@/modules/agency-crms/types/agency-crms.types'
 
 const crmsPath = (agencyId: string) => `/agencies/${agencyId}/crms`
 const crmPath = (agencyId: string, crmId: string) => `${crmsPath(agencyId)}/${crmId}`

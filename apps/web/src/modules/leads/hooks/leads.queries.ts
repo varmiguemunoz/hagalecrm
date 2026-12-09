@@ -1,7 +1,8 @@
 import type { BoardQuery } from '@hagalecrm/shared'
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { type LeadListFilter, leadsService } from '@/modules/leads/services/leads.service'
+import { leadsService } from '@/modules/leads/services/leads.service'
 import { crmPeopleQuery } from '@/modules/workspaces'
+import type { LeadListFilter } from '@/modules/leads/types/leads.types'
 
 const ONE_MINUTE = 60_000
 

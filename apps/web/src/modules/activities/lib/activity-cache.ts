@@ -1,7 +1,5 @@
-import type { Activity, ActivityTimeline, TaskPage } from '@hagalecrm/shared'
-import type { InfiniteData } from '@tanstack/react-query'
-
-export type TimelineData = InfiniteData<ActivityTimeline, string | null>
+import type { Activity, TaskPage } from '@hagalecrm/shared'
+import type { TimelineData } from '@/modules/activities/types/activities.types'
 
 export function prependToTimeline(data: TimelineData | undefined, activity: Activity): TimelineData | undefined {
   if (!data) return data

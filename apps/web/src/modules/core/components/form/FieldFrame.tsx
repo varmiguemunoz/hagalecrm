@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { LuCircleAlert } from 'react-icons/lu'
-import type { FieldIds } from '@/modules/core/components/form/useFieldIds'
+import type { FieldIds } from '@/modules/core/types/form.types'
 
 interface FieldFrameProps {
   label: string
@@ -9,9 +9,6 @@ interface FieldFrameProps {
   ids: FieldIds
   children: ReactNode
 }
-
-export const controlClasses =
-  'w-full rounded-ui border border-line-strong bg-paper px-3 text-sm text-ink placeholder:text-muted aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-55'
 
 export function FieldFrame({ label, hint, error, ids, children }: FieldFrameProps) {
   return (

@@ -1,11 +1,5 @@
-import { type RouteObject, redirect } from 'react-router'
-import { authQueries } from '@/modules/auth'
-import { queryClient } from '@/modules/core/lib/query-client'
-
-async function onboardingLoader() {
-  const me = await queryClient.fetchQuery({ ...authQueries.me(), staleTime: 0 })
-  return me.memberships.length > 0 ? redirect('/') : null
-}
+import type { RouteObject } from 'react-router'
+import { onboardingLoader } from '@/modules/onboarding/loaders/onboarding.loaders'
 
 export const onboardingRoutes: RouteObject[] = [
   {
