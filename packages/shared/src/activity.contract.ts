@@ -72,20 +72,18 @@ export const activitySchema = z.object({
 
 export const activityTimelineQuerySchema = cursorQuerySchema
 
-const MAX_TIMELINE_LEADS = 100
-
-export const leadsTimelineQuerySchema = cursorQuerySchema.extend({
-  leadIds: z
-    .string()
-    .transform((text) => text.split(',').filter(Boolean))
-    .pipe(z.array(objectIdSchema).min(1).max(MAX_TIMELINE_LEADS)),
-})
-
 export const activityTimelineSchema = cursorPageSchema(activitySchema)
 
 export const taskStatusSchema = z.enum(['pending', 'completed'])
 
-export const myTasksQuerySchema = pageQuerySchema.extend({ status: taskStatusSchema.default('pending') })
+export const MY_TASKS = 'me'
+export const ALL_TASKS = 'all'
+export const UNASSIGNED_TASKS = 'unassigned'
+
+export const taskListQuerySchema = pageQuerySchema.extend({
+  status: taskStatusSchema.default('pending'),
+  assignee: z.string().trim().min(1).max(64).default(MY_TASKS),
+})
 
 export const taskPageSchema = pageSchema(activitySchema)
 
@@ -95,11 +93,11 @@ export type ManualActivityType = z.infer<typeof manualActivityTypeSchema>
 export type LeadEvent = z.infer<typeof leadEventSchema>
 export type CreateActivity = z.infer<typeof createActivitySchema>
 export type CreateActivityInput = z.input<typeof createActivitySchema>
+export type CreateTask = z.infer<typeof createTaskSchema>
 export type UpdateActivity = z.infer<typeof updateActivitySchema>
 export type Activity = z.infer<typeof activitySchema>
 export type ActivityTimelineQuery = z.infer<typeof activityTimelineQuerySchema>
-export type LeadsTimelineQuery = z.infer<typeof leadsTimelineQuerySchema>
 export type ActivityTimeline = z.infer<typeof activityTimelineSchema>
 export type TaskStatus = z.infer<typeof taskStatusSchema>
-export type MyTasksQuery = z.infer<typeof myTasksQuerySchema>
+export type TaskListQuery = z.infer<typeof taskListQuerySchema>
 export type TaskPage = z.infer<typeof taskPageSchema>

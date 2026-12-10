@@ -71,8 +71,8 @@ describe('Activities', () => {
     const body = { type: 'task', title: 'Confirmar cita', body: null, dueAt: '2026-12-06T15:00:00.000Z', assigneeId: 'luis' }
     taskId = activitySchema.parse((await as('pedro').post(`/crms/${crm.id}/leads/${leadId}/activities`, body).expect(201)).body).id
 
-    const luisTasks = taskPageSchema.parse((await as('luis').get(`/crms/${crm.id}/my-tasks`).expect(200)).body)
-    const pedroTasks = taskPageSchema.parse((await as('pedro').get(`/crms/${crm.id}/my-tasks`).expect(200)).body)
+    const luisTasks = taskPageSchema.parse((await as('luis').get(`/crms/${crm.id}/tasks`).expect(200)).body)
+    const pedroTasks = taskPageSchema.parse((await as('pedro').get(`/crms/${crm.id}/tasks`).expect(200)).body)
 
     expect(luisTasks.items[0]).toMatchObject({ id: taskId, leadName: 'Valentina' })
     expect(pedroTasks.total).toBe(0)
@@ -90,7 +90,7 @@ describe('Activities', () => {
     const done = activitySchema.parse(
       (await as('luis').patch(`/crms/${crm.id}/activities/${taskId}`, { completed: true }).expect(200)).body,
     )
-    const completed = taskPageSchema.parse((await as('luis').get(`/crms/${crm.id}/my-tasks?status=completed`).expect(200)).body)
+    const completed = taskPageSchema.parse((await as('luis').get(`/crms/${crm.id}/tasks?status=completed`).expect(200)).body)
 
     expect(done.completedAt).not.toBeNull()
     expect(completed.total).toBe(1)
@@ -118,9 +118,29 @@ describe('Activities', () => {
     expect(otherRecent.items).toEqual([])
   })
 
-  it('lets admins delete activities and keeps other CRMs out', async () => {
+  it('lets admins see the tasks of everyone and keeps sellers on their own', async () => {
+    const all = taskPageSchema.parse((await as('marta').get(`/crms/${crm.id}/tasks?assignee=all&status=completed`).expect(200)).body)
+    const ofLuis = taskPageSchema.parse((await as('marta').get(`/crms/${crm.id}/tasks?assignee=luis&status=completed`).expect(200)).body)
+
+    expect(all.items[0]).toMatchObject({ id: taskId, assigneeId: 'luis', leadName: 'Valentina' })
+    expect(ofLuis.total).toBe(1)
+    await as('pedro').get(`/crms/${crm.id}/tasks?assignee=all`).expect(403)
+    await as('pedro').get(`/crms/${crm.id}/tasks?assignee=luis`).expect(403)
+  })
+
+  it('lets only the author edit or delete, not even an admin', async () => {
+    await as('marta').patch(`/crms/${crm.id}/activities/${taskId}`, { title: 'Otra' }).expect(403)
+    await as('marta').delete(`/crms/${crm.id}/activities/${taskId}`).expect(403)
+    const edited = activitySchema.parse(
+      (await as('pedro').patch(`/crms/${crm.id}/activities/${taskId}`, { title: 'Confirmar visita' }).expect(200)).body,
+    )
+
+    expect(edited.title).toBe('Confirmar visita')
+  })
+
+  it('lets the author delete and keeps other CRMs out', async () => {
     await as('tom').get(`/crms/${crm.id}/leads/${leadId}/activities`).expect(403)
-    await as('marta').delete(`/crms/${crm.id}/activities/${taskId}`).expect(204)
-    await as('marta').delete(`/crms/${crm.id}/activities/${taskId}`).expect(404)
+    await as('pedro').delete(`/crms/${crm.id}/activities/${taskId}`).expect(204)
+    await as('pedro').delete(`/crms/${crm.id}/activities/${taskId}`).expect(404)
   })
 })

@@ -15,12 +15,6 @@ export const activitiesService = {
     return activityTimelineSchema.parse(response.data)
   },
 
-  timelineOfLeads: async (crmId: string, leadIds: string[], cursor: string | null) => {
-    const params = { leadIds: leadIds.join(','), limit: TIMELINE_PAGE_SIZE, cursor: cursor ?? undefined }
-    const response = await http.get(`/crms/${crmId}/activities`, { params })
-    return activityTimelineSchema.parse(response.data)
-  },
-
   recent: async (crmId: string, cursor: string | null) => {
     const params = { limit: RECENT_PAGE_SIZE, cursor: cursor ?? undefined }
     const response = await http.get(`/crms/${crmId}/activities/recent`, { params })
@@ -41,8 +35,8 @@ export const activitiesService = {
     await http.delete(activityPath(crmId, activityId))
   },
 
-  myTasks: async (crmId: string, { status, page, pageSize }: TaskFilter) => {
-    const response = await http.get(`/crms/${crmId}/my-tasks`, { params: { status, page, pageSize } })
+  tasks: async (crmId: string, { status, assignee, page, pageSize }: TaskFilter) => {
+    const response = await http.get(`/crms/${crmId}/tasks`, { params: { status, assignee, page, pageSize } })
     return taskPageSchema.parse(response.data)
   },
 }

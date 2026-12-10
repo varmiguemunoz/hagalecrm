@@ -1,23 +1,12 @@
 import type { Lead } from '@hagalecrm/shared'
-import { Link } from 'react-router'
-import { companyPath, directoryMessages } from '@/modules/directory'
 import { useLocale, useT } from '@/modules/core/lib/i18n'
 import { formatMoney, formatPhone } from '@/modules/core/lib/format'
-import { LeadContactLink } from '@/modules/leads/components/detail/LeadContactLink'
 import { leadsMessages } from '@/modules/leads/messages'
 import { linkClasses } from '@/modules/core/lib/link-classes'
 import type { DetailItem } from '@/modules/core/types/detail.types'
 
 export function useContactItems(lead: Lead): DetailItem[] {
   const t = useT(leadsMessages)
-  const tDirectory = useT(directoryMessages)
-  const company = lead.companyId ? (
-    <Link to={companyPath(lead.crmId, lead.companyId)} className={`font-semibold ${linkClasses}`}>
-      {lead.company ?? tDirectory('company')}
-    </Link>
-  ) : (
-    lead.company
-  )
 
   return [
     {
@@ -36,8 +25,7 @@ export function useContactItems(lead: Lead): DetailItem[] {
         </a>
       ),
     },
-    { label: tDirectory('contactOfLead'), value: <LeadContactLink crmId={lead.crmId} lead={lead} /> },
-    { label: t('company'), value: company },
+    { label: t('company'), value: lead.company },
     { label: t('city'), value: lead.city },
   ]
 }

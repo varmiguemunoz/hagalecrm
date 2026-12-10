@@ -1,6 +1,6 @@
 import type { Activity } from '@/modules/activities/domain/activity'
 import type { ActivityDirectory } from '@/modules/activities/domain/activity-directory'
-import { activityNotFound, leadNotFound } from '@/modules/activities/domain/activity-rules'
+import { activityNotFound, assertCanSeeTasksOf, leadNotFound, type TaskViewer } from '@/modules/activities/domain/activity-rules'
 import type { ActivityRepository, TaskQuery, TimelinePage } from '@/modules/activities/domain/activity.repository'
 
 export interface ActivityView extends Activity {
@@ -49,21 +49,6 @@ export class ListLeadActivities {
   }
 }
 
-export class ListActivitiesOfLeads {
-  constructor(
-    private readonly activities: ActivityRepository,
-    private readonly directory: ActivityDirectory,
-  ) {}
-
-  async execute(crmId: string, leadIds: string[], page: TimelinePage) {
-    const existing = [...(await this.directory.leadNames(crmId, leadIds)).keys()]
-    if (existing.length === 0) return { items: [], nextCursor: null }
-
-    const { items, nextCursor } = await this.activities.timeline(crmId, existing, page)
-    return { items: await withNames(this.directory, crmId, items, true), nextCursor }
-  }
-}
-
 export class ListRecentActivity {
   constructor(
     private readonly activities: ActivityRepository,
@@ -76,13 +61,14 @@ export class ListRecentActivity {
   }
 }
 
-export class ListMyTasks {
+export class ListTasks {
   constructor(
     private readonly activities: ActivityRepository,
     private readonly directory: ActivityDirectory,
   ) {}
 
-  async execute(crmId: string, query: TaskQuery) {
+  async execute(crmId: string, viewer: TaskViewer, query: TaskQuery) {
+    assertCanSeeTasksOf(viewer, query.assigneeId)
     const { items, total } = await this.activities.tasks(crmId, query)
     return { items: await withNames(this.directory, crmId, items, true), total }
   }

@@ -18,8 +18,6 @@ export function toLeadResponse(lead: Lead): LeadResponse {
     valueCents: lead.valueCents,
     currency: lead.currency,
     ownerId: lead.ownerId,
-    contactId: lead.contactId,
-    companyId: lead.companyId,
     stageId: lead.stageId,
     status: lead.status,
     attributes: lead.attributes,

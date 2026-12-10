@@ -10,7 +10,7 @@ export interface TimelinePage {
 }
 
 export interface TaskQuery {
-  assigneeId: string
+  assigneeId?: string | null
   status: TaskStatus
   page: number
   pageSize: number

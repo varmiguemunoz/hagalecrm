@@ -7,6 +7,9 @@ const TONE_CLASSES: Record<BadgeTone, string> = {
   success: 'bg-success-soft text-success',
   warning: 'bg-warning-soft text-warning',
   danger: 'bg-danger-soft text-danger',
+  accent: 'bg-accent-soft text-accent',
+  info: 'bg-info-soft text-info',
+  highlight: 'bg-highlight-soft text-highlight',
 }
 
 export function Badge({ tone = 'neutral', children }: { tone?: BadgeTone; children: ReactNode }) {

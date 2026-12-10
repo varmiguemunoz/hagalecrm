@@ -1,7 +1,6 @@
 import type { CrmPeople } from '@/modules/leads/domain/crm-people'
 import { EMPTY_MILESTONES, type LeadFields, type LeadOrigin, normalizeLeadFields } from '@/modules/leads/domain/lead'
-import { assertDirectoryLinks, assertOwnerBelongsToCrm, duplicateLeadError, duplicateQueryFor } from '@/modules/leads/domain/lead-rules'
-import type { LeadDirectory } from '@/modules/leads/domain/lead-directory'
+import { assertOwnerBelongsToCrm, duplicateLeadError, duplicateQueryFor } from '@/modules/leads/domain/lead-rules'
 import type { LeadNotice, LeadNotifier } from '@/modules/leads/domain/lead-notifier'
 import type { LeadRepository } from '@/modules/leads/domain/lead.repository'
 import type { LeadTimeline } from '@/modules/leads/domain/lead-timeline'
@@ -22,7 +21,6 @@ export interface CreateLeadPorts {
   people: CrmPeople
   auditLog: AuditLog
   timeline: LeadTimeline
-  directory: LeadDirectory
   notifier: LeadNotifier
   unitOfWork: UnitOfWork
 }
@@ -35,7 +33,6 @@ export class CreateLead {
       const normalized = normalizeLeadFields(fields)
       await this.assertNotDuplicate(crmId, normalized)
       assertOwnerBelongsToCrm(normalized.ownerId, await this.ports.people.list(crmId))
-      await assertDirectoryLinks(crmId, normalized, this.ports.directory)
 
       const lead = await this.ports.leads.create({
         ...normalized,

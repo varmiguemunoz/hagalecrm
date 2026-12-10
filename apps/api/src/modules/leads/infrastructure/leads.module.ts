@@ -19,15 +19,6 @@ import { ACTIVITY_REPOSITORY, type ActivityRepository } from '@/modules/activiti
 import { ActivityPersistenceModule } from '@/modules/activities/infrastructure/activity-persistence.module'
 import { LEAD_TIMELINE, type LeadTimeline } from '@/modules/leads/domain/lead-timeline'
 import { ActivityLeadTimeline } from './activity-lead-timeline'
-import {
-  COMPANY_REPOSITORY,
-  type CompanyRepository,
-  CONTACT_REPOSITORY,
-  type ContactRepository,
-} from '@/modules/directory/domain/directory'
-import { DirectoryPersistenceModule } from '@/modules/directory/infrastructure/directory-persistence.module'
-import { LEAD_DIRECTORY, type LeadDirectory } from '@/modules/leads/domain/lead-directory'
-import { RepositoryLeadDirectory } from './repository-lead.directory'
 import { LEAD_NOTIFIER, type LeadNotifier } from '@/modules/leads/domain/lead-notifier'
 import { LEAD_STATS } from '@/modules/leads/domain/lead-stats'
 import { NotificationsCoreModule } from '@/modules/notifications/infrastructure/notifications-core.module'
@@ -51,18 +42,12 @@ import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
     AuthModule,
     PipelinesModule,
     ActivityPersistenceModule,
-    DirectoryPersistenceModule,
     NotificationsCoreModule,
   ],
   controllers: [LeadsController, PipelineController, LeadsExportController],
   providers: [
     { provide: LEAD_REPOSITORY, useClass: MongoLeadRepository },
     { provide: LEAD_STATS, useClass: MongoLeadStats },
-    {
-      provide: LEAD_DIRECTORY,
-      inject: [CONTACT_REPOSITORY, COMPANY_REPOSITORY],
-      useFactory: (contacts: ContactRepository, companies: CompanyRepository) => new RepositoryLeadDirectory(contacts, companies),
-    },
     {
       provide: LEAD_TIMELINE,
       inject: [ACTIVITY_REPOSITORY],
@@ -80,30 +65,28 @@ import { UNIT_OF_WORK, type UnitOfWork } from '@/shared/domain/unit-of-work'
     },
     {
       provide: CreateLead,
-      inject: [LEAD_REPOSITORY, PIPELINE_STAGES, CRM_PEOPLE, AUDIT_LOG, LEAD_TIMELINE, LEAD_DIRECTORY, LEAD_NOTIFIER, UNIT_OF_WORK],
+      inject: [LEAD_REPOSITORY, PIPELINE_STAGES, CRM_PEOPLE, AUDIT_LOG, LEAD_TIMELINE, LEAD_NOTIFIER, UNIT_OF_WORK],
       useFactory: (
         leads: LeadRepository,
         stages: PipelineStages,
         people: CrmPeople,
         auditLog: AuditLog,
         timeline: LeadTimeline,
-        directory: LeadDirectory,
         notifier: LeadNotifier,
         unitOfWork: UnitOfWork,
-      ) => new CreateLead({ leads, stages, people, auditLog, timeline, directory, notifier, unitOfWork }),
+      ) => new CreateLead({ leads, stages, people, auditLog, timeline, notifier, unitOfWork }),
     },
     {
       provide: UpdateLead,
-      inject: [LEAD_REPOSITORY, CRM_PEOPLE, AUDIT_LOG, LEAD_TIMELINE, LEAD_DIRECTORY, LEAD_NOTIFIER, UNIT_OF_WORK],
+      inject: [LEAD_REPOSITORY, CRM_PEOPLE, AUDIT_LOG, LEAD_TIMELINE, LEAD_NOTIFIER, UNIT_OF_WORK],
       useFactory: (
         leads: LeadRepository,
         people: CrmPeople,
         auditLog: AuditLog,
         timeline: LeadTimeline,
-        directory: LeadDirectory,
         notifier: LeadNotifier,
         unitOfWork: UnitOfWork,
-      ) => new UpdateLead({ leads, people, auditLog, timeline, directory, notifier, unitOfWork }),
+      ) => new UpdateLead({ leads, people, auditLog, timeline, notifier, unitOfWork }),
     },
     { provide: GetLead, inject: [LEAD_REPOSITORY], useFactory: (leads: LeadRepository) => new GetLead(leads) },
     { provide: ListLeads, inject: [LEAD_REPOSITORY], useFactory: (leads: LeadRepository) => new ListLeads(leads) },

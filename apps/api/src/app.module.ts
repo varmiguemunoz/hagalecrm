@@ -6,7 +6,6 @@ import { AuthModule } from '@/modules/auth/infrastructure/auth.module'
 import { HealthModule } from '@/modules/health/infrastructure/health.module'
 import { ActivitiesModule } from '@/modules/activities/infrastructure/activities.module'
 import { DashboardsModule } from '@/modules/dashboards/infrastructure/dashboards.module'
-import { DirectoryModule } from '@/modules/directory/infrastructure/directory.module'
 import { IntakeModule } from '@/modules/intake/infrastructure/intake.module'
 import { NotificationsModule } from '@/modules/notifications/infrastructure/notifications.module'
 import { LeadsModule } from '@/modules/leads/infrastructure/leads.module'
@@ -47,7 +46,6 @@ const REQUESTS_PER_MINUTE = 120
     LeadsModule,
     ActivitiesModule,
     IntakeModule,
-    DirectoryModule,
     NotificationsModule,
     DashboardsModule,
     HealthModule,

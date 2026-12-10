@@ -1,6 +1,6 @@
 import type { DiscardCategory, Lead, LeadStatus } from '@/modules/leads/domain/lead'
 import { statusForCategory } from '@/modules/leads/domain/lead-pipeline'
-import { leadNotFound } from '@/modules/leads/domain/lead-rules'
+import { assertCanDelete, leadNotFound } from '@/modules/leads/domain/lead-rules'
 import type { LeadRepository } from '@/modules/leads/domain/lead.repository'
 import type { LeadTimeline } from '@/modules/leads/domain/lead-timeline'
 import type { PipelineStages } from '@/modules/leads/domain/pipeline-stages'
@@ -93,7 +93,9 @@ export class DeleteLead {
 
   async execute(crmId: string, leadId: string, actorId: string) {
     return this.unitOfWork.run(async () => {
-      if (!(await this.leads.findById(crmId, leadId))) throw leadNotFound()
+      const lead = await this.leads.findById(crmId, leadId)
+      if (!lead) throw leadNotFound()
+      assertCanDelete(lead)
 
       await this.leads.softDelete(crmId, leadId, actorId)
       await this.auditLog.record({

@@ -16,6 +16,8 @@ colors:
   sage: 'oklch(0.743 0.091 127.3)'
   mustard: 'oklch(0.792 0.128 88.3)'
   coral: 'oklch(0.700 0.135 29.9)'
+  sky: 'oklch(0.760 0.095 236.0)'
+  lilac: 'oklch(0.765 0.105 305.0)'
 typography:
   page-title:
     fontFamily: 'Departure Mono, ui-monospace, monospace'
@@ -134,6 +136,7 @@ Flat panels with hairlines. Depth comes from the three ground steps, not shadows
 ### Badges
 
 - Pill, soft state fill, Departure Mono mark at 11px uppercase.
+- Activity types each keep one tone so they read at a glance: task orange (`accent`), note lilac (`highlight`), call sky (`info`), meeting sage (`success`), comment mustard (`warning`). Automatic events carry no badge.
 
 ### Navigation
 

@@ -38,6 +38,10 @@
     "warningSoft": "oklch(0.346 0.041 85.7)",
     "danger": "oklch(0.700 0.135 29.9)",
     "dangerSoft": "oklch(0.308 0.041 31.4)",
+    "info": "oklch(0.760 0.095 236.0)",
+    "infoSoft": "oklch(0.320 0.040 236.0)",
+    "highlight": "oklch(0.765 0.105 305.0)",
+    "highlightSoft": "oklch(0.320 0.045 305.0)",
     "overlayBackdrop": "oklch(0.12 0.005 60 / 0.75)",
     "shadowColor": "oklch(0 0 0 / 0.5)"
   }

@@ -1,7 +1,6 @@
 import type { CrmPeople, CrmPerson } from '@/modules/leads/domain/crm-people'
 import { type Lead, type LeadChanges, type LeadStatus, type NewLead, phoneKeyOf } from '@/modules/leads/domain/lead'
 import type { BoardFilter, DuplicateQuery, LeadFilter, LeadRepository } from '@/modules/leads/domain/lead.repository'
-import type { LeadDirectory } from '@/modules/leads/domain/lead-directory'
 import type { LeadNotice, LeadNotifier } from '@/modules/leads/domain/lead-notifier'
 import type { LeadTimeline, LeadTimelineEntry } from '@/modules/leads/domain/lead-timeline'
 import type { PipelineStage, PipelineStages } from '@/modules/leads/domain/pipeline-stages'
@@ -66,12 +65,6 @@ export class InMemoryLeadRepository implements LeadRepository {
     }
   }
 
-  async unlinkDirectoryEntry(crmId: string, field: 'contactId' | 'companyId', entryId: string) {
-    for (const lead of this.alive(crmId)) {
-      if (lead[field] === entryId) lead[field] = null
-    }
-  }
-
   private stored(crmId: string, leadId: string) {
     return this.alive(crmId).find((lead) => lead.id === leadId)
   }
@@ -99,21 +92,6 @@ export class RecordingLeadNotifier implements LeadNotifier {
 
   async ownerChanged(notice: LeadNotice, ownerId: string) {
     this.assigned.push({ notice, ownerId })
-  }
-}
-
-export class FakeLeadDirectory implements LeadDirectory {
-  constructor(
-    private readonly contactIds: string[] = [],
-    private readonly companyIds: string[] = [],
-  ) {}
-
-  async contactExists(_crmId: string, contactId: string) {
-    return this.contactIds.includes(contactId)
-  }
-
-  async companyExists(_crmId: string, companyId: string) {
-    return this.companyIds.includes(companyId)
   }
 }
 
@@ -145,8 +123,6 @@ export function leadFields(overrides: Partial<NewLead> = {}) {
     valueCents: null,
     currency: 'USD' as const,
     ownerId: null,
-    contactId: null,
-    companyId: null,
     attributes: {},
     ...overrides,
   }

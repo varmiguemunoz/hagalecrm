@@ -5,7 +5,6 @@ import { CreateAgency } from '@/modules/organizations/application/create-agency'
 import { CreateAgencyCrm } from '@/modules/organizations/application/create-agency-crm'
 import { CreateStandaloneCrm } from '@/modules/organizations/application/create-standalone-crm'
 import { FindAgencyCrm } from '@/modules/organizations/application/find-agency-crm'
-import { GetCrmAgreement } from '@/modules/organizations/application/get-crm-agreement'
 import { ListAgencyCrms } from '@/modules/organizations/application/list-agency-crms'
 import { ListMyWorkspaces } from '@/modules/organizations/application/list-my-workspaces'
 import { ResolveAgencyAccess } from '@/modules/organizations/application/resolve-agency-access'
@@ -122,11 +121,6 @@ const agreementPorts = [ORGANIZATION_REPOSITORY, CRM_AGREEMENT_REPOSITORY, AUDIT
       inject: [...onboardingPorts, UNIT_OF_WORK],
       useFactory: (organizations: OrganizationRepository, memberships: MembershipRepository, auditLog: AuditLog, unitOfWork: UnitOfWork) =>
         new ConvertCrmToAgency(organizations, memberships, auditLog, unitOfWork),
-    },
-    {
-      provide: GetCrmAgreement,
-      inject: [CRM_AGREEMENT_REPOSITORY],
-      useFactory: (agreements: CrmAgreementRepository) => new GetCrmAgreement(agreements),
     },
     {
       provide: ListMyWorkspaces,

@@ -1,11 +1,11 @@
 import type { RouteObject } from 'react-router'
 
-export const myTasksPages: RouteObject[] = [
+export const tasksPages: RouteObject[] = [
   {
     path: 'tasks',
     lazy: async () => {
-      const { MyTasksPage } = await import('@/modules/activities/pages/MyTasksPage')
-      return { Component: MyTasksPage }
+      const { TasksPage } = await import('@/modules/activities/pages/TasksPage')
+      return { Component: TasksPage }
     },
   },
 ]

@@ -46,7 +46,7 @@ describe('API docs', () => {
     const routes = registeredRoutes(app)
     const undocumented = routes.filter(({ method, path }) => !paths[path]?.[method]?.summary)
 
-    expect(routes.length).toBeGreaterThan(70)
+    expect(routes.length).toBeGreaterThan(55)
     expect(undocumented).toEqual([])
   })
 

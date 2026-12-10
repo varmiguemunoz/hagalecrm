@@ -20,9 +20,7 @@ export function CapturePage() {
     <>
       <PageHeader title={t('title')} description={t('description')} />
       <div className="flex flex-col gap-14">
-        <Can permission="crm:settings:manage">
-          <WebhookSection crmId={crm.id} />
-        </Can>
+        <WebhookSection crmId={crm.id} />
         <Can permission="crm:leads:transfer">
           <section aria-labelledby={importId} className="flex max-w-2xl flex-col items-start gap-3">
             <h2 id={importId} className="title-display text-section-title">

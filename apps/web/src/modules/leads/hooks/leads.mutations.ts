@@ -17,6 +17,7 @@ function useRememberLead(crmId: string) {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: leadsKeys.lists(crmId) }),
       queryClient.invalidateQueries({ queryKey: activitiesKeys.timeline(crmId, lead.id) }),
+      queryClient.invalidateQueries({ queryKey: activitiesKeys.recent(crmId) }),
     ])
   }
 }

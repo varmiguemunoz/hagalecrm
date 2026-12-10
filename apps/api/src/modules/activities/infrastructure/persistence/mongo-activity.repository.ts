@@ -55,9 +55,9 @@ export class MongoActivityRepository implements ActivityRepository {
     const filter: QueryFilter<ActivityDocument> = {
       crmId: toObjectId(crmId),
       type: 'task',
-      assigneeId,
       completedAt: isPending ? null : { $ne: null },
     }
+    if (assigneeId !== undefined) filter.assigneeId = assigneeId
     const sort: Record<string, SortOrder> = isPending ? { dueAt: 1, _id: 1 } : { completedAt: -1, _id: -1 }
     const [documents, total] = await Promise.all([
       this.model

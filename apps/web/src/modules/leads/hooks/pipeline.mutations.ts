@@ -29,6 +29,7 @@ export function useMoveLead(crmId: string, filter: BoardQuery) {
     onSuccess: (lead) => {
       queryClient.setQueryData(leadsKeys.detail(crmId, lead.id), lead)
       void queryClient.invalidateQueries({ queryKey: activitiesKeys.timeline(crmId, lead.id) })
+      void queryClient.invalidateQueries({ queryKey: activitiesKeys.recent(crmId) })
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: leadsKeys.lists(crmId) }),
   })
@@ -54,6 +55,7 @@ export function useMoveLeadFromDetail(crmId: string, leadId: string) {
     onSuccess: (lead) => {
       queryClient.setQueryData(detailKey, lead)
       void queryClient.invalidateQueries({ queryKey: activitiesKeys.timeline(crmId, lead.id) })
+      void queryClient.invalidateQueries({ queryKey: activitiesKeys.recent(crmId) })
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: leadsKeys.lists(crmId) }),
   })

@@ -20,10 +20,4 @@ export const agencyCrmsQueries = {
       queryKey: agencyCrmsKeys.detail(agencyId, crmId),
       queryFn: () => agencyCrmsService.get(agencyId, crmId),
     }),
-
-  clientAgreement: (crmId: string) =>
-    queryOptions({
-      queryKey: ['crm-agreement', crmId],
-      queryFn: () => agencyCrmsService.getClientAgreement(crmId),
-    }),
 }

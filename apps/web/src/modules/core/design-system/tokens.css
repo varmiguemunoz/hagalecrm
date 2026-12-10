@@ -43,6 +43,10 @@
   --color-warning-soft: var(--app-warning-soft);
   --color-danger: var(--app-danger);
   --color-danger-soft: var(--app-danger-soft);
+  --color-info: var(--app-info);
+  --color-info-soft: var(--app-info-soft);
+  --color-highlight: var(--app-highlight);
+  --color-highlight-soft: var(--app-highlight-soft);
 }
 
 @utility title-display {

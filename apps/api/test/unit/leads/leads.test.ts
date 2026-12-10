@@ -10,7 +10,6 @@ import {
   InMemoryLeadRepository,
   leadFields,
   RecordingLeadTimeline,
-  FakeLeadDirectory,
   RecordingLeadNotifier,
 } from '@test/support/in-memory-leads'
 import { immediateUnitOfWork } from '@test/support/unit-of-work'
@@ -27,15 +26,14 @@ function setUp() {
   const people = new FixedCrmPeople([{ userId: 'sam', name: 'Sam', email: 'sam@example.com' }])
   const auditLog = new InMemoryAuditLog()
   const timeline = new RecordingLeadTimeline()
-  const directory = new FakeLeadDirectory(['contact_1'])
   const notifier = new RecordingLeadNotifier()
 
   return {
     leads,
     timeline,
     notifier,
-    createLead: new CreateLead({ leads, stages, people, auditLog, timeline, directory, notifier, unitOfWork: immediateUnitOfWork }),
-    updateLead: new UpdateLead({ leads, people, auditLog, timeline, directory, notifier, unitOfWork: immediateUnitOfWork }),
+    createLead: new CreateLead({ leads, stages, people, auditLog, timeline, notifier, unitOfWork: immediateUnitOfWork }),
+    updateLead: new UpdateLead({ leads, people, auditLog, timeline, notifier, unitOfWork: immediateUnitOfWork }),
     discardLead: new DiscardLead(leads, auditLog, timeline, immediateUnitOfWork),
     restoreLead: new RestoreLead(leads, stages, auditLog, timeline, immediateUnitOfWork),
   }
@@ -115,22 +113,6 @@ describe('Changing a lead', () => {
     expect(updated.ownerId).toBe('sam')
     expect(timeline.entries.map((entry) => entry.event)).toEqual(['lead_created', 'owner_changed'])
     expect(notifier.assigned).toMatchObject([{ ownerId: 'sam' }])
-  })
-
-  it('links only contacts of the CRM', async () => {
-    const { createLead, updateLead } = setUp()
-    const lead = await createLead.execute({ crmId: CRM, actorId: 'sam', origin: 'manual', fields: leadFields() })
-
-    await expect(
-      updateLead.execute({ crmId: CRM, leadId: lead.id, actorId: 'sam', changes: { contactId: 'contact_1' } }),
-    ).resolves.toMatchObject({
-      contactId: 'contact_1',
-    })
-    await expect(
-      updateLead.execute({ crmId: CRM, leadId: lead.id, actorId: 'sam', changes: { contactId: 'stranger' } }),
-    ).rejects.toMatchObject({
-      details: { reason: 'unknown_contact' },
-    })
   })
 
   it('does not let an edit turn a lead into a duplicate', async () => {

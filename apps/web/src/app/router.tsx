@@ -1,14 +1,13 @@
 import { createBrowserRouter, type RouteObject } from 'react-router'
-import { agencyCrmsPages, clientAgreementPages } from '@/modules/agency-crms'
+import { agencyCrmsPages } from '@/modules/agency-crms'
 import { authPrivateRoutes, authPublicRoutes, requireAuth } from '@/modules/auth'
 import { BootScreen } from '@/modules/core/components/BootScreen'
 import { NotFound } from '@/modules/core/components/NotFound'
 import { RouteError } from '@/modules/core/components/RouteError'
 import { crmSettingsPages } from '@/modules/crm-settings'
 import { leadsPages } from '@/modules/leads'
-import { myTasksPages } from '@/modules/activities'
+import { tasksPages } from '@/modules/activities'
 import { capturePages } from '@/modules/capture'
-import { directoryPages } from '@/modules/directory'
 import {
   AgencyWorkspaceLayout,
   CrmWorkspaceLayout,
@@ -64,10 +63,8 @@ const privatePages: RouteObject = {
       children: withPageErrors([
         ...crmDashboardPages,
         ...leadsPages,
-        ...myTasksPages,
+        ...tasksPages,
         ...capturePages,
-        ...directoryPages,
-        ...clientAgreementPages,
         ...crmUsersPages,
         ...crmSettingsPages,
       ]),

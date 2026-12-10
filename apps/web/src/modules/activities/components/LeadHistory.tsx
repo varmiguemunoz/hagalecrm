@@ -49,7 +49,14 @@ export function LeadHistory({ crmId, leadId, people }: LeadHistoryProps) {
       {activities.length > 0 && (
         <ol aria-label={t('historyCaption')} className="flex flex-col pt-2">
           {activities.map((activity) => (
-            <ActivityItem key={activity.id} crmId={crmId} activity={activity} nameOf={nameOf} />
+            <ActivityItem
+              key={activity.id}
+              crmId={crmId}
+              activity={activity}
+              people={people}
+              currentUserId={currentUserId}
+              nameOf={nameOf}
+            />
           ))}
         </ol>
       )}

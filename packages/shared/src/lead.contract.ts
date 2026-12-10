@@ -32,8 +32,6 @@ const leadFieldsSchema = z.object({
   valueCents: z.number().int().min(0).max(1_000_000_000_000).nullable(),
   currency: currencySchema,
   ownerId: z.string().min(1).nullable(),
-  contactId: objectIdSchema.nullable().optional(),
-  companyId: objectIdSchema.nullable().optional(),
   attributes: leadAttributesSchema,
 })
 
@@ -79,8 +77,6 @@ export const leadSchema = z.object({
   valueCents: z.number().nullable(),
   currency: currencySchema,
   ownerId: z.string().nullable(),
-  contactId: objectIdSchema.nullable(),
-  companyId: objectIdSchema.nullable(),
   stageId: objectIdSchema.nullable(),
   status: leadStatusSchema,
   attributes: z.record(z.string(), z.string()),

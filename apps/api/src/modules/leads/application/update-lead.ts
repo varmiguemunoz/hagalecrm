@@ -1,14 +1,7 @@
 import type { CrmPeople } from '@/modules/leads/domain/crm-people'
 import { type Lead, type LeadFields, normalizeLeadFields } from '@/modules/leads/domain/lead'
-import type { LeadDirectory } from '@/modules/leads/domain/lead-directory'
 import type { LeadNotifier } from '@/modules/leads/domain/lead-notifier'
-import {
-  assertDirectoryLinks,
-  assertOwnerBelongsToCrm,
-  duplicateLeadError,
-  duplicateQueryFor,
-  leadNotFound,
-} from '@/modules/leads/domain/lead-rules'
+import { assertOwnerBelongsToCrm, duplicateLeadError, duplicateQueryFor, leadNotFound } from '@/modules/leads/domain/lead-rules'
 import type { LeadTimeline } from '@/modules/leads/domain/lead-timeline'
 import type { LeadRepository } from '@/modules/leads/domain/lead.repository'
 import type { AuditLog } from '@/shared/domain/audit-log'
@@ -26,7 +19,6 @@ export interface UpdateLeadPorts {
   people: CrmPeople
   auditLog: AuditLog
   timeline: LeadTimeline
-  directory: LeadDirectory
   notifier: LeadNotifier
   unitOfWork: UnitOfWork
 }
@@ -64,7 +56,6 @@ export class UpdateLead {
     const existing = await this.ports.leads.findDuplicate(lead.crmId, duplicateQueryFor(contact, lead.id))
     if (existing) throw duplicateLeadError(existing)
     if ('ownerId' in changes) assertOwnerBelongsToCrm(changes.ownerId, await this.ports.people.list(lead.crmId))
-    await assertDirectoryLinks(lead.crmId, changes, this.ports.directory)
   }
 
   private async recordOwnerChange(before: Lead, after: Lead, actorId: string) {

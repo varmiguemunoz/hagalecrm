@@ -19,8 +19,6 @@ export interface LeadDocument {
   valueCents: number | null
   currency: LeadCurrency
   ownerId: string | null
-  contactId: Types.ObjectId | null
-  companyId: Types.ObjectId | null
   stageId: Types.ObjectId | null
   status: LeadStatus
   attributes: Map<string, string> | Record<string, string>
@@ -62,8 +60,6 @@ export const LeadSchema = new Schema<LeadDocument>(
     valueCents: { type: Number, default: null },
     currency: { type: String, enum: ['USD', 'COP', 'MXN'], default: 'USD' },
     ownerId: { type: String, default: null },
-    contactId: { type: Schema.Types.ObjectId, default: null },
-    companyId: { type: Schema.Types.ObjectId, default: null },
     stageId: { type: Schema.Types.ObjectId, default: null },
     status: { type: String, enum: ['open', 'won', 'lost', 'discarded'], required: true },
     attributes: { type: Map, of: String, default: {} },
@@ -82,8 +78,6 @@ LeadSchema.index({ crmId: 1, deletedAt: 1, createdAt: -1 })
 LeadSchema.index({ crmId: 1, stageId: 1 })
 LeadSchema.index({ crmId: 1, ownerId: 1 })
 LeadSchema.index({ crmId: 1, status: 1 })
-LeadSchema.index({ crmId: 1, contactId: 1 }, { partialFilterExpression: { contactId: { $type: 'objectId' } } })
-LeadSchema.index({ crmId: 1, companyId: 1 }, { partialFilterExpression: { companyId: { $type: 'objectId' } } })
 LeadSchema.index({ crmId: 1, email: 1 })
 LeadSchema.index({ crmId: 1, phoneKey: 1 })
 LeadSchema.plugin(crmScopedPlugin)

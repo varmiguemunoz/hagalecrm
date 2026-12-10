@@ -54,7 +54,7 @@ describe('Agency people inside a client CRM', () => {
       (await as('ana').post(`/crms/${clientCrm.id}/leads/${leadId}/activities`, task(null)).expect(201)).body,
     )
     const lead = leadSchema.parse((await as('sam').patch(`/crms/${clientCrm.id}/leads/${leadId}`, { ownerId: 'amy' }).expect(200)).body)
-    const anaTasks = taskPageSchema.parse((await as('ana').get(`/crms/${clientCrm.id}/my-tasks`).expect(200)).body)
+    const anaTasks = taskPageSchema.parse((await as('ana').get(`/crms/${clientCrm.id}/tasks`).expect(200)).body)
 
     expect(mine.assigneeId).toBe('ana')
     expect(nobodys.assigneeId).toBeNull()

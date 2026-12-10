@@ -45,10 +45,6 @@ function hasOrderedEstimate({
 
 export const savedCrmAgreementSchema = crmAgreementSchema.and(z.object({ updatedAt: isoDateSchema }))
 
-export const crmAgreementResponseSchema = z.object({
-  agreement: savedCrmAgreementSchema.nullable(),
-})
-
 export const agreementSummarySchema = z.object({
   guaranteedLeadsPerMonth: leadCountSchema,
   monthlyPriceCents: centsSchema,
@@ -59,5 +55,4 @@ export type Currency = z.infer<typeof currencySchema>
 export type AgreementAddOn = z.infer<typeof agreementAddOnSchema>
 export type CrmAgreement = z.infer<typeof crmAgreementSchema>
 export type SavedCrmAgreement = z.infer<typeof savedCrmAgreementSchema>
-export type CrmAgreementResponse = z.infer<typeof crmAgreementResponseSchema>
 export type AgreementSummary = z.infer<typeof agreementSummarySchema>

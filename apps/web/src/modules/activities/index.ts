@@ -1,6 +1,5 @@
-export { myTasksPages } from '@/modules/activities/routes'
+export { tasksPages } from '@/modules/activities/routes'
 export { activitiesMessages } from '@/modules/activities/messages'
 export { activitiesKeys } from '@/modules/activities/hooks/activities.queries'
 export { LeadHistory } from '@/modules/activities/components/LeadHistory'
-export { LeadsHistory } from '@/modules/activities/components/LeadsHistory'
 export { RecentActivity } from '@/modules/activities/components/RecentActivity'

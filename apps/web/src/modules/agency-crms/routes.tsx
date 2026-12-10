@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router'
-import { agencyCrmLoader, clientAgreementLoader } from '@/modules/agency-crms/loaders/agency-crms.loaders'
+import { agencyCrmLoader } from '@/modules/agency-crms/loaders/agency-crms.loaders'
 
 export const agencyCrmsPages: RouteObject[] = [
   {
@@ -30,17 +30,6 @@ export const agencyCrmsPages: RouteObject[] = [
     lazy: async () => {
       const { AgreementEditPage } = await import('@/modules/agency-crms/pages/AgreementEditPage')
       return { Component: AgreementEditPage }
-    },
-  },
-]
-
-export const clientAgreementPages: RouteObject[] = [
-  {
-    path: 'agreement',
-    loader: clientAgreementLoader,
-    lazy: async () => {
-      const { ClientAgreementPage } = await import('@/modules/agency-crms/pages/ClientAgreementPage')
-      return { Component: ClientAgreementPage }
     },
   },
 ]

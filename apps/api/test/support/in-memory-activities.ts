@@ -39,7 +39,7 @@ export class InMemoryActivityRepository implements ActivityRepository {
       (activity) =>
         activity.crmId === crmId &&
         activity.type === 'task' &&
-        activity.assigneeId === assigneeId &&
+        (assigneeId === undefined || activity.assigneeId === assigneeId) &&
         (status === 'pending') === (activity.completedAt === null),
     )
     return { items, total: items.length }

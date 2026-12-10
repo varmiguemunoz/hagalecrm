@@ -1,11 +1,4 @@
-import {
-  agencyCrmDetailSchema,
-  agencyCrmPageSchema,
-  type CrmAgreement,
-  crmAgreementResponseSchema,
-  meSchema,
-  workspaceRefSchema,
-} from '@hagalecrm/shared'
+import { agencyCrmDetailSchema, agencyCrmPageSchema, type CrmAgreement, meSchema, workspaceRefSchema } from '@hagalecrm/shared'
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -143,18 +136,10 @@ describe('Onboarding and client CRMs of an agency', () => {
         .expect(400)
     })
 
-    it('shows the full agreement to the admin of the client CRM', async () => {
+    it('keeps the agreement out of the client CRM', async () => {
       await workspaceFactory(app).member('carl', clientCrmId, 'admin')
 
-      const response = await as('carl').get(`/crms/${clientCrmId}/agreement`).expect(200)
-
-      expect(crmAgreementResponseSchema.parse(response.body).agreement).toMatchObject({ monthlyPriceCents: 90_000, adSpendCents: 150_000 })
-    })
-
-    it('keeps the agreement away from sellers', async () => {
-      await workspaceFactory(app).member('sam', clientCrmId, 'seller')
-
-      await as('sam').get(`/crms/${clientCrmId}/agreement`).expect(403)
+      await as('carl').get(`/crms/${clientCrmId}/agreement`).expect(404)
     })
 
     it('does not let the client change the agreement or create CRMs', async () => {

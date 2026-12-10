@@ -39,7 +39,7 @@ Domain and application talk to other modules only through ports. Example: the au
 - Important changes are recorded through the `AuditLog` port (`shared/domain/audit-log.ts`).
 - A client CRM reached under an agency route (`agencies/:agencyId/crms/:crmId`) must belong to that agency: use cases call `assertCrmOfAgency`, which answers 403 like any other missing access.
 - Onboarding (`/onboarding/agency`, `/onboarding/crm`) only works for a user with no workspace yet (409 otherwise). New CRMs get their pipeline stages from a template (`pipelines/domain/pipeline-templates.ts`: rentals, b2b, generic, in es or en).
-- The commercial agreement of a CRM lives in `crm_agreements` (money in cents). The agency edits it; the client CRM admin reads it (`crm:agreement:read`); sellers don't see it.
+- The commercial agreement of a CRM lives in `crm_agreements` (money in cents). Only the agency reads and edits it; the client CRM never gets it. The client admin only sees the guarantee progress on the dashboard (`crm:guarantee:read`).
 
 ## Rules
 
@@ -57,13 +57,14 @@ Domain and application talk to other modules only through ports. Example: the au
 - `searchText` (name, company, email, phone digits) backs the search; `phoneKey` and `searchText` are recomputed on every update.
 - A lead's `status` follows the category of its stage (`won`, `lost`, otherwise `open`) unless it is discarded. `MoveLead` sets `firstContactedAt` and `qualifiedAt` the first time a lead reaches those categories; `wonAt` and `lostAt` only while it stays there.
 - `PUT /stages` replaces the whole pipeline: leads of removed stages move to the first stage, and statuses are re-synced with the categories.
-- Deleting is soft (`deletedAt`) and only for `crm:leads:delete` (admins). Discarding keeps the lead with a category and a reason.
+- Deleting is soft (`deletedAt`), only for `crm:leads:delete` (admins) and only for discarded leads (`lead_not_discarded`). Discarding keeps the lead with a category and a reason.
 
 ## Activities
 
 - Types: `note`, `comment`, `call`, `meeting`, `task` (with `dueAt` and `assigneeId`) and `event` (automatic: `lead_created`, `stage_changed`, `owner_changed`, `lead_discarded`, `lead_restored`, `duplicate_received`).
 - Lead use cases write events through the `LEAD_TIMELINE` port; `ActivityPersistenceModule` owns the collection so `LeadsModule` and `ActivitiesModule` don't import each other in a cycle.
-- Only the author or an admin edits or deletes an activity; the assignee can also complete a task. Events can't be changed.
+- Only the author edits or deletes an activity, admins included; the assignee can also complete a task. Events can't be changed.
+- Every task belongs to a lead. `GET /crms/:crmId/tasks?assignee=` takes `me` (default), `all`, `unassigned` or a user id; only `crm:tasks:read_all` (admins) can ask for anything but `me` (`not_allowed`).
 - The history pages with a cursor (`_id` descending).
 
 ## Lead capture
@@ -73,13 +74,6 @@ Domain and application talk to other modules only through ports. Example: the au
 - Only the key hash is stored; the key is returned once when it's created or rotated.
 - Import and export need `crm:leads:transfer` (admins). Imports arrive in batches of 500 rows and answer one result per row; exports are CSV with a BOM and formula-safe cells.
 - `configureApp` (helmet, CORS, shutdown hooks) runs in `main.ts` and in the e2e app, so tests cover the same setup as production.
-
-## Contacts and companies
-
-- `directory` module. Leads carry `contactId` and `companyId`; `LEAD_DIRECTORY` checks they belong to the CRM (`unknown_contact`, `unknown_company`).
-- `DirectoryPersistenceModule` owns the collections so `LeadsModule` can use them without a cycle.
-- `POST /leads/:leadId/contact` reuses a contact with the same email or phone and a company with the same name, or creates them, and links the lead.
-- Deleting a contact or company (admins) unlinks its leads and contacts instead of deleting them.
 
 ## Notifications and jobs
 
@@ -129,12 +123,12 @@ Domain and application talk to other modules only through ports. Example: the au
 - `LEAD_STATS` (Leads) does the counting with indexed `countDocuments` and aggregations; `dashboards/` only combines it. `crmSnapshot` builds one CRM; the agency dashboard is the snapshots of its CRMs merged with `dashboard-math`.
 - Leads count in the period by `createdAt`. Delivered = not invalid or duplicate. Unattended = open, no first contact, older than 24 h. The guarantee always uses the current month, whatever the period.
 - Series buckets follow the `timeZone` query (the browser's) or `REPORT_TIMEZONE`; `fillSeries` adds the empty buckets so every chart has a continuous axis.
-- Sellers don't see the guarantee or the "below pace" alert (`crm:agreement:read`). Cost per lead = ad spend / leads delivered this month.
+- Sellers don't see the guarantee or the "below pace" alert (`crm:guarantee:read`). Cost per lead = ad spend / leads delivered this month.
 
 ## Endpoints
 
 The full list, with bodies, queries and answers, is in `/docs`.
 
-Modules: `auth`, `organizations` (agencies, CRMs, memberships, agreements, access), `pipelines` (stages), `onboarding` (HTTP that composes organizations and pipelines), `team` (members and invitations), `leads`, `activities`, `intake`, `directory`, `notifications`, `dashboards`, `health`.
+Modules: `auth`, `organizations` (agencies, CRMs, memberships, agreements, access), `pipelines` (stages), `onboarding` (HTTP that composes organizations and pipelines), `team` (members and invitations), `leads`, `activities`, `intake`, `notifications`, `dashboards`, `health`.
 
 Email goes through the `EmailSender` port (`shared/domain/email-sender.ts`): Resend when `RESEND_API_KEY` is set, otherwise the email is printed in the log. Invitations store only a SHA-256 hash of their token, last 14 days, and are accepted only by an account whose email matches. A workspace always keeps someone in charge: an owner in an agency, an admin in a standalone CRM.

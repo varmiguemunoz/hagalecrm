@@ -120,9 +120,13 @@ describe('Leads', () => {
     await as('tom').get(`/crms/${otherCrm.id}/leads/${leadId}`).expect(404)
   })
 
-  it('lets only admins delete', async () => {
+  it('lets only admins delete, and only discarded leads', async () => {
+    const notDiscarded = await as('marta').delete(`/crms/${crm.id}/leads/${leadId}`).expect(409)
+    await as('pedro').post(`/crms/${crm.id}/leads/${leadId}/discard`, { category: 'spam', reason: null }).expect(200)
     await as('pedro').delete(`/crms/${crm.id}/leads/${leadId}`).expect(403)
     await as('marta').delete(`/crms/${crm.id}/leads/${leadId}`).expect(204)
+
+    expect(apiErrorSchema.parse(notDiscarded.body).reason).toBe('lead_not_discarded')
     await as('marta').get(`/crms/${crm.id}/leads/${leadId}`).expect(404)
   })
 

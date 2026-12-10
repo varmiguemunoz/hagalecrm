@@ -106,10 +106,6 @@ export class MongoLeadRepository implements LeadRepository {
     )
   }
 
-  async unlinkDirectoryEntry(crmId: string, field: 'contactId' | 'companyId', entryId: string) {
-    await this.model.updateMany({ crmId: toObjectId(crmId), [field]: toObjectId(entryId) }, { $set: { [field]: null } })
-  }
-
   async syncStatusInStage(crmId: string, stageId: string, status: LeadStatus) {
     await this.model.updateMany(
       { crmId: toObjectId(crmId), stageId: toObjectId(stageId), status: { $nin: ['discarded', status] } },
@@ -119,7 +115,7 @@ export class MongoLeadRepository implements LeadRepository {
 }
 
 function searchFilter(crmId: string, criteria: Omit<LeadFilter, 'page' | 'pageSize'>) {
-  const { search, stageId, ownerId, status, source, campaign, contactId, companyId } = criteria
+  const { search, stageId, ownerId, status, source, campaign } = criteria
   const filter: QueryFilter<LeadDocument> = { crmId: toObjectId(crmId), deletedAt: null }
   if (search) filter.searchText = { $regex: escapeRegex(search.toLowerCase()) }
   if (stageId && isObjectId(stageId)) filter.stageId = toObjectId(stageId)
@@ -127,8 +123,6 @@ function searchFilter(crmId: string, criteria: Omit<LeadFilter, 'page' | 'pageSi
   if (status) filter.status = status
   if (source) filter.source = source
   if (campaign) filter.campaign = campaign
-  if (contactId && isObjectId(contactId)) filter.contactId = toObjectId(contactId)
-  if (companyId && isObjectId(companyId)) filter.companyId = toObjectId(companyId)
   return filter
 }
 
@@ -156,8 +150,6 @@ function toLead(document: LeadDocument): Lead {
     valueCents: document.valueCents,
     currency: document.currency,
     ownerId: document.ownerId,
-    contactId: document.contactId?.toString() ?? null,
-    companyId: document.companyId?.toString() ?? null,
     stageId: document.stageId?.toString() ?? null,
     status: document.status,
     attributes: attributesOf(document.attributes ?? {}),

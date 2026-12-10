@@ -9,7 +9,6 @@ import { milestonesAfterMove } from '@/modules/leads/domain/lead-pipeline'
 import { StageRepositoryPipelineStages } from '@/modules/leads/infrastructure/stage-repository.pipeline-stages'
 import { InMemoryAuditLog } from '@test/support/in-memory-audit-log'
 import {
-  FakeLeadDirectory,
   FixedCrmPeople,
   InMemoryLeadRepository,
   leadFields,
@@ -42,7 +41,6 @@ async function setUp() {
     people,
     auditLog,
     timeline,
-    directory: new FakeLeadDirectory(),
     notifier: new RecordingLeadNotifier(),
     unitOfWork: immediateUnitOfWork,
   })

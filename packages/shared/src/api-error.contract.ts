@@ -15,11 +15,11 @@ export const apiErrorReasonSchema = z.enum([
   'unknown_owner',
   'unknown_stage',
   'lead_discarded',
+  'lead_not_discarded',
   'unknown_assignee',
   'not_author',
+  'not_allowed',
   'invalid_payload',
-  'unknown_contact',
-  'unknown_company',
 ])
 
 export const apiErrorSchema = z.object({

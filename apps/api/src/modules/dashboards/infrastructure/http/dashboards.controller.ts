@@ -37,7 +37,7 @@ export class CrmDashboardController {
     @Query({ schema: dashboardQuerySchema }) query: DashboardQuery,
   ): Promise<CrmDashboard> {
     const result = await this.getCrmDashboard.execute(access.organization.id, requestOf(query))
-    return toCrmDashboard(result, can(access.role, 'crm:agreement:read'))
+    return toCrmDashboard(result, can(access.role, 'crm:guarantee:read'))
   }
 }
 

@@ -14,8 +14,6 @@ export interface LeadFields {
   valueCents: number | null
   currency: LeadCurrency
   ownerId: string | null
-  contactId: string | null
-  companyId: string | null
   attributes: Record<string, string>
 }
 

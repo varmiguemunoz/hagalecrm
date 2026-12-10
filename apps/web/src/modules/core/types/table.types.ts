@@ -3,7 +3,7 @@ import type { PAGE_SIZES } from '@/modules/core/lib/pagination'
 
 export interface Column<Row> {
   key: string
-  header: string
+  header: ReactNode
   cell: (row: Row) => ReactNode
   align?: 'start' | 'end'
   wrap?: boolean

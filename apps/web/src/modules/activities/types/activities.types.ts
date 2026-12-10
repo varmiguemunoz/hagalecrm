@@ -1,4 +1,4 @@
-import type { ActivityTimeline, TaskStatus } from '@hagalecrm/shared'
+import type { ActivityTimeline, CrmPerson, TaskStatus } from '@hagalecrm/shared'
 import type { InfiniteData } from '@tanstack/react-query'
 import type { activitiesMessages } from '@/modules/activities/messages'
 
@@ -19,6 +19,17 @@ export type NameOf = (userId: string) => string
 
 export interface TaskFilter {
   status: TaskStatus
+  assignee: string
   page: number
   pageSize: number
+}
+
+export interface PickedLead {
+  id: string
+  name: string
+}
+
+export interface TaskColumnsOptions {
+  people: CrmPerson[]
+  showAssignee: boolean
 }

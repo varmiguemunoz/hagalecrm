@@ -1,12 +1,6 @@
 import type { Activity, ActivityChanges } from '@/modules/activities/domain/activity'
 import type { ActivityDirectory } from '@/modules/activities/domain/activity-directory'
-import {
-  type ActivityActor,
-  activityNotFound,
-  assertAssigneeIsMember,
-  assertCanChange,
-  assertCanDelete,
-} from '@/modules/activities/domain/activity-rules'
+import { activityNotFound, assertAssigneeIsMember, assertCanChange, assertCanDelete } from '@/modules/activities/domain/activity-rules'
 import type { ActivityRepository } from '@/modules/activities/domain/activity.repository'
 import type { TaskNotifier } from '@/modules/activities/domain/task-notifier'
 import type { UnitOfWork } from '@/shared/domain/unit-of-work'
@@ -22,7 +16,7 @@ export interface ActivityEdits {
 export interface UpdateActivityCommand {
   crmId: string
   activityId: string
-  actor: ActivityActor
+  actorId: string
   edits: ActivityEdits
 }
 
@@ -39,18 +33,18 @@ export class UpdateActivity {
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  async execute({ crmId, activityId, actor, edits }: UpdateActivityCommand) {
+  async execute({ crmId, activityId, actorId, edits }: UpdateActivityCommand) {
     return this.unitOfWork.run(async () => {
       const activity = await this.activities.findById(crmId, activityId)
       if (!activity) throw activityNotFound()
 
       const changes = toChanges(activity, edits, new Date())
-      assertCanChange(activity, actor, changes)
+      assertCanChange(activity, actorId, changes)
       if ('assigneeId' in changes) assertAssigneeIsMember(changes.assigneeId, await this.directory.memberIds(crmId))
 
       const updated = await this.activities.update(crmId, activityId, changes)
       if (updated.assigneeId && updated.assigneeId !== activity.assigneeId) {
-        const notice = { crmId, leadId: updated.leadId, title: updated.title ?? '', assigneeId: updated.assigneeId, actorId: actor.userId }
+        const notice = { crmId, leadId: updated.leadId, title: updated.title ?? '', assigneeId: updated.assigneeId, actorId }
         await this.notifier.taskAssigned(notice)
       }
       return updated
@@ -64,12 +58,12 @@ export class DeleteActivity {
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  async execute(crmId: string, activityId: string, actor: ActivityActor) {
+  async execute(crmId: string, activityId: string, actorId: string) {
     return this.unitOfWork.run(async () => {
       const activity = await this.activities.findById(crmId, activityId)
       if (!activity) throw activityNotFound()
 
-      assertCanDelete(activity, actor)
+      assertCanDelete(activity, actorId)
       await this.activities.delete(crmId, activityId)
     })
   }

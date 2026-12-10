@@ -62,10 +62,7 @@ export class LeadsController {
     @CurrentCrmAccess() access: CrmRequestAccess,
     @Body({ schema: createLeadSchema }) fields: CreateLeadBody,
   ): Promise<Lead> {
-    const links = { contactId: fields.contactId ?? null, companyId: fields.companyId ?? null }
-    return toLeadResponse(
-      await this.createLead.execute({ crmId: access.organization.id, actorId, origin: 'manual', fields: { ...fields, ...links } }),
-    )
+    return toLeadResponse(await this.createLead.execute({ crmId: access.organization.id, actorId, origin: 'manual', fields }))
   }
 
   @ApiContract({ summary: 'Get a lead', response: leadSchema })
@@ -108,7 +105,7 @@ export class LeadsController {
     return toLeadResponse(await this.restoreLead.execute(access.organization.id, leadId, actorId))
   }
 
-  @ApiContract({ summary: 'Delete a lead for good' })
+  @ApiContract({ summary: 'Delete a lead for good', description: 'Only discarded leads can be deleted.' })
   @Delete('leads/:leadId')
   @HttpCode(204)
   @RequirePermission('crm:leads:delete')

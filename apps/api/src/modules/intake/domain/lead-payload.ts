@@ -129,8 +129,6 @@ export function readLeadPayload(payload: unknown): PayloadReading {
       valueCents: mapped.value ? parseAmountCents(mapped.value) : null,
       currency: readCurrency(mapped.currency),
       ownerId: null,
-      contactId: null,
-      companyId: null,
       attributes,
     },
   }

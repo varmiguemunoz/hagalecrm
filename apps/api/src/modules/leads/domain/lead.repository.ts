@@ -9,8 +9,6 @@ export interface LeadFilter {
   status?: LeadStatus
   source?: string
   campaign?: string
-  contactId?: string
-  companyId?: string
   page: number
   pageSize: number
 }
@@ -37,5 +35,4 @@ export interface LeadRepository {
   boardColumn(crmId: string, stageId: string, filter: BoardFilter, limit: number): Promise<{ items: Lead[]; total: number }>
   moveAllToStage(crmId: string, fromStageIds: string[], toStageId: string): Promise<void>
   syncStatusInStage(crmId: string, stageId: string, status: LeadStatus): Promise<void>
-  unlinkDirectoryEntry(crmId: string, field: 'contactId' | 'companyId', entryId: string): Promise<void>
 }

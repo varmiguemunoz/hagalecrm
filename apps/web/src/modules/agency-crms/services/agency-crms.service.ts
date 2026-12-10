@@ -3,7 +3,6 @@ import {
   agencyCrmPageSchema,
   type CreateAgencyCrm,
   type CrmAgreement,
-  crmAgreementResponseSchema,
   savedCrmAgreementSchema,
   type UpdateAgencyCrm,
 } from '@hagalecrm/shared'
@@ -38,10 +37,5 @@ export const agencyCrmsService = {
   saveAgreement: async (agencyId: string, crmId: string, agreement: CrmAgreement) => {
     const response = await http.put(`${crmPath(agencyId, crmId)}/agreement`, agreement)
     return savedCrmAgreementSchema.parse(response.data)
-  },
-
-  getClientAgreement: async (crmId: string) => {
-    const response = await http.get(`/crms/${crmId}/agreement`)
-    return crmAgreementResponseSchema.parse(response.data)
   },
 }

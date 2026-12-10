@@ -1,11 +1,5 @@
 import { Module } from '@nestjs/common'
-import {
-  DescribeActivity,
-  ListActivitiesOfLeads,
-  ListLeadActivities,
-  ListMyTasks,
-  ListRecentActivity,
-} from '@/modules/activities/application/activity-queries'
+import { DescribeActivity, ListLeadActivities, ListTasks, ListRecentActivity } from '@/modules/activities/application/activity-queries'
 import { DeleteActivity, UpdateActivity } from '@/modules/activities/application/change-activity'
 import { LogActivity } from '@/modules/activities/application/log-activity'
 import { ACTIVITY_DIRECTORY, type ActivityDirectory } from '@/modules/activities/domain/activity-directory'
@@ -52,19 +46,14 @@ const withRepositoryAndDirectory = [ACTIVITY_REPOSITORY, ACTIVITY_DIRECTORY]
       useFactory: (activities: ActivityRepository, directory: ActivityDirectory) => new ListLeadActivities(activities, directory),
     },
     {
-      provide: ListActivitiesOfLeads,
-      inject: withRepositoryAndDirectory,
-      useFactory: (activities: ActivityRepository, directory: ActivityDirectory) => new ListActivitiesOfLeads(activities, directory),
-    },
-    {
       provide: ListRecentActivity,
       inject: withRepositoryAndDirectory,
       useFactory: (activities: ActivityRepository, directory: ActivityDirectory) => new ListRecentActivity(activities, directory),
     },
     {
-      provide: ListMyTasks,
+      provide: ListTasks,
       inject: withRepositoryAndDirectory,
-      useFactory: (activities: ActivityRepository, directory: ActivityDirectory) => new ListMyTasks(activities, directory),
+      useFactory: (activities: ActivityRepository, directory: ActivityDirectory) => new ListTasks(activities, directory),
     },
     {
       provide: DeleteActivity,

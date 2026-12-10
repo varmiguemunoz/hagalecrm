@@ -42,4 +42,5 @@ export const ActivitySchema = new Schema<ActivityDocument>(
 
 ActivitySchema.index({ crmId: 1, leadId: 1, _id: -1 })
 ActivitySchema.index({ crmId: 1, assigneeId: 1, completedAt: 1, dueAt: 1 }, { partialFilterExpression: { type: 'task' } })
+ActivitySchema.index({ crmId: 1, completedAt: 1, dueAt: 1 }, { partialFilterExpression: { type: 'task' } })
 ActivitySchema.plugin(crmScopedPlugin)

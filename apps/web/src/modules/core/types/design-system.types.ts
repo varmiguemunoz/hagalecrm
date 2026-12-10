@@ -1,4 +1,4 @@
-export type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger'
+export type BadgeTone = 'neutral' | 'success' | 'warning' | 'danger' | 'accent' | 'info' | 'highlight'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'rail'
 

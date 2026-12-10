@@ -1,7 +1,6 @@
 import { DomainError } from '@/shared/domain/domain-error'
 import type { CrmPerson } from './crm-people'
 import { type Lead, phoneKeyOf } from './lead'
-import type { LeadDirectory } from './lead-directory'
 import type { DuplicateQuery } from './lead.repository'
 
 export function duplicateQueryFor(fields: { email: string | null; phone: string | null }, excludeLeadId?: string): DuplicateQuery {
@@ -22,25 +21,17 @@ export function assertOwnerBelongsToCrm(ownerId: string | null | undefined, peop
   }
 }
 
-export async function assertDirectoryLinks(
-  crmId: string,
-  links: { contactId?: string | null; companyId?: string | null },
-  directory: LeadDirectory,
-) {
-  if (links.contactId && !(await directory.contactExists(crmId, links.contactId))) {
-    throw new DomainError('INVALID', 'The contact does not belong to this CRM', { reason: 'unknown_contact' })
-  }
-  if (links.companyId && !(await directory.companyExists(crmId, links.companyId))) {
-    throw new DomainError('INVALID', 'The company does not belong to this CRM', { reason: 'unknown_company' })
-  }
-}
-
 export function leadNotFound() {
   return new DomainError('NOT_FOUND', 'Lead not found')
 }
 
 export function unknownStage() {
   return new DomainError('INVALID', 'The stage does not belong to this CRM', { reason: 'unknown_stage' })
+}
+
+export function assertCanDelete(lead: Lead) {
+  if (lead.status === 'discarded') return
+  throw new DomainError('CONFLICT', 'Discard the lead before deleting it', { reason: 'lead_not_discarded' })
 }
 
 export function leadIsDiscarded() {

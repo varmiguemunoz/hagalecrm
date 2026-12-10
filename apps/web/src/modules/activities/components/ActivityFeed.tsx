@@ -1,7 +1,8 @@
 import type { ActivityTimeline, CrmPerson } from '@hagalecrm/shared'
-import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query'
+import { type InfiniteData, type UseInfiniteQueryResult, useQuery } from '@tanstack/react-query'
 import { ActivityItem } from '@/modules/activities/components/ActivityItem'
 import { activitiesMessages } from '@/modules/activities/messages'
+import { authQueries } from '@/modules/auth'
 import { Button } from '@/modules/core/design-system/Button'
 import { Skeleton } from '@/modules/core/design-system/Skeleton'
 import { useT } from '@/modules/core/lib/i18n'
@@ -16,6 +17,7 @@ interface ActivityFeedProps {
 
 export function ActivityFeed({ crmId, timeline, people, caption, emptyText }: ActivityFeedProps) {
   const t = useT(activitiesMessages)
+  const currentUserId = useQuery(authQueries.me()).data?.user.id ?? null
   const activities = timeline.data?.pages.flatMap((page) => page.items) ?? []
 
   const nameOf = (userId: string) => {
@@ -36,7 +38,15 @@ export function ActivityFeed({ crmId, timeline, people, caption, emptyText }: Ac
     <div className="flex flex-col gap-4">
       <ol aria-label={caption} className="flex flex-col">
         {activities.map((activity) => (
-          <ActivityItem key={activity.id} crmId={crmId} activity={activity} nameOf={nameOf} showLead />
+          <ActivityItem
+            key={activity.id}
+            crmId={crmId}
+            activity={activity}
+            people={people}
+            currentUserId={currentUserId}
+            nameOf={nameOf}
+            showLead
+          />
         ))}
       </ol>
       {timeline.hasNextPage && (

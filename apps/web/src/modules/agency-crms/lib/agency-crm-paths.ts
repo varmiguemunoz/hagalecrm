@@ -13,7 +13,3 @@ export function agencyCrmPath(agencyId: string, crmId: string) {
 export function agencyCrmAgreementPath(agencyId: string, crmId: string) {
   return `${agencyCrmPath(agencyId, crmId)}/agreement`
 }
-
-export function crmAgreementPath(crmId: string) {
-  return `/crm/${crmId}/agreement`
-}

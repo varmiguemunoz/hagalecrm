@@ -8,9 +8,10 @@ export const PERMISSIONS = [
   'crm:read',
   'crm:settings:manage',
   'crm:users:manage',
-  'crm:agreement:read',
+  'crm:guarantee:read',
   'crm:leads:delete',
   'crm:leads:transfer',
+  'crm:tasks:read_all',
 ] as const
 
 export type Permission = (typeof PERMISSIONS)[number]
@@ -18,7 +19,15 @@ export type Permission = (typeof PERMISSIONS)[number]
 const PERMISSIONS_BY_ROLE: Record<Role, readonly Permission[]> = {
   owner: ['agency:manage', 'agency:crms:read', 'agency:crms:manage', 'agency:team:manage'],
   agency_admin: ['agency:crms:read', 'agency:crms:manage'],
-  admin: ['crm:read', 'crm:settings:manage', 'crm:users:manage', 'crm:agreement:read', 'crm:leads:delete', 'crm:leads:transfer'],
+  admin: [
+    'crm:read',
+    'crm:settings:manage',
+    'crm:users:manage',
+    'crm:guarantee:read',
+    'crm:leads:delete',
+    'crm:leads:transfer',
+    'crm:tasks:read_all',
+  ],
   seller: ['crm:read'],
 }
 
