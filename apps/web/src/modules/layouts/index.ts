@@ -1,0 +1,7 @@
+export { AgencyWorkspaceLayout } from '@/modules/layouts/components/AgencyWorkspaceLayout'
+export { CrmWorkspaceLayout } from '@/modules/layouts/components/CrmWorkspaceLayout'
+export { PersonalLayout } from '@/modules/layouts/components/PersonalLayout'
+export { PrivateLayout } from '@/modules/layouts/components/PrivateLayout'
+export { PublicLayout } from '@/modules/layouts/components/PublicLayout'
+export { RootErrorPage } from '@/modules/layouts/components/RootErrorPage'
+export { WorkspaceErrorPage } from '@/modules/layouts/components/WorkspaceErrorPage'

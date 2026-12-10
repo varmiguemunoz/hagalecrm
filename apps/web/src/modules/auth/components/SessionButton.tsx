@@ -1,7 +1,7 @@
 import { useSignedIn } from '@/modules/auth/hooks/useSignedIn'
 import { authMessages } from '@/modules/auth/messages'
-import { ButtonLink } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
+import { ButtonLink } from '@/modules/core/design-system/ButtonLink'
 
 export function SessionButton() {
   const t = useT(authMessages)

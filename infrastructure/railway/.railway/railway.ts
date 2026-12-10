@@ -16,6 +16,18 @@ export default defineRailway((context) => {
   const database = mongo('mongo', { volume: { sizeMB: 5120 } })
   const cache = redis('redis')
 
+  const sharedEnv = {
+    MONGODB_URI: preserve(),
+    MONGODB_DB_NAME: 'hagalecrm',
+    REDIS_URL: cache.env.REDIS_URL,
+    FRONTEND_URL: isProduction ? `https://${APP_DOMAIN}` : preserve(),
+    CLERK_SECRET_KEY: preserve(),
+    CLERK_WEBHOOK_SIGNING_SECRET: preserve(),
+    RESEND_API_KEY: preserve(),
+    EMAIL_FROM: 'HágaleCRM <noreply@alimunozadvisory.com>',
+    REPORT_TIMEZONE: 'America/Bogota',
+  }
+
   const api = service('api', {
     source: github(REPOSITORY, { branch: BRANCH, checkSuites: true }),
     build: {
@@ -30,15 +42,21 @@ export default defineRailway((context) => {
       restartPolicyMaxRetries: 5,
     },
     domains: isProduction ? [{ domain: API_DOMAIN, port: API_PORT }] : [],
-    env: {
-      PORT: String(API_PORT),
-      MONGODB_URI: database.env.MONGO_URL,
-      MONGODB_DB_NAME: 'hagalecrm',
-      REDIS_URL: cache.env.REDIS_URL,
-      FRONTEND_URL: isProduction ? `https://${APP_DOMAIN}` : preserve(),
-      CLERK_SECRET_KEY: preserve(),
-      CLERK_WEBHOOK_SIGNING_SECRET: preserve(),
+    env: { PORT: String(API_PORT), DOCS_USER: preserve(), DOCS_PASSWORD: preserve(), ...sharedEnv },
+  })
+
+  const worker = service('worker', {
+    source: github(REPOSITORY, { branch: BRANCH, checkSuites: true }),
+    build: {
+      builder: 'DOCKERFILE',
+      dockerfilePath: 'infrastructure/docker/worker.Dockerfile',
+      watchPatterns: ['apps/api/**', 'apps/worker/**', 'infrastructure/docker/worker.Dockerfile', ...SHARED_WATCH_PATTERNS],
     },
+    deploy: {
+      restartPolicyType: 'ON_FAILURE',
+      restartPolicyMaxRetries: 5,
+    },
+    env: sharedEnv,
   })
 
   const web = service('web', {
@@ -61,5 +79,5 @@ export default defineRailway((context) => {
     },
   })
 
-  return project('hagalecrm', { resources: [web, api, database, cache] })
+  return project('hagalecrm', { resources: [web, api, worker, database, cache] })
 })

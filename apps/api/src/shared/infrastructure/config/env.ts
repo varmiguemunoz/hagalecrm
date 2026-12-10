@@ -3,6 +3,7 @@ import { z } from 'zod'
 loadDotEnvFileIfPresent()
 
 const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().default(3000),
   FRONTEND_URL: z.url(),
   MONGODB_URI: z.string().min(1),
@@ -10,9 +11,18 @@ const envSchema = z.object({
   REDIS_URL: z.string().min(1),
   CLERK_SECRET_KEY: z.string().startsWith('sk_'),
   CLERK_WEBHOOK_SIGNING_SECRET: z.string().min(1),
+  RESEND_API_KEY: z.preprocess(emptyAsMissing, z.string().startsWith('re_').optional()),
+  EMAIL_FROM: z.string().min(3).default('HágaleCRM <noreply@alimunozadvisory.com>'),
+  REPORT_TIMEZONE: z.string().min(1).default('America/Bogota'),
+  DOCS_USER: z.preprocess(emptyAsMissing, z.string().min(1).optional()),
+  DOCS_PASSWORD: z.preprocess(emptyAsMissing, z.string().min(12).optional()),
 })
 
 export const env = parseEnv()
+
+function emptyAsMissing(value: unknown) {
+  return value === '' ? undefined : value
+}
 
 function loadDotEnvFileIfPresent() {
   try {

@@ -1,9 +1,9 @@
 import { NavLink } from 'react-router'
-import type { NavigationItem } from '@/modules/core/components/shell/types'
-import { cn } from '@/modules/core/utils/cn'
+import type { NavigationItem } from '@/modules/core/types/shell.types'
+import { cn } from '@/modules/core/lib/cn'
 
-const activeClasses = 'bg-rail-raised font-semibold text-rail-ink'
-const idleClasses = 'text-rail-muted hover:bg-rail-raised/60 hover:text-rail-ink'
+const ACTIVE_CLASSES = 'bg-rail-raised font-semibold text-rail-ink'
+const IDLE_CLASSES = 'text-rail-muted hover:bg-rail-raised/60 hover:text-rail-ink'
 
 export function NavigationLink({ item, onClick }: { item: NavigationItem; onClick?: () => void }) {
   return (
@@ -12,7 +12,7 @@ export function NavigationLink({ item, onClick }: { item: NavigationItem; onClic
       end={item.matchExactPath}
       onClick={onClick}
       className={({ isActive }) =>
-        cn('flex h-10 items-center gap-3 rounded-ui px-3 text-sm transition-colors', isActive ? activeClasses : idleClasses)
+        cn('flex h-10 items-center gap-3 rounded-ui px-3 text-sm transition-colors', isActive ? ACTIVE_CLASSES : IDLE_CLASSES)
       }
     >
       <span aria-hidden className="text-lg">

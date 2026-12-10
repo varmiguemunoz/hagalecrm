@@ -53,13 +53,11 @@ export const themeSchema = z.object({
     warningSoft: cssColor,
     danger: cssColor,
     dangerSoft: cssColor,
-    stamp1: cssColor,
-    stamp2: cssColor,
-    stamp3: cssColor,
+    info: cssColor,
+    infoSoft: cssColor,
+    highlight: cssColor,
+    highlightSoft: cssColor,
     overlayBackdrop: cssColor,
     shadowColor: cssColor,
   }),
 })
-
-export type Theme = z.infer<typeof themeSchema>
-export type ThemeLayout = Theme['layout']

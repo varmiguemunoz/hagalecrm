@@ -1,11 +1,11 @@
-import { MongoMemoryServer } from 'mongodb-memory-server'
+import { MongoMemoryReplSet } from 'mongodb-memory-server'
 import { RedisMemoryServer } from 'redis-memory-server'
 
-let mongo: MongoMemoryServer
+let mongo: MongoMemoryReplSet
 let redis: RedisMemoryServer
 
 export async function setup() {
-  mongo = await MongoMemoryServer.create()
+  mongo = await MongoMemoryReplSet.create({ replSet: { count: 1, storageEngine: 'wiredTiger' } })
   redis = await RedisMemoryServer.create()
 
   process.env.MONGODB_URI = mongo.getUri()

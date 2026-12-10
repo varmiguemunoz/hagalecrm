@@ -17,21 +17,41 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
 
 ## Structure (screaming architecture)
 
-- `src/app/`: the composition root. `App.tsx` (providers), `router.tsx`, `layouts/`, navigation.
-- `src/modules/<feature>/`: `pages/ components/ hooks/ services/ lib/` as needed, plus `messages.ts` (es/en copy), `routes.tsx` and `index.ts` (public API).
-- Other modules are imported only through their `index.ts`. Dependency direction: feature modules → `core`, and `auth` is used by all. Never import back up that chain.
-- `core/`: design system, shells, http (axios), query client, i18n, app config.
-- Data: `services/` call the API and parse with schemas from `@hagalecrm/shared` (never local schemas for API data); `hooks/*.queries.ts` expose TanStack `queryOptions`; route loaders prefetch; pages use `useSuspenseQuery` inside `Suspense` with a skeleton of the same shape.
-- Modals and drawers: native `<dialog>` rendered with `createPortal` into `#overlay-root`.
+- `src/app/`: the composition root only: `App.tsx` (providers), `router.tsx` and `ClerkProviderWithLocale.tsx`.
+- `src/modules/layouts/`: route layouts, error pages and the navigation of each workspace. It is the only module allowed to import several feature modules, and only `app/router.tsx` imports it.
+- `src/modules/<feature>/` has these folders, each with one job:
+  - `pages/`: one page per file. A page only calls hooks and composes components.
+  - `components/`: one component per file. Group them in subfolders by area when a module has many (`leads/components/board/`).
+  - `skeletons/`: loading states (skeletons, loading rows), one per file.
+  - `types/`: the interfaces and types of the module (`<feature>.types.ts`). Only a component's own `Props` stay next to it.
+  - `hooks/`: TanStack queries (`*.queries.ts`), mutations (`*.mutations.ts`) and UI hooks such as table columns.
+  - `lib/`: pure functions with their tests: helpers, paths, form schemas (`<name>-form.ts`).
+  - `services/`: calls to the API.
+  - `loaders/`: route loaders that prefetch data.
+  - `messages.ts` (es/en copy), `routes.tsx` and `index.ts` (public API).
+- A file in `components/`, `skeletons/` or `pages/` holds one component, its `Props` and UPPER_CASE constants. Helpers, hooks, types and schemas live in their folders. The lint rules in `eslint/structure-rules.js` enforce it.
+- Other modules are imported only through their `index.ts`. Dependency direction: `layouts` → feature modules → `core`, and `auth` is used by all. Never import back up that chain.
+- An `index.ts` exports only what other modules import. `package.json` declares `"sideEffects": ["**/*.css"]`, so whatever a page doesn't use stays out of the first bundle; keep modules free of import-time side effects.
+- Navigation labels live in `layouts/messages.ts`, so the menu doesn't pull every module's copy into the first bundle.
+- `core/` follows the same folders and holds the design system, shells, http (axios), query client, i18n and app config.
+- Data: `services/` call the API and parse with schemas from `@hagalecrm/shared` (never local schemas for API data); `hooks/*.queries.ts` expose TanStack `queryOptions`; `loaders/` prefetch; pages use `useSuspenseQuery` inside `Suspense` with a skeleton of the same shape.
+- Modals, drawers and `ConfirmDialog`: native `<dialog>` rendered with `createPortal` into `#overlay-root`. Anchored panels (menus, switchers) use the native `popover` attribute with the `anchored-popover` class.
+- Toasts: `toast` from `sonner` (`toast.success`, `toast.error`, `toast.promise`). `<AppToaster />` is mounted once in `App.tsx`; don't add another.
+- Forms: `react-hook-form` + `zodResolver`, with `TextField`, `TextAreaField`, `SelectField` and `FormError` from `core/components/form/`. Spread `register('field')` into the field and pass `errors.field?.message` as `error`. Zod messages are localized in `core/lib/validation-messages.ts`.
+- Lists: `DataTable` + `Pagination` from `core/components/table/`, `SearchInput` for search. Keep `page` and search in the URL with `useSearchParamState`.
 - Icons: `react-icons/lu` only.
+- Tables: page size lives in the URL (`?size=25|50`, 15 by default, via `usePageParams`). `DataTable` measures itself and only scrolls inside once it is taller than 70% of the screen. Mark long text columns with `wrap` so the table fits without a sideways scroll.
+- Filters: a `FiltersButton` next to the search opens a `FiltersDrawer`; values stay in the URL and apply only on "Aplicar" (`useFiltersPanel`).
+- Side panels with header, body and footer use `DrawerPanel`; multi-row forms in a modal use `Modal size="wide"`.
+- Dashboards (`modules/dashboards`): the period lives in the URL (`?period=7d|90d|month`, 30 days by default) and ends at the start of tomorrow, so the query key is stable all day. Charts are plain SVG/CSS; every chart shows its numbers or has a "Ver los datos" table.
 
 ## Design rules
 
 - UI work goes through the `impeccable` skill; frontend platform work through `modern-web-guidance`. Read `PRODUCT.md`, `DESIGN.md` and `.impeccable/surfaces/src.md` first.
 - Components use semantic tokens only: colors (`bg-surface`, `text-muted`, `bg-accent`), type utilities (`title-display`, `text-page-title`, `text-section-title`, `label-text`, `numeric`, `text-numeral-lg`, `text-numeral-sm`) and `rounded-ui`. Tailwind's default palette and fonts are disabled.
-- Themes are JSON files in `src/themes/` (registered in `src/themes/index.ts`), selected by name in `src/app.config.json`. `core/theme/apply-theme.ts` turns the JSON into `--app-*` variables at startup. In dev, `?theme=<name>` previews another theme.
+- Themes are JSON files in `src/themes/` (registered in `src/themes/index.ts`), selected by name in `src/app.config.json`. `core/theme/apply-theme.ts` turns the JSON into `--app-*` variables at startup.
 - A theme chooses `layout`: `rail` (side navigation) or `topbar`. `core/components/shell/AppShell.tsx` picks the shell; pages don't know which one is active.
-- Fonts available to themes (`core/design-system/fonts.css`, stacks in `core/theme/font-stacks.ts`): Public Sans, Alfa Slab One, Fira Sans, Fira Mono, Jersey 15, Montserrat, Bebas Neue, Departure Mono. A theme assigns them to four roles: `--app-font-display`, `--app-font-body`, `--app-font-label`, `--app-font-numeral`.
+- Fonts: Departure Mono (display, label, numeral) and Montserrat (body), declared in `core/design-system/fonts.css` with stacks in `core/theme/font-stacks.ts`. `hagale` is the only theme.
 - Every screen has loading, empty, error and success states. All copy goes in `messages.ts` in both languages.
 
 ## API contract (`VITE_API_URL`)

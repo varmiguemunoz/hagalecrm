@@ -1,11 +1,16 @@
 import type { ReactNode } from 'react'
-import { Link, Outlet } from 'react-router'
+import { Outlet } from 'react-router'
 import { LocaleSwitch } from '@/modules/core/components/LocaleSwitch'
 import { NavigationProgress } from '@/modules/core/components/NavigationProgress'
+import { AppName } from '@/modules/core/components/shell/AppName'
 import { SkipToContentLink } from '@/modules/core/components/SkipToContentLink'
-import { appConfig } from '@/modules/core/lib/app-config'
 
-export function PublicShell({ headerAction }: { headerAction?: ReactNode }) {
+interface PublicShellProps {
+  headerAction?: ReactNode
+  children?: ReactNode
+}
+
+export function PublicShell({ headerAction, children }: PublicShellProps) {
   return (
     <div className="flex min-h-dvh flex-col">
       <SkipToContentLink />
@@ -13,9 +18,7 @@ export function PublicShell({ headerAction }: { headerAction?: ReactNode }) {
 
       <header className="border-b border-line bg-surface px-4 sm:px-8">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4">
-          <Link to="/" className="title-display rounded-ui text-xl">
-            {appConfig.name}
-          </Link>
+          <AppName isCompactOnPhone />
           <div className="flex items-center gap-3">
             <LocaleSwitch />
             {headerAction}
@@ -23,10 +26,8 @@ export function PublicShell({ headerAction }: { headerAction?: ReactNode }) {
         </div>
       </header>
 
-      <main id="main" tabIndex={-1} className="flex-1 px-4 py-10 outline-none sm:px-8 lg:py-16">
-        <div className="mx-auto max-w-6xl">
-          <Outlet />
-        </div>
+      <main id="main" tabIndex={-1} className="flex flex-1 flex-col px-4 py-10 outline-none sm:px-8 lg:py-16">
+        <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col">{children ?? <Outlet />}</div>
       </main>
     </div>
   )

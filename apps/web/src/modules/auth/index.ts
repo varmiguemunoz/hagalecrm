@@ -1,5 +1,4 @@
 export { authPrivateRoutes, authPublicRoutes } from '@/modules/auth/routes'
-export { authMessages } from '@/modules/auth/messages'
 export { authQueries } from '@/modules/auth/hooks/auth.queries'
 export { useClearCacheWhenUserChanges } from '@/modules/auth/hooks/useClearCacheWhenUserChanges'
 export { useRedirectToSignInWhenUnauthorized } from '@/modules/auth/hooks/useRedirectToSignInWhenUnauthorized'

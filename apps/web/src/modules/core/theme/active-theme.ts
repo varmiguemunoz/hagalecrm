@@ -1,6 +1,7 @@
 import { appConfig } from '@/modules/core/lib/app-config'
-import { type Theme, themeSchema } from '@/modules/core/theme/theme.schema'
+import { themeSchema } from '@/modules/core/theme/theme.schema'
 import { themes } from '@/themes'
+import type { Theme } from '@/modules/core/types/theme.types'
 
 function readPreviewThemeName() {
   if (!import.meta.env.DEV) return null
@@ -16,6 +17,6 @@ function loadTheme(themeName: string): Theme {
   return themeSchema.parse(themeFile)
 }
 
-export const activeThemeName = readPreviewThemeName() ?? appConfig.theme
+const activeThemeName = readPreviewThemeName() ?? appConfig.theme
 
 export const activeTheme = loadTheme(activeThemeName)

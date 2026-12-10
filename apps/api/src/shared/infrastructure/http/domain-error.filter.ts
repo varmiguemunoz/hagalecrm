@@ -7,6 +7,7 @@ const HTTP_STATUS_BY_ERROR_CODE: Record<ApiErrorCode, HttpStatus> = {
   NOT_FOUND: HttpStatus.NOT_FOUND,
   INVALID: HttpStatus.BAD_REQUEST,
   CONFLICT: HttpStatus.CONFLICT,
+  FORBIDDEN: HttpStatus.FORBIDDEN,
 }
 
 @Catch(DomainError)

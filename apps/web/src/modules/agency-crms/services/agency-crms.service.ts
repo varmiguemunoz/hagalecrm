@@ -1,0 +1,41 @@
+import {
+  agencyCrmDetailSchema,
+  agencyCrmPageSchema,
+  type CreateAgencyCrm,
+  type CrmAgreement,
+  savedCrmAgreementSchema,
+  type UpdateAgencyCrm,
+} from '@hagalecrm/shared'
+import { http } from '@/modules/core/lib/http'
+import type { CrmListFilter } from '@/modules/agency-crms/types/agency-crms.types'
+
+const crmsPath = (agencyId: string) => `/agencies/${agencyId}/crms`
+const crmPath = (agencyId: string, crmId: string) => `${crmsPath(agencyId)}/${crmId}`
+
+export const agencyCrmsService = {
+  list: async (agencyId: string, { search, page, pageSize }: CrmListFilter) => {
+    const params = { page, pageSize, search: search || undefined }
+    const response = await http.get(crmsPath(agencyId), { params })
+    return agencyCrmPageSchema.parse(response.data)
+  },
+
+  get: async (agencyId: string, crmId: string) => {
+    const response = await http.get(crmPath(agencyId, crmId))
+    return agencyCrmDetailSchema.parse(response.data)
+  },
+
+  create: async (agencyId: string, crm: CreateAgencyCrm) => {
+    const response = await http.post(crmsPath(agencyId), crm)
+    return agencyCrmDetailSchema.parse(response.data)
+  },
+
+  update: async (agencyId: string, crmId: string, changes: UpdateAgencyCrm) => {
+    const response = await http.patch(crmPath(agencyId, crmId), changes)
+    return agencyCrmDetailSchema.parse(response.data)
+  },
+
+  saveAgreement: async (agencyId: string, crmId: string, agreement: CrmAgreement) => {
+    const response = await http.put(`${crmPath(agencyId, crmId)}/agreement`, agreement)
+    return savedCrmAgreementSchema.parse(response.data)
+  },
+}

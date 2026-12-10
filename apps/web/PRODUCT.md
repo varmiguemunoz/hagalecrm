@@ -8,41 +8,52 @@ web
 
 ## Users
 
-Varies per app. This is a reusable starter for every new SaaS the owner builds from scratch; each app defines its own audience later. The template must serve both consumers buying credits for a tool and small teams using it at work, without assuming either.
+- **Agency operators.** People who run a lead-generation or marketing agency and manage the CRMs of their clients: they create a CRM per client, set the commercial agreement (leads guaranteed per month, ad spend, price), watch delivery against that guarantee and step into any client CRM to fix or configure it. The first agency is Ali Muñoz Advisory, which sells renter-lead generation to landlords and property managers in the US.
+- **Client teams.** The staff of each client: an admin who configures their CRM and invites users, and sellers who call the leads that arrive, move them through the pipeline and log what happened. They work from a phone as often as from a computer.
+- **Standalone CRM users.** Small businesses that sign up without an agency and use one CRM for their own sales. They may later turn their account into an agency.
 
 ## Product Purpose
 
-A React + Vite starter that ships the parts every app repeats: sign-in with Clerk, subscriptions and one-time credit packs through Stripe Checkout, and a credit balance that gates paid actions. Success means a new app starts with working auth, payments and credits on day one, and its owner only builds the core feature.
+An open-source, multi-tenant CRM with an agency model, in the spirit of GoHighLevel. Leads arrive by webhook (forms built in dForms and other platforms), API or CSV, land in the right client CRM within seconds, and are worked through a pipeline with activities and notifications. Success means no lead is lost or left unattended, each client sees what was delivered to them, and the agency can prove and steer the results it promised.
 
 ## Positioning
 
-Copy-paste starter paired with a NestJS backend template (hexagonal) that answers its API contract. Visual style is decoupled: themes are selected from `app.config.json`, so the same screens can wear different looks.
+Built by an agency for agencies that sell leads: delivery is measured against the guarantee in each client's agreement, lead quality and speed-to-contact are first-class metrics, and the agency console consolidates every client CRM without ever mixing their data.
 
 ## Operating Context
 
-Users arrive from a marketing page or an invite, sign in, land on a dashboard, buy a plan or a credit pack when they run out, and come back to billing to manage the subscription through the Stripe portal.
+- A user with no organization chooses on first sign-in: only a CRM, or an agency account.
+- Agency members land on the agency view, switch into any client CRM from the header and return with "Back to agency". CRM members land directly in their CRM.
+- Sellers react to "new lead" alerts and call within minutes; admins configure stages, webhooks and users; the agency reviews delivery, quality and alerts, and sends a weekly report every Monday.
+- Clients of the first agency are Spanish-speaking landlords in Houston; the product serves Spanish and English equally.
 
 ## Capabilities and Constraints
 
-- Auth: Clerk (sign-in, sign-up, account). Payments: Stripe hosted Checkout and Customer Portal, no card fields in the app.
-- Credits are consumed only by the backend; the frontend shows balance, history and an upsell when an action returns 402.
-- Plans and credit packs come from the backend; nothing is hardcoded.
-- UI copy in Spanish and English with a lightweight i18n layer; code in English.
-- Stack: React 19, Vite, React Router (data mode), TanStack Query, axios, Tailwind v4, react-icons.
-- Screaming architecture under `src/modules`.
-- Phase 5 adds five selectable themes; components must only use semantic tokens.
+- Organizations are agencies or CRMs; roles are owner and agency admin in an agency, admin and seller in a CRM. Agency members act as admins in their clients' CRMs. No agency ever sees another agency.
+- Only a standalone CRM can become an agency; a CRM created by an agency never can.
+- Pipelines are configurable per CRM with templates (rentals, B2B, generic); every stage has a category (new, contacted, qualified, in progress, won, lost) that drives the metrics.
+- Every number in reports is labelled as guaranteed or estimated.
+- Stack: React 19 + Vite, TanStack Query, react-hook-form with zod, Tailwind v4 with semantic tokens and JSON themes; NestJS API with contracts shared through `@hagalecrm/shared`. Auth by Clerk. URLs use ids: `/agency/:agencyId`, `/crm/:crmId`.
+- UI copy in Spanish and English; the initial language follows the browser (Spanish when the browser is Spanish, English otherwise).
+- Payments are disabled for now (an optional donation may come later).
+
+## Brand Commitments
+
+- Name: HágaleCRM. Logo: cream isometric blocks with one orange tile (`public/logo.webp`, favicons in `public/`).
+- The visual language comes from the brand document in `docs/brand/DESIGN.md` ("The lead desk"): charcoal ground, cream type, orange reserved for action, Departure Mono for headings, numbers and small marks, Montserrat for every sentence people read. Corporate B2B register: no mascot, no emoji, no countdowns, no invented proof.
 
 ## Evidence on Hand
 
-None. No real customers, testimonials, logos, pricing or metrics exist; screens must not fabricate them. Placeholder brand name comes from `app.config.json`.
+None yet. No real customers, testimonials, metrics or logos may appear in the product; demonstration data must be labelled as sample data.
 
 ## Product Principles
 
-1. The template disappears behind the app built on it: neutral, precise, no decoration that a new product would have to remove.
-2. Money and credits are always explicit: the user knows their balance, plan and what an action costs before paying.
-3. Every state is designed: loading, empty, error and success exist for each screen.
-4. One look, many themes: structure lives in components, identity lives in tokens.
+1. A lead never waits: new leads, pending contacts and overdue tasks are the most visible things on every screen that holds them.
+2. Show what was delivered against what was promised, and label every number as guaranteed or estimated.
+3. Tenants never mix: the agency sees all its clients, a client sees only itself, and the interface always makes clear which workspace you are in.
+4. Fast at a desk, usable on a phone: every flow works one-handed on mobile and with the keyboard on desktop.
+5. Every state is designed: loading, empty, error and success exist for each screen.
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA: contrast, full keyboard use, visible focus, screen-reader labels, reduced motion respected.
+WCAG 2.2 AA: contrast, full keyboard use, visible focus, screen-reader labels, reduced motion respected. Bilingual Spanish and English throughout.

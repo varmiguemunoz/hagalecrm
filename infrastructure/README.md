@@ -6,9 +6,10 @@ Todo corre en Docker, igual en local y en Railway.
 infrastructure/
   docker/
     api.Dockerfile     API: turbo prune → build → pnpm deploy --prod → node:22-alpine sin root
+    worker.Dockerfile  Worker: igual que la API pero arranca apps/worker (sin puerto)
     web.Dockerfile     Web: build de Vite con las VITE_* como build args → Caddy
     Caddyfile          SPA, headers de seguridad, cache de /assets
-    compose.yml        mongo siempre; api y web con el perfil "stack"
+    compose.yml        mongo (replica set rs0) y redis siempre; api, worker y web con el perfil "stack"
   railway/
     .railway/railway.ts   Proyecto de Railway como código (Infrastructure as Code)
 ```
@@ -21,21 +22,22 @@ Las imágenes se construyen siempre desde la raíz del repo (`context: .`).
 |---|---|
 | `pnpm db:up` | MongoDB y Redis en Docker, para usar con `pnpm dev` |
 | `pnpm db:down` | Apaga los contenedores |
-| `pnpm stack:up` | Construye y levanta mongo + api (`:3000`) + web (`:8080`) como en producción |
+| `pnpm stack:up` | Construye y levanta mongo + redis + api (`:3000`) + worker + web (`:8080`) como en producción |
 | `pnpm stack:down` | Apaga el stack |
 
 `stack:up` lee `apps/api/.env` y `VITE_CLERK_PUBLISHABLE_KEY` de `apps/web/.env`.
 
 ## Railway
 
-Un proyecto `hagalecrm` con el entorno `production` y cuatro servicios (`staging` se crea cuando haga falta):
+Un proyecto `hagalecrm` con el entorno `production` y cinco servicios (`staging` se crea cuando haga falta):
 
 | Servicio | Origen | Dominio en producción | Notas |
 |---|---|---|---|
 | `web` | `infrastructure/docker/web.Dockerfile` | `app.hagalecrm.com` | Puerto 8080, healthcheck `/` |
-| `api` | `infrastructure/docker/api.Dockerfile` | `api.hagalecrm.com` | Puerto 3000, healthcheck `/health` |
-| `mongo` | Plantilla MongoDB de Railway (imagen `mongo:8.0` con volumen) | ninguno | Solo red privada; la API usa `${{mongo.MONGO_URL}}`. Backup mensual |
-| `redis` | Plantilla Redis de Railway (con volumen) | ninguno | Solo red privada; la API usa `${{redis.REDIS_URL}}`. Cache, rate limit y, desde F6, colas |
+| `api` | `infrastructure/docker/api.Dockerfile` | `api.hagalecrm.com` | Puerto 3000, healthcheck `/health`. Swagger en `/docs` solo con `DOCS_USER` y `DOCS_PASSWORD` |
+| `worker` | `infrastructure/docker/worker.Dockerfile` | ninguno | Outbox, colas de BullMQ y tareas programadas. Mismas variables que la API, sin `PORT` |
+| `mongo` | MongoDB HA de Railway: 3 nodos en replica set + proxy `MongoDB HA` | ninguno | Solo red privada. Necesario para las transacciones. `railway.ts` no modela el HA: revisa el plan antes de aplicar. Backups diario, semanal y mensual |
+| `redis` | Plantilla Redis de Railway (con volumen) | ninguno | Solo red privada; la API usa `${{redis.REDIS_URL}}`. Cache, rate limit y colas de BullMQ (`noeviction`) |
 
 Cada servicio solo se redespliega si cambian sus archivos (`watchPatterns`).
 
@@ -59,6 +61,8 @@ Requiere haber iniciado sesión con `pnpm --filter @hagalecrm/railway exec railw
 |---|---|---|
 | `api` | `CLERK_SECRET_KEY` | Clave secreta de Clerk |
 | `api` | `CLERK_WEBHOOK_SIGNING_SECRET` | Secreto del webhook de Clerk |
+| `api` | `DOCS_USER` y `DOCS_PASSWORD` (opcional) | Acceso a `/docs`; sin ellas `/docs` no existe en producción |
+| `worker` | `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SIGNING_SECRET`, `RESEND_API_KEY`, `MONGODB_URI` | Los mismos valores que la API |
 | `api` | `FRONTEND_URL` (solo staging) | Dominio de `web` en staging |
 | `web` | `VITE_CLERK_PUBLISHABLE_KEY` | Clave pública de Clerk |
 | `web` | `VITE_API_URL` (solo staging) | Dominio de `api` en staging |

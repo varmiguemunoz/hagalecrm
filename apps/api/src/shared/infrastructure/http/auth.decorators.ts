@@ -7,8 +7,11 @@ export type AuthenticatedRequest = Request & { userId?: string }
 
 export const Public = () => SetMetadata(IS_PUBLIC_ROUTE, true)
 
-export const CurrentUserId = createParamDecorator((_: unknown, context: ExecutionContext): string => {
-  const request = context.switchToHttp().getRequest<AuthenticatedRequest>()
+export function readUserId(request: AuthenticatedRequest) {
   if (!request.userId) throw new UnauthorizedException()
   return request.userId
+}
+
+export const CurrentUserId = createParamDecorator((_: unknown, context: ExecutionContext): string => {
+  return readUserId(context.switchToHttp().getRequest<AuthenticatedRequest>())
 })

@@ -1,5 +1,7 @@
-import type { DependencyStatus, Health } from '@hagalecrm/shared'
+import { type DependencyStatus, type Health, healthSchema } from '@hagalecrm/shared'
 import { Controller, Get, Inject, ServiceUnavailableException } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiContract } from '@/shared/infrastructure/http/api-contract.decorator'
 import { InjectConnection } from '@nestjs/mongoose'
 import { SkipThrottle } from '@nestjs/throttler'
 import type { Redis } from 'ioredis'
@@ -9,6 +11,7 @@ import { isRedisReady, REDIS_CLIENT } from '@/shared/infrastructure/redis/redis.
 
 @Public()
 @SkipThrottle()
+@ApiTags('Health')
 @Controller('health')
 export class HealthController {
   constructor(
@@ -16,6 +19,7 @@ export class HealthController {
     @Inject(REDIS_CLIENT) private readonly redis: Redis,
   ) {}
 
+  @ApiContract({ summary: 'Check that the API, the database and the cache are up', response: healthSchema, isPublic: true })
   @Get()
   async check(): Promise<Health> {
     const [database, cache] = await Promise.all([this.databaseStatus(), this.cacheStatus()])

@@ -1,6 +1,8 @@
 import type { UserJSON } from '@clerk/backend'
 import { verifyWebhook } from '@clerk/backend/webhooks'
 import { BadRequestException, Controller, HttpCode, Post, type RawBodyRequest, Req } from '@nestjs/common'
+import { ApiTags } from '@nestjs/swagger'
+import { ApiContract } from '@/shared/infrastructure/http/api-contract.decorator'
 import { SkipThrottle } from '@nestjs/throttler'
 import type { Request as ExpressRequest } from 'express'
 import { SyncUser } from '@/modules/auth/application/sync-user'
@@ -10,10 +12,16 @@ import { Public } from '@/shared/infrastructure/http/auth.decorators'
 
 @Public()
 @SkipThrottle()
+@ApiTags('Webhooks')
 @Controller('webhooks/clerk')
 export class ClerkWebhookController {
   constructor(private readonly syncUser: SyncUser) {}
 
+  @ApiContract({
+    summary: 'Receive user events from Clerk',
+    description: 'Clerk signs every call. Calls without a valid signature are rejected.',
+    isPublic: true,
+  })
   @Post()
   @HttpCode(200)
   async handle(@Req() request: RawBodyRequest<ExpressRequest>) {

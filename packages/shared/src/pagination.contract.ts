@@ -2,9 +2,16 @@ import { z } from 'zod'
 
 export const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i)
 
+const pageSizeSchema = z.coerce.number().int().min(1).max(100).default(20)
+
 export const cursorQuerySchema = z.object({
   cursor: objectIdSchema.optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  limit: pageSizeSchema,
+})
+
+export const pageQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: pageSizeSchema,
 })
 
 export function cursorPageSchema<Item extends z.ZodType>(itemSchema: Item) {
@@ -14,9 +21,18 @@ export function cursorPageSchema<Item extends z.ZodType>(itemSchema: Item) {
   })
 }
 
-export type CursorQuery = z.infer<typeof cursorQuerySchema>
+export function pageSchema<Item extends z.ZodType>(itemSchema: Item) {
+  return z.object({
+    items: z.array(itemSchema),
+    page: z.number().int().min(1),
+    pageSize: z.number().int().min(1),
+    total: z.number().int().min(0),
+  })
+}
 
-export interface CursorPage<Item> {
+export interface Page<Item> {
   items: Item[]
-  nextCursor: string | null
+  page: number
+  pageSize: number
+  total: number
 }

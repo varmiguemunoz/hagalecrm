@@ -1,186 +1,197 @@
 ---
-name: Starter (theme postal)
-description: Default theme of the React template. Credits printed like postage on a quiet working app.
+name: HágaleCRM (theme hagale)
+description: The lead desk as a working app. Charcoal ground, cream type, orange only for action; pixel mono for headings and numbers, Montserrat for everything people read.
 colors:
-  paper: 'oklch(0.982 0.004 255)'
-  surface: 'oklch(1 0 0)'
-  sunken: 'oklch(0.958 0.007 255)'
-  ink: 'oklch(0.24 0.035 262)'
-  muted: 'oklch(0.47 0.03 262)'
-  line: 'oklch(0.9 0.01 262)'
-  line-strong: 'oklch(0.66 0.025 262)'
-  ultramarine-rail: 'oklch(0.33 0.13 266)'
-  ultramarine-raised: 'oklch(0.4 0.13 266)'
-  rail-ink: 'oklch(0.98 0.008 266)'
-  rail-muted: 'oklch(0.83 0.045 266)'
-  vermilion: 'oklch(0.55 0.19 33)'
-  vermilion-deep: 'oklch(0.49 0.18 33)'
-  vermilion-soft: 'oklch(0.95 0.028 33)'
-  postal-green: 'oklch(0.48 0.11 155)'
-  amber: 'oklch(0.5 0.11 70)'
-  danger: 'oklch(0.5 0.19 20)'
+  charcoal: 'oklch(0.197 0.005 67.5)'
+  charcoal-raised: 'oklch(0.233 0.007 67.5)'
+  charcoal-high: 'oklch(0.276 0.009 67.4)'
+  rail: 'oklch(0.170 0.004 48.5)'
+  line: 'oklch(0.332 0.012 72.4)'
+  line-strong: 'oklch(0.549 0.028 81.0)'
+  cream: 'oklch(0.932 0.042 90.8)'
+  cream-dim: 'oklch(0.821 0.042 90.3)'
+  orange: 'oklch(0.693 0.157 50.8)'
+  orange-hover: 'oklch(0.736 0.134 55.3)'
+  orange-soft: 'oklch(0.317 0.048 53.4)'
+  sage: 'oklch(0.743 0.091 127.3)'
+  mustard: 'oklch(0.792 0.128 88.3)'
+  coral: 'oklch(0.700 0.135 29.9)'
+  sky: 'oklch(0.760 0.095 236.0)'
+  lilac: 'oklch(0.765 0.105 305.0)'
 typography:
-  headline:
-    fontFamily: 'Public Sans, ui-sans-serif, system-ui, sans-serif'
-    fontSize: '1.5rem'
-    fontWeight: 600
-    letterSpacing: '-0.025em'
-  title:
-    fontFamily: 'Public Sans, ui-sans-serif, system-ui, sans-serif'
-    fontSize: '1.125rem'
-    fontWeight: 600
-  body:
-    fontFamily: 'Public Sans, ui-sans-serif, system-ui, sans-serif'
-    fontSize: '0.875rem'
+  page-title:
+    fontFamily: 'Departure Mono, ui-monospace, monospace'
+    fontSize: '2.75rem'
     fontWeight: 400
-    lineHeight: 1.5
-  denomination:
-    fontFamily: 'Public Sans, ui-sans-serif, system-ui, sans-serif'
-    fontSize: '2.25rem'
-    fontWeight: 700
-    fontFeature: 'tnum'
-  label:
-    fontFamily: 'Public Sans, ui-sans-serif, system-ui, sans-serif'
-    fontSize: '0.75rem'
-    fontWeight: 500
-    letterSpacing: '0.05em'
+    letterSpacing: '-0.02em'
+  section-title:
+    fontFamily: 'Departure Mono, ui-monospace, monospace'
+    fontSize: '1.375rem'
+    fontWeight: 400
+  numeral-large:
+    fontFamily: 'Departure Mono, ui-monospace, monospace'
+    fontSize: '2.75rem'
+    fontWeight: 400
+  numeral-small:
+    fontFamily: 'Departure Mono, ui-monospace, monospace'
+    fontSize: '1.375rem'
+    fontWeight: 400
+  body:
+    fontFamily: 'Montserrat, ui-sans-serif, system-ui, sans-serif'
+    fontSize: '1rem'
+    fontWeight: 400
+    lineHeight: 1.6
+  control:
+    fontFamily: 'Montserrat, ui-sans-serif, system-ui, sans-serif'
+    fontSize: '0.875rem'
+    fontWeight: 600
+  mark:
+    fontFamily: 'Departure Mono, ui-monospace, monospace'
+    fontSize: '0.6875rem'
+    fontWeight: 400
+    letterSpacing: '0.06em'
 rounded:
-  ui: '0.375rem'
+  ui: '10px'
   pill: '9999px'
 spacing:
   unit: '4px'
 components:
   button-primary:
-    backgroundColor: '{colors.vermilion}'
-    textColor: '{colors.surface}'
+    backgroundColor: '{colors.orange}'
+    textColor: '{colors.charcoal}'
+    typography: '{typography.control}'
     rounded: '{rounded.ui}'
     height: '40px'
-    padding: '0 16px'
   button-primary-hover:
-    backgroundColor: '{colors.vermilion-deep}'
+    backgroundColor: '{colors.orange-hover}'
   button-secondary:
-    backgroundColor: '{colors.surface}'
-    textColor: '{colors.ink}'
+    backgroundColor: '{colors.charcoal-raised}'
+    textColor: '{colors.cream}'
     rounded: '{rounded.ui}'
     height: '40px'
-  nav-item-active:
-    backgroundColor: '{colors.ultramarine-raised}'
-    textColor: '{colors.rail-ink}'
+  panel:
+    backgroundColor: '{colors.charcoal-raised}'
+    textColor: '{colors.cream}'
     rounded: '{rounded.ui}'
-    height: '40px'
 ---
 
-# Design System: Starter
+# Design System: HágaleCRM
 
 ## Overview
 
-Creative north star: **The Prepaid Counter**. Credits are prepaid value, so the app prints them the way a post office prints postage: a denomination with its value in the corner and a perforated edge. Everything else is a quiet, exact working product; the stamp is the only flourish. Light scene: people at a desk in daylight checking a balance and paying.
+Creative north star: **The lead desk**, taken from the brand document (`docs/brand/DESIGN.md`) and translated from a landing page into a tool people operate all day. A dark, quiet desk where the work is visible: who just arrived, who is waiting for a call, what was delivered against what was promised. Scene: an agency operator at a laptop late in the afternoon, and a seller on a phone between calls, often in a car or a dim office, so the ground is dark and the type is warm and large.
 
-The sections below describe the component rules every theme shares, using the postal palette as the reference. The app ships five themes (see Themes); the default is `cardroom`. Components never change between themes, only the `--app-*` values.
+Visitor mode is Operate on every authenticated screen: scanability, consistency and the real usage scene outrank expression. The brand lives in precise details: the pixel mono on headings and numbers, the orange that only ever means "act here", the cream type on charcoal.
 
 ## Colors
 
-### Primary
+### Ground
 
-- **Vermilion** (oklch(0.55 0.19 33)): primary actions, focus ring, the default stamp ink. Never on inactive states.
-- **Ultramarine Rail** (oklch(0.33 0.13 266)): the navigation rail, the selected segment of segmented controls, the second stamp ink.
+- **Charcoal** (`paper`) is the page. Raised panels step to `surface` and `sunken`; hairlines are `line`, input and control borders `line-strong` (3.4:1 on panels).
+- The **rail** is one step darker than the page, so the workspace reads as lit and the navigation as furniture.
 
-### Neutral
+### Type
 
-- **Cool Paper** (oklch(0.982 0.004 255)): page ground. **Surface** white for panels, tables and stamp faces. **Sunken** for skeletons and quiet chips.
-- **Ink** (oklch(0.24 0.035 262)) for text; **Muted** (oklch(0.47 0.03 262)) for secondary text; **Line** and **Line Strong** for hairlines and control borders.
+- **Cream** (`ink`) for primary text, 13.7:1 on panels. **Cream-dim** (`muted`) for secondary text, 8.5:1 or more everywhere.
 
-### State
+### Action and state
 
-- **Postal Green** for success and granted credits; **Amber** for payment problems; **Danger** for errors, always with an icon and words.
+- **Orange** (`accent`) is action only: primary buttons, the active navigation item, focus rings, the one number that matters most on a screen. Text on orange is charcoal (6.3:1).
+- **Sage** confirms (qualified, won, saved). **Mustard** warns (waiting too long, near the guarantee limit). **Coral** is loss and error. Each has a soft fill for badges and banners.
 
 ### Named Rules
 
-- **The Ink Rule.** Stamp inks cycle vermilion, ultramarine, green across packs (`--app-stamp-1..3`). No other component borrows them as decoration.
-- **The Token Rule.** Components only use semantic utilities (`bg-surface`, `text-muted`, `bg-accent`); Tailwind's default palette is switched off.
+- **The One Orange Rule.** If two oranges compete on a screen, one of them is not an action. Orange never decorates.
+- **The Label Rule.** Every number is labelled as guaranteed or estimated where the difference matters.
 
 ## Typography
 
-One family, Public Sans (self-hosted variable font), at a tight 1.125–1.2 ratio. Headline 1.5rem/600 for page titles, title 1.125rem/600 for sections, body 0.875–1rem, label 0.75rem.
+Two faces. **Departure Mono** carries page and section titles, numbers and small uppercase marks (badges, table column marks). **Montserrat** (self-hosted variable woff2, weight 100 to 900) carries every sentence people read, form labels and buttons at 600.
 
 ### Named Rules
 
-- **The Tabular Rule.** Every amount of money or credits uses the `numeric` utility (numeral font, tabular figures) and right-aligns in tables. Dates and times use the body font with `tabular-nums` only.
-- **The Denomination Rule.** Stamp values are bold, tight-tracked, with the unit in small uppercase beside them.
+- **The Eleven Rule.** Departure Mono is a pixel face drawn on an 11px grid. Use it only at 11, 22 and 44px (`label-text`, `text-section-title` / `text-numeral-sm`, `text-page-title` / `text-numeral-lg`), never at sizes in between.
+- **The Mono Is Display Rule.** Departure Mono never sets a paragraph, a form label or a button.
+- **The No Eyebrow Rule.** No small labels above headings.
 
 ## Layout
 
-Strict 4px grid. App shell: 16rem ultramarine rail plus a work column capped at 72rem; below `lg` the rail becomes a left drawer. Page header (title, description, actions) is followed by the work area; more space above a section heading than below it.
+Strict 4px grid. App shell: a 16rem rail plus a work column capped at 72rem; below `lg` the rail becomes a drawer opened from the mobile header. Phone and desktop are equally important: every flow is designed at 390px and at 1440px. More space above a section heading than below it.
 
 ## Elevation & Depth
 
-Flat, hairline-bordered panels. The only shadows are the stamp's soft drop shadow and the modal's ambient shadow.
-
-### Shadow Vocabulary
-
-- **Stamp lift** (`drop-shadow(0 1px 2px oklch(0.24 0.035 262 / 0.18))`): follows the perforated outline.
-- **Modal** (`box-shadow: 0 12px 40px oklch(0.24 0.035 262 / 0.18)`).
+Flat panels with hairlines. Depth comes from the three ground steps, not shadows. Only things that float above the page carry the ambient shadow (`shadowColor`): modals and toasts.
 
 ## Shapes
 
-`--app-radius` 0.375rem on controls and panels; badges are pills. Stamps are square-cornered with a perforated mask edge.
+`--app-radius` 10px on controls and panels; badges are pills.
 
 ## Components
 
 ### Buttons
 
-- **Primary:** vermilion fill, white text, 40px high (32px small). **Secondary:** white with strong hairline. **Ghost** and **Rail** variants for low emphasis and the rail.
-- **Loading:** spinner replaces the icon, button stays the same size and is `aria-busy`.
+- **Primary:** orange fill, charcoal text, Montserrat 600, 40px high (32px small). **Secondary:** raised charcoal with a strong hairline. **Danger:** coral fill for destructive confirmations only. **Ghost** and **Rail** variants for low emphasis and the rail.
+- **Loading:** spinner replaces the icon, the button keeps its size and is `aria-busy`.
+
+### Badges
+
+- Pill, soft state fill, Departure Mono mark at 11px uppercase.
+- Activity types each keep one tone so they read at a glance: task orange (`accent`), note lilac (`highlight`), call sky (`info`), meeting sage (`success`), comment mustard (`warning`). Automatic events carry no badge.
 
 ### Navigation
 
-- Rail items 40px, icon + label; active is the raised ultramarine fill with semibold text. Focus ring on the rail is rail-ink instead of vermilion for contrast.
+- Rail order: logo, workspace switcher, "Back to agency" (only inside a client CRM the user reaches through their agency), sections, then user menu and language at the bottom.
+- Rail items 40px, icon plus label; the active item uses the raised fill and weight 600, never a side bar.
+- **Workspace switcher:** a bordered rail button showing the workspace kind as a mark and its name. It opens a `popover` panel anchored below it (CSS anchor positioning, flips at viewport edges, centered fallback where unsupported) with a search box and groups for agencies, the agency's client CRMs (searched on the server) and the user's own CRMs. The current workspace carries a check and `aria-current`.
+- On a phone the header shows the logo mark and the workspace name; the full rail lives in the drawer.
 
 ### Overlays
 
-- Modal and Drawer are native `<dialog>` elements rendered through a portal to `#overlay-root`; the browser provides focus trap, Esc and focus return. Fade/scale or slide, 180ms, reduced-motion respected.
+- Modal, Drawer and Confirm dialog are native `<dialog>` elements rendered through a portal to `#overlay-root`; the browser provides focus trap, Esc and focus return. Fade/scale or slide, 180ms, reduced motion respected. A confirm dialog names the object and the consequence, and uses the danger button only for destructive actions.
+- **Toasts** (sonner) sit bottom right on the raised surface with a strong hairline: a state icon (sage, coral, mustard), a 600 title and an optional muted line, plus an orange action such as "Deshacer". They confirm what just happened; errors that block a form also show inside the form.
 
-### Stamp (signature component)
+### Forms
 
-- Perforated edge cut with a CSS mask, colored inner frame, value in the corner. Used only for the balance and credit packs. Spent rows in the ledger carry a vermilion cancellation wave beside the amount.
+- Label above the control (Montserrat 600, 14px), 40px controls on the charcoal ground with the strong hairline, hint below in muted text, error below in coral with an icon, wired through `aria-describedby` and `aria-invalid`. Optional fields say so in the hint. Validation messages are written as instructions ("Escribe un correo válido…") in both languages.
+
+### Tables
+
+- Hairline frame, header row on the raised surface with 11px Departure Mono marks, rows separated by hairlines, numbers right aligned with tabular figures, cells that don't wrap (the table scrolls sideways on a phone). Loading shows skeleton rows of the same shape; empty shows a state message inside the frame. Pagination sits below: range on the left ("11–20 de 47"), previous / page / next on the right, hidden when there are no rows.
+
+## Assets
+
+- `public/logo.webp`: the HágaleCRM mark, supplied by the owner. `public/logo-mark.webp`: the same mark cropped to its edges and resized to 96px high (about 4 KB) for the rail and headers; regenerate it from `logo.webp` when the mark changes.
+- Favicons in `public/` are pending the owner's final set.
 
 ## Themes
 
 A theme is a JSON file in `src/themes/`. `src/app.config.json` picks one by name; `applyTheme` validates it with zod and writes it to CSS custom properties before the first render. In development, `?theme=<name>` previews any theme without editing the config.
 
-Every theme defines: `colorScheme`, `layout` (`rail` or `topbar`), `rootFontSize`, `radius`, four font roles (`display`, `body`, `label`, `numeral`), the type scale and 27 colors.
-
-| Theme                | Scene                         | Layout | Display / body / label / numeral                              | Palette                                                       |
-| -------------------- | ----------------------------- | ------ | ------------------------------------------------------------- | ------------------------------------------------------------- |
-| `cardroom` (default) | Private card room after hours | rail   | Alfa Slab One / Fira Sans / Fira Mono / Jersey 15             | Deep felt green, brass accent, ivory ink, chip-colored stamps |
-| `arcade`             | Cabinet glow in a dark room   | rail   | Jersey 15 / Fira Sans / Fira Mono / Jersey 15                 | Near black, maze-blue active rail, coin-yellow accent         |
-| `tobacco`            | Humidor shop terminal         | topbar | Departure Mono / Montserrat / Departure Mono / Departure Mono | Dark leather brown, ember orange accent                       |
-| `noir`               | Members' club bar             | topbar | Bebas Neue / Montserrat / Fira Mono / Bebas Neue              | Black, cream ink, oxblood accent, champagne focus ring        |
-| `postal`             | Daylight desk, light mode     | rail   | Public Sans for all four                                      | Cool paper, ultramarine rail, vermilion accent                |
+`hagale` is the only theme. Its fonts (Departure Mono and Montserrat) are the only faces shipped in `src/assets/fonts/`.
 
 ### Named Rules
 
-- **The Role Rule.** Components ask for a role (`title-display`, `font-sans`, `label-text`, `numeric`), never for a font family. Changing a theme's fonts never touches a component.
-- **The Contrast Rule.** Every theme keeps body text at 4.5:1 or more against `paper` and `surface`, and `accentInk` on `accent` at 4.5:1 or more. `focusRing` exists so a dark accent never hides focus.
-- **The Numeral Rule.** Pixel and display numeral fonts are for amounts only. Dates, descriptions and long numbers in prose stay in the body font.
+- **The Role Rule.** Components ask for a role (`title-display`, `font-sans`, `label-text`, `numeric`), never for a font family.
+- **The Contrast Rule.** Body text 4.5:1 or more on `paper` and `surface`; `accentInk` on `accent` 4.5:1 or more; control borders 3:1 or more.
 
 ### Adding a theme
 
 1. Copy the closest JSON in `src/themes/` and rename it.
 2. Register it in `src/themes/index.ts`.
 3. Preview with `?theme=<name>` in `pnpm dev`, check contrast, then set it in `src/app.config.json`.
-4. A new font family needs its files in `src/assets/fonts/`, an `@font-face` in `core/design-system/fonts.css` and an entry in `core/theme/font-stacks.ts`.
+4. A new font family needs its files in `src/assets/fonts/`, an `@font-face` in `src/modules/core/design-system/fonts.css` and an entry in `src/modules/core/theme/font-stacks.ts`.
 
 ## Do's and Don'ts
 
 ### Do:
 
 - **Do** keep loading, empty, error and success states in the same frame as the content they replace.
-- **Do** print the price per credit beside every price.
+- **Do** make the workspace you are in obvious on every screen.
 - **Do** keep focus visible on every interactive element.
 
 ### Don't:
 
-- **Don't** put the stamp treatment on anything other than credit amounts.
+- **Don't** use orange for anything that is not an action or the single most important number.
+- **Don't** set Departure Mono at sizes off its 11px grid, or in paragraphs, labels or buttons.
 - **Don't** use raw Tailwind colors or hex values in components; add a token instead.
-- **Don't** add eyebrow labels above headings.
+- **Don't** add a mascot, emoji, countdowns or invented proof.
