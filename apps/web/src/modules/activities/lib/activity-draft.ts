@@ -3,7 +3,7 @@ import type { Draft } from '@/modules/activities/types/activities.types'
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
-export function toDateTimeInput(date: Date) {
+function toDateTimeInput(date: Date) {
   const day = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
   return `${day}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }

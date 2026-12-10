@@ -14,6 +14,7 @@ import { knownAssignee } from '@/modules/activities/lib/assignee'
 import { controlClasses } from '@/modules/core/lib/form-field-classes'
 import type { Draft } from '@/modules/activities/types/activities.types'
 import { emptyDraft, toActivity } from '@/modules/activities/lib/activity-draft'
+import { personOptions } from '@/modules/workspaces'
 
 const TYPES: ManualActivityType[] = ['note', 'call', 'meeting', 'comment', 'task']
 const PLACEHOLDERS = {
@@ -45,10 +46,7 @@ export function ActivityComposer({ crmId, leadId, people, currentUserId }: Activ
       : t('saveFailed')
     : undefined
 
-  const assigneeOptions = [
-    { value: '', label: t('unassigned') },
-    ...people.map((person) => ({ value: person.userId, label: person.name ?? person.email ?? person.userId })),
-  ]
+  const assigneeOptions = [{ value: '', label: t('unassigned') }, ...personOptions(people)]
   const change = (changes: Partial<Draft>) => setDraft((current) => ({ ...current, ...changes }))
 
   const submit = (event: FormEvent) => {

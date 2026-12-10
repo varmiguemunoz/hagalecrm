@@ -1,16 +1,22 @@
-# Nest template
+# HágaleCRM API
 
-```bash
-pnpm install
+NestJS API with hexagonal modules, MongoDB (replica set, for transactions) and Redis.
+
+```sh
 cp .env.example .env
-pnpm db:up    # MongoDB in Docker on localhost:27017
-pnpm dev
+pnpm db:up   # from the repo root: MongoDB and Redis in Docker
+pnpm dev     # from the repo root: API, worker and web
 ```
 
-## Setup
+- API on http://localhost:3000, docs on `/docs` (open in development; in production only with `DOCS_USER` and `DOCS_PASSWORD`).
+- Every variable is listed in `.env.example`. Without `RESEND_API_KEY`, emails are printed in the log.
+- Clerk: `CLERK_SECRET_KEY`, plus a webhook to `/webhooks/clerk` (`user.created`, `user.updated`, `user.deleted`) with its signing secret in `CLERK_WEBHOOK_SIGNING_SECRET`.
+- Emails and scheduled jobs run in `apps/worker`, which reads this same `.env`.
 
-1. **MongoDB**: `pnpm db:up` starts it with `docker-compose.yml` (data persists in the `mongo-data` volume; `pnpm db:down` stops it). If port 27017 is taken, run `MONGO_PORT=27018 pnpm db:up` and change the port in `MONGODB_URI`. For a hosted database, point `MONGODB_URI` to it.
-2. **Clerk**: `CLERK_SECRET_KEY`. Add a webhook to `/webhooks/clerk` (events `user.created`, `user.updated`, `user.deleted`) and put its signing secret in `CLERK_WEBHOOK_SIGNING_SECRET`.
-3. **Stripe**: `STRIPE_SECRET_KEY`. Create one price per product in `catalog.json` and give it the same lookup key. Plans with `interval: month|year` are subscriptions; `lifetime` plans and packs are one-time payments.
-4. **Stripe webhook**: send `checkout.session.completed`, `invoice.paid` and `customer.subscription.*` to `/webhooks/stripe`. Locally: `stripe listen --forward-to localhost:3000/webhooks/stripe` and copy the `whsec_` into `STRIPE_WEBHOOK_SECRET`.
-5. `FRONTEND_URL` must match the React app's origin (CORS and Clerk's authorized party). `FREE_CREDITS` sets the welcome credits (default 10).
+| Command | What it does |
+|---|---|
+| `pnpm test` | Unit tests |
+| `pnpm test:e2e` | End-to-end tests with in-memory MongoDB and Redis |
+| `pnpm build` / `pnpm start` | Production build and run |
+
+Architecture and conventions: `AGENTS.md`.

@@ -129,7 +129,6 @@ export type LeadOrigin = z.infer<typeof leadOriginSchema>
 export type LeadStatus = z.infer<typeof leadStatusSchema>
 export type DiscardCategory = z.infer<typeof discardCategorySchema>
 export type CreateLead = z.infer<typeof createLeadSchema>
-export type CreateLeadInput = z.input<typeof createLeadSchema>
 export type UpdateLead = z.infer<typeof updateLeadSchema>
 export type DiscardLead = z.infer<typeof discardLeadSchema>
 export type Lead = z.infer<typeof leadSchema>

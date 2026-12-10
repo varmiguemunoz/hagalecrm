@@ -1,6 +1,5 @@
 export const EVENT_OUTBOX = Symbol('EventOutbox')
 export const OUTBOX_STORE = Symbol('OutboxStore')
-export const EVENT_QUEUE = Symbol('EventQueue')
 export const MAX_OUTBOX_ATTEMPTS = 5
 export const OUTBOX_LEASE_MS = 5 * 60 * 1000
 

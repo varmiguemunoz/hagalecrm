@@ -2,7 +2,6 @@ import { defineMessages } from '@/modules/core/lib/i18n'
 
 export const pipelineMessages = defineMessages(
   {
-    navPipeline: 'Pipeline',
     title: 'Pipeline',
     description: 'Arrastra cada lead a la etapa en la que va. Con teclado: enfoca el asa, pulsa Espacio y muévete con las flechas.',
     board: 'Tablero del pipeline',
@@ -60,7 +59,6 @@ export const pipelineMessages = defineMessages(
     lost: 'Perdido',
   },
   {
-    navPipeline: 'Pipeline',
     title: 'Pipeline',
     description: 'Drag each lead to the stage it belongs in. With a keyboard: focus the handle, press Space and use the arrows.',
     board: 'Pipeline board',

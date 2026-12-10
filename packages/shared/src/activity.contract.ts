@@ -92,7 +92,6 @@ export type LoggedActivityType = z.infer<typeof loggedActivityTypeSchema>
 export type ManualActivityType = z.infer<typeof manualActivityTypeSchema>
 export type LeadEvent = z.infer<typeof leadEventSchema>
 export type CreateActivity = z.infer<typeof createActivitySchema>
-export type CreateActivityInput = z.input<typeof createActivitySchema>
 export type CreateTask = z.infer<typeof createTaskSchema>
 export type UpdateActivity = z.infer<typeof updateActivitySchema>
 export type Activity = z.infer<typeof activitySchema>

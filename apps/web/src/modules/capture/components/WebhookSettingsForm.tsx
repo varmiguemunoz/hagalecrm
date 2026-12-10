@@ -10,7 +10,7 @@ import { SelectField } from '@/modules/core/components/form/SelectField'
 import { TextField } from '@/modules/core/components/form/TextField'
 import { Button } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
-import { crmPeopleQuery } from '@/modules/workspaces'
+import { crmPeopleQuery, personOptions } from '@/modules/workspaces'
 
 const NO_OWNER = ''
 
@@ -23,10 +23,7 @@ export function WebhookSettingsForm({ crmId, settings }: { crmId: string; settin
     defaultValues: settings,
   })
 
-  const ownerOptions = [
-    { value: NO_OWNER, label: t('noDefaultOwner') },
-    ...people.map((person) => ({ value: person.userId, label: person.name ?? person.email ?? person.userId })),
-  ]
+  const ownerOptions = [{ value: NO_OWNER, label: t('noDefaultOwner') }, ...personOptions(people)]
   const ownerField = register('defaultOwnerId', { setValueAs: (value: string) => value || null })
 
   return (

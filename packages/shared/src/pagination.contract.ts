@@ -30,14 +30,6 @@ export function pageSchema<Item extends z.ZodType>(itemSchema: Item) {
   })
 }
 
-export type CursorQuery = z.infer<typeof cursorQuerySchema>
-export type PageQuery = z.infer<typeof pageQuerySchema>
-
-export interface CursorPage<Item> {
-  items: Item[]
-  nextCursor: string | null
-}
-
 export interface Page<Item> {
   items: Item[]
   page: number

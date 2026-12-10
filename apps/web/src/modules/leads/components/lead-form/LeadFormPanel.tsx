@@ -13,6 +13,7 @@ import { leadFormDefaults, leadFormSchema, toLeadFields } from '@/modules/leads/
 import { leadsMessages } from '@/modules/leads/messages'
 import type { LeadFormInput, LeadFormValues } from '@/modules/leads/types/leads.types'
 import { useSaveLead } from '@/modules/leads/hooks/useSaveLead'
+import { personOptions } from '@/modules/workspaces'
 
 interface LeadFormPanelProps {
   crmId: string
@@ -36,10 +37,7 @@ export function LeadFormPanel({ crmId, lead, title, onClose }: LeadFormPanelProp
     { value: 'COP', label: t('cop') },
     { value: 'MXN', label: t('mxn') },
   ]
-  const ownerOptions = [
-    { value: '', label: t('unassigned') },
-    ...people.map((person) => ({ value: person.userId, label: person.name ?? person.email ?? person.userId })),
-  ]
+  const ownerOptions = [{ value: '', label: t('unassigned') }, ...personOptions(people)]
   const submit = (values: LeadFormValues) => save(toLeadFields(values), onClose)
 
   return (

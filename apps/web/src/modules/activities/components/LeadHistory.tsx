@@ -5,6 +5,7 @@ import { LuRotateCcw } from 'react-icons/lu'
 import { ActivityComposer } from '@/modules/activities/components/ActivityComposer'
 import { ActivityItem } from '@/modules/activities/components/ActivityItem'
 import { activitiesQueries } from '@/modules/activities/hooks/activities.queries'
+import { personName } from '@/modules/activities/lib/person-name'
 import { activitiesMessages } from '@/modules/activities/messages'
 import { authQueries } from '@/modules/auth'
 import { Button } from '@/modules/core/design-system/Button'
@@ -24,10 +25,7 @@ export function LeadHistory({ crmId, leadId, people }: LeadHistoryProps) {
   const timeline = useInfiniteQuery(activitiesQueries.timeline(crmId, leadId))
   const activities = timeline.data?.pages.flatMap((page) => page.items) ?? []
 
-  const nameOf = (userId: string) => {
-    const person = people.find((candidate) => candidate.userId === userId)
-    return person?.name ?? person?.email ?? t('someone')
-  }
+  const nameOf = (userId: string) => personName(people, userId, t('someone'))
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col gap-4">

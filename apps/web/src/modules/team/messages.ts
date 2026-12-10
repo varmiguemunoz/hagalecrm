@@ -2,8 +2,6 @@ import { defineMessages } from '@/modules/core/lib/i18n'
 
 export const teamMessages = defineMessages(
   {
-    navAgencyTeam: 'Equipo',
-    navCrmUsers: 'Usuarios',
     agencyTeamTitle: 'Equipo de la agencia',
     agencyTeamDescription: 'Los Dueños gestionan el equipo. Los Admins de agencia crean CRMs y editan acuerdos.',
     crmUsersTitle: 'Usuarios',
@@ -80,8 +78,6 @@ export const teamMessages = defineMessages(
     goToApp: 'Ir a HágaleCRM',
   },
   {
-    navAgencyTeam: 'Team',
-    navCrmUsers: 'Users',
     agencyTeamTitle: 'Agency team',
     agencyTeamDescription: 'Owners manage the team. Agency admins create CRMs and edit agreements.',
     crmUsersTitle: 'Users',

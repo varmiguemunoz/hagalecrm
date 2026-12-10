@@ -27,7 +27,11 @@ export class MongoCrmAgreementRepository implements CrmAgreementRepository {
 
   async save(crmId: string, terms: CrmAgreementTerms) {
     const document = await this.model
-      .findOneAndUpdate({ crmId: toObjectId(crmId) }, { $set: { ...terms, updatedAt: new Date() } }, { upsert: true, new: true })
+      .findOneAndUpdate(
+        { crmId: toObjectId(crmId) },
+        { $set: { ...terms, updatedAt: new Date() } },
+        { upsert: true, returnDocument: 'after' },
+      )
       .lean()
 
     return toAgreement(document)

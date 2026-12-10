@@ -2,7 +2,6 @@ import { defineMessages } from '@/modules/core/lib/i18n'
 
 export const agencyCrmsMessages = defineMessages(
   {
-    navCrms: 'CRMs',
     listTitle: 'CRMs de clientes',
     listDescription: 'Cada cliente tiene su propio CRM, su acuerdo y su equipo.',
     newCrm: 'Nuevo CRM',
@@ -74,7 +73,6 @@ export const agencyCrmsMessages = defineMessages(
     mxn: 'Pesos mexicanos (MXN)',
   },
   {
-    navCrms: 'CRMs',
     listTitle: 'Client CRMs',
     listDescription: 'Each client has its own CRM, agreement and team.',
     newCrm: 'New CRM',

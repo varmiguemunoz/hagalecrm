@@ -16,6 +16,7 @@ import { TextField } from '@/modules/core/components/form/TextField'
 import { Button } from '@/modules/core/design-system/Button'
 import { readApiErrorReason } from '@/modules/core/lib/api-error'
 import { useT } from '@/modules/core/lib/i18n'
+import { personOptions } from '@/modules/workspaces'
 
 interface TaskFormProps {
   crmId: string
@@ -40,10 +41,7 @@ export function TaskForm({ crmId, people, task, onDone }: TaskFormProps) {
       : t('saveFailed')
     : undefined
 
-  const assigneeOptions = [
-    { value: '', label: t('unassigned') },
-    ...people.map((person) => ({ value: person.userId, label: person.name ?? person.email ?? person.userId })),
-  ]
+  const assigneeOptions = [{ value: '', label: t('unassigned') }, ...personOptions(people)]
   const change = (changes: Partial<Draft>) => setDraft((current) => ({ ...current, ...changes }))
 
   const pickLead = (picked: PickedLead | null) => {

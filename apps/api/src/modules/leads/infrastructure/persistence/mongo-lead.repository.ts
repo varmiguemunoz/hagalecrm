@@ -60,7 +60,7 @@ export class MongoLeadRepository implements LeadRepository {
       searchText: searchTextOf(merged),
     }
     const document = await this.model
-      .findOneAndUpdate({ crmId: toObjectId(crmId), _id: toObjectId(leadId) }, { $set: set }, { new: true })
+      .findOneAndUpdate({ crmId: toObjectId(crmId), _id: toObjectId(leadId) }, { $set: set }, { returnDocument: 'after' })
       .lean()
     if (!document) throw leadNotFound()
     return toLead(document)

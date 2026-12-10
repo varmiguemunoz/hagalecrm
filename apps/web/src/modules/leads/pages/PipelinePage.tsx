@@ -19,7 +19,7 @@ import { leadsQueries } from '@/modules/leads/hooks/leads.queries'
 import { useCrmDirectory } from '@/modules/leads/hooks/useCrmDirectory'
 import { leadsMessages } from '@/modules/leads/messages'
 import { pipelineMessages } from '@/modules/leads/pipeline-messages'
-import { useCurrentWorkspace, usePermission } from '@/modules/workspaces'
+import { personOptions, useCurrentWorkspace, usePermission } from '@/modules/workspaces'
 import { BoardSkeleton } from '@/modules/leads/skeletons/BoardSkeleton'
 
 export function PipelinePage() {
@@ -39,7 +39,7 @@ export function PipelinePage() {
   const ownerOptions = [
     { value: '', label: tLeads('allOwners') },
     { value: UNASSIGNED_OWNER, label: tLeads('unassigned') },
-    ...people.map((person) => ({ value: person.userId, label: person.name ?? person.email ?? person.userId })),
+    ...personOptions(people),
   ]
 
   return (

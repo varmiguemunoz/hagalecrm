@@ -4,18 +4,23 @@ import { useT } from '@/modules/core/lib/i18n'
 import { ConvertToAgencySection } from '@/modules/crm-settings/components/ConvertToAgencySection'
 import { canConvertToAgency } from '@/modules/crm-settings/lib/can-convert'
 import { crmSettingsMessages } from '@/modules/crm-settings/messages'
-import { useCurrentWorkspace } from '@/modules/workspaces'
+import { NotificationSettingsSection } from '@/modules/notifications'
+import { useCurrentWorkspace, usePermission } from '@/modules/workspaces'
 
 export function CrmSettingsPage() {
   const t = useT(crmSettingsMessages)
   const crm = useCurrentWorkspace()
+  const canManageSettings = usePermission('crm:settings:manage')
 
-  if (!canConvertToAgency(crm)) return <Forbidden />
+  if (!canManageSettings) return <Forbidden />
 
   return (
     <>
       <PageHeader title={t('title')} description={t('description')} />
-      <ConvertToAgencySection />
+      <div className="flex flex-col gap-8">
+        <NotificationSettingsSection />
+        {canConvertToAgency(crm) && <ConvertToAgencySection />}
+      </div>
     </>
   )
 }

@@ -59,7 +59,9 @@ export class MongoOrganizationRepository implements OrganizationRepository {
 
   async update(id: string, { parentAgencyId, ...changes }: OrganizationChanges) {
     const parentChange = parentAgencyId === undefined ? {} : { parentAgencyId: parentAgencyId ? toObjectId(parentAgencyId) : null }
-    const document = await this.model.findByIdAndUpdate(toObjectId(id), { $set: { ...changes, ...parentChange } }, { new: true }).lean()
+    const document = await this.model
+      .findByIdAndUpdate(toObjectId(id), { $set: { ...changes, ...parentChange } }, { returnDocument: 'after' })
+      .lean()
     if (!document) throw new DomainError('NOT_FOUND', 'Organization not found')
 
     return toOrganization(document)

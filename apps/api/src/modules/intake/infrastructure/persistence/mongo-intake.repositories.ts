@@ -23,7 +23,7 @@ export class MongoIntegrationRepository implements IntegrationRepository {
 
   async saveKey(crmId: string, key: { keyHash: string; keyPrefix: string; rotatedAt: Date }) {
     const document = await this.model
-      .findOneAndUpdate({ crmId: toObjectId(crmId), kind: 'webhook' }, { $set: key }, { upsert: true, new: true })
+      .findOneAndUpdate({ crmId: toObjectId(crmId), kind: 'webhook' }, { $set: key }, { upsert: true, returnDocument: 'after' })
       .lean()
     return toIntegration(document)
   }
@@ -34,7 +34,7 @@ export class MongoIntegrationRepository implements IntegrationRepository {
 
   async saveSettings(crmId: string, settings: WebhookSettings) {
     const document = await this.model
-      .findOneAndUpdate({ crmId: toObjectId(crmId), kind: 'webhook' }, { $set: settings }, { new: true })
+      .findOneAndUpdate({ crmId: toObjectId(crmId), kind: 'webhook' }, { $set: settings }, { returnDocument: 'after' })
       .lean()
     return document ? toIntegration(document) : null
   }

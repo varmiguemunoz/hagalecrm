@@ -2,7 +2,6 @@ import { defineMessages } from '@/modules/core/lib/i18n'
 
 export const captureMessages = defineMessages(
   {
-    navCapture: 'Captura',
     title: 'Captura de leads',
     description: 'Cómo llegan los leads a este CRM: formularios, API e importaciones.',
     importTitle: 'Importar desde un archivo',
@@ -133,7 +132,6 @@ export const captureMessages = defineMessages(
     importAnother: 'Importar otro archivo',
   },
   {
-    navCapture: 'Capture',
     title: 'Lead capture',
     description: 'How leads reach this CRM: forms, API and imports.',
     importTitle: 'Import from a file',

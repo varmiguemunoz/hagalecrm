@@ -25,7 +25,11 @@ export class MongoActivityRepository implements ActivityRepository {
 
   async update(crmId: string, activityId: string, changes: ActivityChanges) {
     const document = await this.model
-      .findOneAndUpdate({ crmId: toObjectId(crmId), _id: toObjectId(activityId) }, { $set: withDueReset(changes) }, { new: true })
+      .findOneAndUpdate(
+        { crmId: toObjectId(crmId), _id: toObjectId(activityId) },
+        { $set: withDueReset(changes) },
+        { returnDocument: 'after' },
+      )
       .lean()
     if (!document) throw activityNotFound()
     return toActivity(document)

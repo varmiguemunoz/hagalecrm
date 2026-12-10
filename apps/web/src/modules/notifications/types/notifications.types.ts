@@ -7,3 +7,5 @@ export type ListData = InfiniteData<NotificationPage, string | null>
 export type MessageKey = keyof (typeof notificationsMessages)['es']
 
 export type Translate = (key: MessageKey, values?: Record<string, string | number>) => string
+
+export type Recipients = string[] | null

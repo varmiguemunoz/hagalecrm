@@ -2,8 +2,6 @@ import { defineMessages } from '@/modules/core/lib/i18n'
 
 export const activitiesMessages = defineMessages(
   {
-    navTasks: 'Mis tareas',
-    navTeamTasks: 'Tareas',
     edit: 'Editar',
     delete: 'Eliminar',
     cancel: 'Cancelar',
@@ -108,8 +106,6 @@ export const activitiesMessages = defineMessages(
     columnAuthor: 'Creada por',
   },
   {
-    navTasks: 'My tasks',
-    navTeamTasks: 'Tasks',
     edit: 'Edit',
     delete: 'Delete',
     cancel: 'Cancel',

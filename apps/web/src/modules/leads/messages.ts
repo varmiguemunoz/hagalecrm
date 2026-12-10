@@ -2,7 +2,6 @@ import { defineMessages } from '@/modules/core/lib/i18n'
 
 export const leadsMessages = defineMessages(
   {
-    navLeads: 'Leads',
     listTitle: 'Leads',
     listDescription: 'Cada persona que llegó a este CRM, con su etapa y su responsable.',
     newLead: 'Nuevo lead',
@@ -105,7 +104,6 @@ export const leadsMessages = defineMessages(
     actionFailed: 'No pudimos completar la acción. Inténtalo de nuevo.',
   },
   {
-    navLeads: 'Leads',
     listTitle: 'Leads',
     listDescription: 'Everyone who reached this CRM, with their stage and owner.',
     newLead: 'New lead',

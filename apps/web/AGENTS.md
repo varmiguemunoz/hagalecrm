@@ -31,6 +31,8 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
   - `messages.ts` (es/en copy), `routes.tsx` and `index.ts` (public API).
 - A file in `components/`, `skeletons/` or `pages/` holds one component, its `Props` and UPPER_CASE constants. Helpers, hooks, types and schemas live in their folders. The lint rules in `eslint/structure-rules.js` enforce it.
 - Other modules are imported only through their `index.ts`. Dependency direction: `layouts` → feature modules → `core`, and `auth` is used by all. Never import back up that chain.
+- An `index.ts` exports only what other modules import. `package.json` declares `"sideEffects": ["**/*.css"]`, so whatever a page doesn't use stays out of the first bundle; keep modules free of import-time side effects.
+- Navigation labels live in `layouts/messages.ts`, so the menu doesn't pull every module's copy into the first bundle.
 - `core/` follows the same folders and holds the design system, shells, http (axios), query client, i18n and app config.
 - Data: `services/` call the API and parse with schemas from `@hagalecrm/shared` (never local schemas for API data); `hooks/*.queries.ts` expose TanStack `queryOptions`; `loaders/` prefetch; pages use `useSuspenseQuery` inside `Suspense` with a skeleton of the same shape.
 - Modals, drawers and `ConfirmDialog`: native `<dialog>` rendered with `createPortal` into `#overlay-root`. Anchored panels (menus, switchers) use the native `popover` attribute with the `anchored-popover` class.

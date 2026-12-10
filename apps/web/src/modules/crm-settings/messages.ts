@@ -2,9 +2,8 @@ import { defineMessages } from '@/modules/core/lib/i18n'
 
 export const crmSettingsMessages = defineMessages(
   {
-    navSettings: 'Configuración',
     title: 'Configuración',
-    description: 'Opciones de la cuenta de este CRM.',
+    description: 'Avisos y opciones de este CRM.',
     convertTitle: 'Convertir en agencia',
     convertBody:
       'Crea una agencia con este CRM como su primer cliente. Después podrás crear CRMs para otros clientes. Esta acción no se puede deshacer.',
@@ -16,9 +15,8 @@ export const crmSettingsMessages = defineMessages(
     convertFailed: 'No pudimos convertir el CRM. Inténtalo de nuevo.',
   },
   {
-    navSettings: 'Settings',
     title: 'Settings',
-    description: 'Account options for this CRM.',
+    description: 'Notices and options for this CRM.',
     convertTitle: 'Turn into an agency',
     convertBody: "Create an agency with this CRM as its first client. Then you can create CRMs for other clients. This can't be undone.",
     agencyName: 'Agency name',
