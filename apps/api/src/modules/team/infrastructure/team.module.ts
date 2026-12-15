@@ -15,6 +15,7 @@ import { ListTeam } from '@/modules/team/application/list-team'
 import { PreviewInvitation } from '@/modules/team/application/preview-invitation'
 import { RemoveMember } from '@/modules/team/application/remove-member'
 import { RevokeInvitation } from '@/modules/team/application/revoke-invitation'
+import { SendInvitationEmail } from '@/modules/team/application/send-invitation-email'
 import { INVITATION_NOTIFIER, type InvitationNotifier } from '@/modules/team/domain/invitation-notifier'
 import { INVITATION_TOKENS, type InvitationTokens } from '@/modules/team/domain/invitation-token'
 import { INVITATION_REPOSITORY, type InvitationRepository } from '@/modules/team/domain/invitation.repository'
@@ -136,9 +137,12 @@ export class TeamModule implements OnModuleInit {
   constructor(
     private readonly handlers: OutboxHandlers,
     @Inject(EMAIL_SENDER) private readonly emailSender: EmailSender,
+    @Inject(INVITATION_REPOSITORY) private readonly invitations: InvitationRepository,
+    @Inject(INVITATION_TOKENS) private readonly tokens: InvitationTokens,
   ) {}
 
   onModuleInit() {
-    handleInvitationEvents(this.handlers, new InvitationMailer(this.emailSender, env.FRONTEND_URL))
+    const mailer = new InvitationMailer(this.emailSender, env.FRONTEND_URL)
+    handleInvitationEvents(this.handlers, new SendInvitationEmail(this.invitations, this.tokens, mailer))
   }
 }

@@ -17,3 +17,7 @@ export interface InvitationMessage {
 export interface InvitationNotifier {
   notify(message: InvitationMessage): Promise<void>
 }
+
+export interface InvitationEmailSender {
+  send(message: InvitationMessage, idempotencyKey: string): Promise<void>
+}

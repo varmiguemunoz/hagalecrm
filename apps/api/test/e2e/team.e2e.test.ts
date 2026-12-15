@@ -124,13 +124,24 @@ describe('Teams and invitations', () => {
       const created = await as('amy')
         .post(`/agencies/${agency.id}/team/invitations`, { email: 'zed@example.com', role: 'agency_admin', language: 'en' })
         .expect(201)
+      await drainOutbox(app)
       await as('amy').delete(`/agencies/${agency.id}/team/invitations/${created.body.id}`).expect(204)
 
-      await drainOutbox(app)
       const response = await as('zed')
         .post(`/invitations/${emails.tokenSentTo('zed@example.com')}/accept`)
         .expect(400)
       expect(reasonOf(response.body)).toBe('invitation_revoked')
+    })
+
+    it('does not email an invitation cancelled before it went out', async () => {
+      const created = await as('amy')
+        .post(`/agencies/${agency.id}/team/invitations`, { email: 'kim@example.com', role: 'agency_admin', language: 'en' })
+        .expect(201)
+      await as('amy').delete(`/agencies/${agency.id}/team/invitations/${created.body.id}`).expect(204)
+
+      await drainOutbox(app)
+
+      expect(() => emails.tokenSentTo('kim@example.com')).toThrow()
     })
   })
 

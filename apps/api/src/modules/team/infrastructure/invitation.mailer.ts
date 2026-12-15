@@ -1,6 +1,6 @@
 import type { Role } from '@/modules/organizations/domain/membership'
 import type { InvitationLanguage } from '@/modules/team/domain/invitation'
-import type { InvitationMessage } from '@/modules/team/domain/invitation-notifier'
+import type { InvitationEmailSender, InvitationMessage } from '@/modules/team/domain/invitation-notifier'
 import type { Email, EmailSender } from '@/shared/domain/email-sender'
 import { renderEmailHtml } from '@/shared/infrastructure/email/email-templates'
 
@@ -41,7 +41,7 @@ export function invitationEmail(message: InvitationMessage, frontendUrl: string,
   }
 }
 
-export class InvitationMailer {
+export class InvitationMailer implements InvitationEmailSender {
   constructor(
     private readonly emailSender: EmailSender,
     private readonly frontendUrl: string,

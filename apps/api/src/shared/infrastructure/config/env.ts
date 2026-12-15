@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 loadDotEnvFileIfPresent()
 
-const envSchema = z.object({
+const envFields = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().default(3000),
   FRONTEND_URL: z.url(),
@@ -16,6 +16,11 @@ const envSchema = z.object({
   REPORT_TIMEZONE: z.string().min(1).default('America/Bogota'),
   DOCS_USER: z.preprocess(emptyAsMissing, z.string().min(1).optional()),
   DOCS_PASSWORD: z.preprocess(emptyAsMissing, z.string().min(12).optional()),
+})
+
+export const envSchema = envFields.refine((value) => value.NODE_ENV !== 'production' || value.RESEND_API_KEY !== undefined, {
+  message: 'RESEND_API_KEY is required in production, otherwise emails are only logged',
+  path: ['RESEND_API_KEY'],
 })
 
 export const env = parseEnv()

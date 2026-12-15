@@ -1,5 +1,5 @@
 import type { Invitation, NewInvitation } from '@/modules/team/domain/invitation'
-import type { InvitationMessage, InvitationNotifier } from '@/modules/team/domain/invitation-notifier'
+import type { InvitationEmailSender, InvitationMessage, InvitationNotifier } from '@/modules/team/domain/invitation-notifier'
 import type { InvitationTokens } from '@/modules/team/domain/invitation-token'
 import type { InvitationRepository } from '@/modules/team/domain/invitation.repository'
 import type { TeamDirectory, TeamPerson } from '@/modules/team/domain/team-directory'
@@ -90,5 +90,13 @@ export class InMemoryEmailSender implements EmailSender {
     const token = email?.text.match(/\/invitations\/([\w-]+)/)?.[1]
     if (!token) throw new Error(`No invitation was sent to ${address}`)
     return token
+  }
+}
+
+export class RecordingInvitationEmailSender implements InvitationEmailSender {
+  readonly sent: { message: InvitationMessage; idempotencyKey: string }[] = []
+
+  async send(message: InvitationMessage, idempotencyKey: string) {
+    this.sent.push({ message, idempotencyKey })
   }
 }

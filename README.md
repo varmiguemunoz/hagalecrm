@@ -2,6 +2,8 @@
 
 CRM open source con modelo de agencia. Monorepo con pnpm y Turborepo.
 
+Sitio: https://www.hagalecrm.com · App: https://app.hagalecrm.com
+
 ```sh
 pnpm install
 pnpm db:up
@@ -21,3 +23,7 @@ pnpm dev
 | `pnpm test:browser` | Pruebas de Playwright contra el stack |
 
 Cada app lee su propio `.env` (ver `.env.example`).
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).
