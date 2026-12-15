@@ -1,11 +1,12 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { leadLink, tasksLink } from '@/modules/notifications/domain/notification'
+import { leadLink, type Notification, tasksLink } from '@/modules/notifications/domain/notification'
 import { NotifyUsers } from '@/modules/notifications/application/notify-users'
 import {
   NOTIFICATION_SETTINGS_REPOSITORY,
   type NotificationSettingsRepository,
 } from '@/modules/notifications/ports/notification-settings.repository'
 import { NOTIFICATION_DIRECTORY, type NotificationDirectory } from '@/modules/notifications/ports/notification-directory'
+import { NEW_LEAD_WHATSAPP_QUEUE, type NewLeadWhatsappQueue } from '@/modules/notifications/ports/new-lead-whatsapp-queue'
 
 export interface LeadEvent {
   crmId: string
@@ -28,12 +29,13 @@ export class NotificationEvents {
     private readonly notifyUsers: NotifyUsers,
     @Inject(NOTIFICATION_SETTINGS_REPOSITORY) private readonly settings: NotificationSettingsRepository,
     @Inject(NOTIFICATION_DIRECTORY) private readonly directory: NotificationDirectory,
+    @Inject(NEW_LEAD_WHATSAPP_QUEUE) private readonly whatsappQueue: NewLeadWhatsappQueue,
   ) {}
 
   async newLead({ crmId, leadId, leadName, actorId }: LeadEvent, sourceId?: string) {
     const { newLeadRecipients } = await this.settings.get(crmId)
     const userIds = newLeadRecipients ?? (await this.directory.defaultRecipientIds(crmId))
-    await this.notifyUsers.execute({
+    const notifications = await this.notifyUsers.execute({
       crmId,
       userIds,
       exceptUserId: actorId,
@@ -42,6 +44,18 @@ export class NotificationEvents {
       link: leadLink(crmId, leadId),
       sourceId,
     })
+    await this.queueWhatsapps(crmId, leadId, notifications)
+  }
+
+  private async queueWhatsapps(crmId: string, leadId: string, notifications: Notification[]) {
+    const recipients = await this.directory.recipients(notifications.map((notification) => notification.userId))
+    const phoneOf = new Map(recipients.map((recipient) => [recipient.userId, recipient.phone]))
+
+    for (const notification of notifications) {
+      const phone = phoneOf.get(notification.userId)
+      if (!phone || notification.whatsappSentAt) continue
+      await this.whatsappQueue.add({ crmId, leadId, notificationId: notification.id, phone })
+    }
   }
 
   async leadAssigned({ crmId, leadId, leadName, actorId }: LeadEvent, ownerId: string, sourceId?: string) {

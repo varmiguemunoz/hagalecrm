@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common'
 import { EnsureUser } from '@/modules/auth/application/ensure-user'
+import { SetMyPhone } from '@/modules/auth/application/set-my-phone'
 import { SyncUser } from '@/modules/auth/application/sync-user'
 import { ClerkIdentityProvider } from '@/modules/auth/adapters/identity-provider.clerk'
 import { IDENTITY_PROVIDER } from '@/modules/auth/ports/identity-provider'
@@ -20,6 +21,7 @@ import { MongooseModule } from '@nestjs/mongoose'
   controllers: [ClerkWebhookController, MeController],
   providers: [
     EnsureUser,
+    SetMyPhone,
     SyncUser,
     { provide: IDENTITY_PROVIDER, useClass: ClerkIdentityProvider },
     { provide: SESSION_VERIFIER, useClass: ClerkSessionVerifier },

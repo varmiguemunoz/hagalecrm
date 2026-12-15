@@ -62,6 +62,7 @@ Requiere haber iniciado sesión con `pnpm --filter @hagalecrm/railway exec railw
 | `api` | `CLERK_SECRET_KEY` | Clave secreta de Clerk |
 | `api` | `CLERK_WEBHOOK_SIGNING_SECRET` | Secreto del webhook de Clerk |
 | `api` | `DOCS_USER` y `DOCS_PASSWORD` (opcional) | Acceso a `/docs`; sin ellas `/docs` no existe en producción |
+| `api` y `worker` | `WASENDER_API_KEY` | API key de la sesión de WasenderAPI; sin ella los WhatsApp solo se escriben en el log |
 | `worker` | `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SIGNING_SECRET`, `RESEND_API_KEY`, `MONGODB_URI` | Los mismos valores que la API |
 | `api` | `FRONTEND_URL` (solo staging) | Dominio de `web` en staging |
 | `web` | `VITE_CLERK_PUBLISHABLE_KEY` | Clave pública de Clerk |

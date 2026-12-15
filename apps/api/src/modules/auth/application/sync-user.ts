@@ -14,7 +14,7 @@ export class SyncUser {
     return this.unitOfWork.run(async () => {
       const existingUser = await this.users.findById(userId)
       const createdAt = existingUser?.createdAt ?? new Date()
-      await this.users.save({ id: userId, ...profile, createdAt })
+      await this.users.save({ id: userId, ...profile, phone: existingUser?.phone ?? null, createdAt })
     })
   }
 

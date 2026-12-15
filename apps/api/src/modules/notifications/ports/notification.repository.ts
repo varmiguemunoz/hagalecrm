@@ -8,6 +8,8 @@ export interface NotificationRepository {
   unreadCount(userId: string): Promise<number>
   markRead(userId: string, notificationId: string): Promise<void>
   markAllRead(userId: string): Promise<void>
+  findById(notificationId: string): Promise<Notification | null>
+  markWhatsappSent(notificationId: string, sentAt: Date): Promise<void>
 }
 
 export interface NotificationPage {

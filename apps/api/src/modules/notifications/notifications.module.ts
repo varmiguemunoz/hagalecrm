@@ -4,7 +4,14 @@ import { MyNotifications } from '@/modules/notifications/application/my-notifica
 import { NotificationEvents } from '@/modules/notifications/application/notification-events'
 import { NotifyDueTasks } from '@/modules/notifications/application/notify-due-tasks'
 import { NotifyUsers } from '@/modules/notifications/application/notify-users'
+import { SendNewLeadWhatsapp } from '@/modules/notifications/application/send-new-lead-whatsapp'
 import { SendWeeklyReports } from '@/modules/notifications/application/send-weekly-reports'
+import { RepositoryLeadDetails } from '@/modules/notifications/adapters/lead-details.leads'
+import { LEAD_DETAILS } from '@/modules/notifications/ports/lead-details'
+import { WhatsappNewLeadMessenger } from '@/modules/notifications/adapters/new-lead-messenger.whatsapp'
+import { NEW_LEAD_MESSENGER } from '@/modules/notifications/ports/new-lead-messenger'
+import { OutboxNewLeadWhatsappQueue } from '@/modules/notifications/adapters/new-lead-whatsapp-queue.outbox'
+import { NEW_LEAD_WHATSAPP_QUEUE } from '@/modules/notifications/ports/new-lead-whatsapp-queue'
 import { AgreementCrmGuarantees } from '@/modules/notifications/adapters/crm-guarantees.agreements'
 import { CRM_GUARANTEES } from '@/modules/notifications/ports/crm-guarantees'
 import { OrganizationNotificationDirectory } from '@/modules/notifications/adapters/notification-directory.workspaces'
@@ -50,8 +57,12 @@ import { MongooseModule } from '@nestjs/mongoose'
     NotificationEvents,
     NotifyDueTasks,
     NotifyUsers,
+    SendNewLeadWhatsapp,
     SendWeeklyReports,
     { provide: CRM_GUARANTEES, useClass: AgreementCrmGuarantees },
+    { provide: LEAD_DETAILS, useClass: RepositoryLeadDetails },
+    { provide: NEW_LEAD_MESSENGER, useClass: WhatsappNewLeadMessenger },
+    { provide: NEW_LEAD_WHATSAPP_QUEUE, useClass: OutboxNewLeadWhatsappQueue },
     { provide: NOTIFICATION_DIRECTORY, useClass: OrganizationNotificationDirectory },
     NotificationEventsSubscriber,
     { provide: NOTIFICATION_MAILER, useClass: EmailNotificationMailer },

@@ -95,6 +95,13 @@ src/
 - Notifications created from an outbox event carry its id as `sourceId` (unique per user), and emails send `Idempotency-Key`, so running an event twice repeats nothing.
 - Notifications belong to a user, not to a CRM, so the bell shows all of them; the collection is not CRM-scoped.
 
+## WhatsApp
+
+- Every user saves their own phone with `PUT /me/phone` (E.164, `null` removes it). The phone belongs to the CRM, not to Clerk: syncing the profile keeps it.
+- Only new leads go out by WhatsApp. After the in-app notification and the email, `NotificationEvents.newLead` writes one `notification.new_lead_whatsapp` event per recipient with a phone (same recipients as the email: the CRM's new-lead settings or its default admins).
+- `SendNewLeadWhatsapp` reads the lead (fields, attributes, owner and the form message), sends it through `WHATSAPP_SENDER` and sets `whatsappSentAt` on the notification, so a repeated event never sends twice. A failed send retries through the outbox.
+- `WHATSAPP_SENDER` (`core/whatsapp/`) is WasenderAPI when `WASENDER_API_KEY` is set (api and worker), otherwise the message is printed in the log.
+
 ## Transactions
 
 - Every use case that creates, edits or deletes runs its body inside `UNIT_OF_WORK.run(...)` (`core/database/unit-of-work.ts`). If anything throws, every write of that call is undone. Nested calls join the outer transaction.

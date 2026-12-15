@@ -9,10 +9,11 @@ export interface Notification {
   params: NotificationParams
   link: string
   readAt: Date | null
+  whatsappSentAt: Date | null
   createdAt: Date
 }
 
-export type NewNotification = Omit<Notification, 'id' | 'readAt' | 'createdAt'> & { sourceId?: string }
+export type NewNotification = Omit<Notification, 'id' | 'readAt' | 'whatsappSentAt' | 'createdAt'> & { sourceId?: string }
 
 export interface NotificationSettings {
   crmId: string

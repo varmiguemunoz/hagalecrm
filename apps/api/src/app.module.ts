@@ -15,6 +15,7 @@ import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
 import { AuditModule } from '@/core/audit/audit.module'
 import { TimeModule } from '@/core/time/time.module'
 import { EmailModule } from '@/core/email/email.module'
+import { WhatsappModule } from '@/core/whatsapp/whatsapp.module'
 import { env } from '@/config/env'
 import { DomainErrorFilter } from '@/core/errors/domain-error.filter'
 import { OutboxModule } from '@/core/events/outbox.module'
@@ -33,6 +34,7 @@ const REQUESTS_PER_MINUTE = 120
     RedisModule,
     AuditModule,
     EmailModule,
+    WhatsappModule,
     TimeModule,
     ThrottlerModule.forRootAsync({
       inject: [RedisThrottlerStorage],

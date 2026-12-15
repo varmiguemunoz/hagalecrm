@@ -9,6 +9,7 @@ import {
   InMemoryNotificationSettings,
   RecordingNotificationMailer,
   RecordingReportMailer,
+  RecordingWhatsappQueue,
 } from '@test/support/in-memory-notifications'
 import { NotifyDueTasks } from '@/modules/notifications/application/notify-due-tasks'
 
@@ -20,7 +21,7 @@ function setUp() {
   const directory = new FakeNotificationDirectory(CRM, { marta: 'admin', pedro: 'seller', luis: 'seller' })
   const mailer = new RecordingNotificationMailer()
   const notifyUsers = new NotifyUsers(notifications, directory, mailer)
-  const events = new NotificationEvents(notifyUsers, settings, directory)
+  const events = new NotificationEvents(notifyUsers, settings, directory, new RecordingWhatsappQueue())
   return { notifications, settings, directory, mailer, events }
 }
 

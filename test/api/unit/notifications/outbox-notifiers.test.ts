@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { NotificationEvents } from '@/modules/notifications/application/notification-events'
+import type { SendNewLeadWhatsapp } from '@/modules/notifications/application/send-new-lead-whatsapp'
 import { NotificationEventsSubscriber } from '@/modules/notifications/adapters/notification-events.subscriber'
 import { OutboxLeadNotifier } from '@/modules/leads/adapters/lead-notifier.outbox'
 import { OutboxTaskNotifier } from '@/modules/activities/adapters/task-notifier.outbox'
@@ -18,7 +19,10 @@ function setup() {
   } as unknown as NotificationEvents
   const outbox = new InMemoryOutbox()
   const handlers = new OutboxHandlers()
-  new NotificationEventsSubscriber(handlers, events).onModuleInit()
+  const sendNewLeadWhatsapp = {
+    execute: async (...args: unknown[]) => void calls.push(['newLeadWhatsapp', ...args]),
+  } as unknown as SendNewLeadWhatsapp
+  new NotificationEventsSubscriber(handlers, events, sendNewLeadWhatsapp).onModuleInit()
   return { calls, outbox, processor: new OutboxProcessor(outbox, handlers) }
 }
 

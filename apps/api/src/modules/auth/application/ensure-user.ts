@@ -18,7 +18,7 @@ export class EnsureUser {
       if (existingUser) return existingUser
 
       const profile = await this.identityProvider.getProfile(userId)
-      return this.users.save({ id: userId, ...profile, createdAt: new Date() })
+      return this.users.save({ id: userId, ...profile, phone: null, createdAt: new Date() })
     })
   }
 }

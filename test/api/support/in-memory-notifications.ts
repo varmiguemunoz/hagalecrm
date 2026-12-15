@@ -7,6 +7,7 @@ import type { NotificationDirectory } from '@/modules/notifications/ports/notifi
 import type { NotificationMailer } from '@/modules/notifications/ports/notification-mailer'
 import type { WeeklyReport } from '@/modules/notifications/domain/weekly-report'
 import type { ReportMailer } from '@/modules/notifications/ports/report-mailer'
+import type { NewLeadWhatsapp, NewLeadWhatsappQueue } from '@/modules/notifications/ports/new-lead-whatsapp-queue'
 
 function sameNotice(item: Notification & { sourceId?: string }, notification: NewNotification) {
   return item.userId === notification.userId && item.sourceId === notification.sourceId && item.type === notification.type
@@ -17,7 +18,13 @@ export class InMemoryNotificationRepository implements NotificationRepository {
 
   async createMany(notifications: NewNotification[]) {
     const fresh = notifications.filter((notification) => !this.alreadyCreated(notification))
-    const created = fresh.map((notification) => ({ ...notification, id: fakeObjectId(), readAt: null, createdAt: new Date() }))
+    const created = fresh.map((notification) => ({
+      ...notification,
+      id: fakeObjectId(),
+      readAt: null,
+      whatsappSentAt: null,
+      createdAt: new Date(),
+    }))
     this.items.push(...created)
     return notifications.flatMap((notification) => this.items.filter((item) => sameNotice(item, notification)))
   }
@@ -37,6 +44,14 @@ export class InMemoryNotificationRepository implements NotificationRepository {
   async markRead() {}
 
   async markAllRead() {}
+
+  async findById(notificationId: string) {
+    return this.items.find((item) => item.id === notificationId) ?? null
+  }
+
+  async markWhatsappSent(notificationId: string, sentAt: Date) {
+    this.items = this.items.map((item) => (item.id === notificationId ? { ...item, whatsappSentAt: sentAt } : item))
+  }
 }
 
 export class InMemoryNotificationSettings implements NotificationSettingsRepository {
@@ -71,7 +86,7 @@ export class FakeNotificationDirectory implements NotificationDirectory {
   }
 
   async recipients(userIds: string[]) {
-    return userIds.map((userId) => ({ userId, email: `${userId}@example.com`, name: userId }))
+    return userIds.map((userId) => ({ userId, email: `${userId}@example.com`, phone: null, name: userId }))
   }
 
   async userName(userId: string) {
@@ -88,6 +103,14 @@ export class RecordingNotificationMailer implements NotificationMailer {
 
   async send(notification: Notification, recipient: Recipient) {
     this.sent.push({ to: recipient.email, notification })
+  }
+}
+
+export class RecordingWhatsappQueue implements NewLeadWhatsappQueue {
+  readonly queued: NewLeadWhatsapp[] = []
+
+  async add(whatsapp: NewLeadWhatsapp) {
+    this.queued.push(whatsapp)
   }
 }
 

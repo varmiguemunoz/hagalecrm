@@ -27,7 +27,7 @@ export class OrganizationNotificationDirectory implements NotificationDirectory 
 
   async recipients(userIds: string[]) {
     const users = await this.users.findByIds(userIds)
-    return users.map((user) => ({ userId: user.id, email: user.email, name: user.name }))
+    return users.map((user) => ({ userId: user.id, email: user.email, phone: user.phone, name: user.name }))
   }
 
   async userName(userId: string) {

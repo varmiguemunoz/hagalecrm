@@ -16,6 +16,7 @@ export interface NotificationDocument {
   link: string
   sourceId: string | null
   readAt: Date | null
+  whatsappSentAt: Date | null
   createdAt: Date
 }
 
@@ -28,6 +29,7 @@ export const NotificationSchema = new Schema<NotificationDocument>(
     link: { type: String, required: true },
     sourceId: { type: String, default: null },
     readAt: { type: Date, default: null },
+    whatsappSentAt: { type: Date, default: null },
   },
   { collection: 'notifications', versionKey: false, timestamps: { createdAt: true, updatedAt: false } },
 )

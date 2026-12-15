@@ -1,4 +1,4 @@
-import { meSchema } from '@hagalecrm/shared'
+import { currentUserSchema, meSchema } from '@hagalecrm/shared'
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -35,6 +35,28 @@ describe('GET /me', () => {
     const response = await request(app.getHttpServer()).get('/me').set(authHeader('user_new')).expect(200)
 
     expect(meSchema.parse(response.body)).toMatchObject({ memberships: [], lastContext: null })
+  })
+
+  it('saves the phone that receives WhatsApp notifications and shows it in /me', async () => {
+    const response = await request(app.getHttpServer())
+      .put('/me/phone')
+      .set(authHeader('user_ana'))
+      .send({ phone: '+573001234567' })
+      .expect(200)
+
+    expect(currentUserSchema.parse(response.body).phone).toBe('+573001234567')
+    const me = meSchema.parse((await request(app.getHttpServer()).get('/me').set(authHeader('user_ana')).expect(200)).body)
+    expect(me.user.phone).toBe('+573001234567')
+  })
+
+  it('removes the phone when it is sent as null', async () => {
+    const response = await request(app.getHttpServer()).put('/me/phone').set(authHeader('user_ana')).send({ phone: null }).expect(200)
+
+    expect(currentUserSchema.parse(response.body).phone).toBeNull()
+  })
+
+  it('rejects a phone without the international format', async () => {
+    await request(app.getHttpServer()).put('/me/phone').set(authHeader('user_ana')).send({ phone: '3001234567' }).expect(400)
   })
 
   it('keeps the same user on the next request', async () => {

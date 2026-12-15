@@ -32,5 +32,5 @@ export class MongoUserRepository implements UserRepository {
 
 function toUser(document: UserDocument): User {
   const { _id, ...fields } = document
-  return { id: _id, ...fields }
+  return { id: _id, ...fields, phone: fields.phone ?? null }
 }

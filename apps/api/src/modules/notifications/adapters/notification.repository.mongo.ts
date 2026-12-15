@@ -19,6 +19,7 @@ function toNotification(document: NotificationDocument): Notification {
     params: paramsOf(document.params ?? {}),
     link: document.link,
     readAt: document.readAt ?? null,
+    whatsappSentAt: document.whatsappSentAt ?? null,
     createdAt: document.createdAt,
   }
 }
@@ -77,5 +78,15 @@ export class MongoNotificationRepository implements NotificationRepository {
 
   async markAllRead(userId: string) {
     await this.model.updateMany({ userId, readAt: null }, { $set: { readAt: new Date() } })
+  }
+
+  async findById(notificationId: string) {
+    if (!isObjectId(notificationId)) return null
+    const document = await this.model.findById(toObjectId(notificationId)).lean()
+    return document ? toNotification(document) : null
+  }
+
+  async markWhatsappSent(notificationId: string, sentAt: Date) {
+    await this.model.updateOne({ _id: toObjectId(notificationId) }, { $set: { whatsappSentAt: sentAt } })
   }
 }
