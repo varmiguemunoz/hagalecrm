@@ -5,8 +5,8 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
 ## Commands
 
 - From the root: `pnpm --filter @hagalecrm/web <script>`, or `pnpm dev` for everything.
-- `pnpm dev` · `pnpm build` · `pnpm typecheck` · `pnpm lint` · `pnpm format` · `pnpm test` · `pnpm test:browser`
-- Unit tests (Vitest) live next to the code as `*.test.ts`. Browser tests (Playwright) live in `e2e/` and run against `pnpm stack:up`.
+- `pnpm dev` · `pnpm build` · `pnpm typecheck` · `pnpm lint` · `pnpm format` 
+- Tests live outside the app. Unit tests (Vitest) in `test/web/unit/<module>/*.test.ts`, importing with `@/`. Browser tests (Playwright) in `test/web/browser/`, run against `pnpm stack:up`. From the root: `pnpm test` and `pnpm test:browser`.
 
 ## How to write code here
 
@@ -25,7 +25,7 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
   - `skeletons/`: loading states (skeletons, loading rows), one per file.
   - `types/`: the interfaces and types of the module (`<feature>.types.ts`). Only a component's own `Props` stay next to it.
   - `hooks/`: TanStack queries (`*.queries.ts`), mutations (`*.mutations.ts`) and UI hooks such as table columns.
-  - `lib/`: pure functions with their tests: helpers, paths, form schemas (`<name>-form.ts`).
+  - `lib/`: pure functions, tested in `test/web/unit/<module>/`: helpers, paths, form schemas (`<name>-form.ts`).
   - `services/`: calls to the API.
   - `loaders/`: route loaders that prefetch data.
   - `messages.ts` (es/en copy), `routes.tsx` and `index.ts` (public API).

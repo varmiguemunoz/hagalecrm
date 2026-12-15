@@ -1,7 +1,8 @@
-import type { CrmPeople } from '@/modules/leads/domain/crm-people'
+import { Inject, Injectable } from '@nestjs/common'
+import { CRM_PEOPLE, type CrmPeople } from '@/modules/leads/ports/crm-people'
 import type { Lead } from '@/modules/leads/domain/lead'
-import type { LeadFilter, LeadRepository } from '@/modules/leads/domain/lead.repository'
-import type { PipelineStages } from '@/modules/leads/domain/pipeline-stages'
+import { LEAD_REPOSITORY, type LeadFilter, type LeadRepository } from '@/modules/leads/ports/lead.repository'
+import { PIPELINE_STAGES, type PipelineStages } from '@/modules/leads/ports/pipeline-stages'
 
 export const MAX_EXPORT_ROWS = 10_000
 
@@ -11,11 +12,12 @@ export interface ExportedLead {
   ownerName: string | null
 }
 
+@Injectable()
 export class ExportLeads {
   constructor(
-    private readonly leads: LeadRepository,
-    private readonly stages: PipelineStages,
-    private readonly people: CrmPeople,
+    @Inject(LEAD_REPOSITORY) private readonly leads: LeadRepository,
+    @Inject(PIPELINE_STAGES) private readonly stages: PipelineStages,
+    @Inject(CRM_PEOPLE) private readonly people: CrmPeople,
   ) {}
 
   async execute(crmId: string, filter: Omit<LeadFilter, 'page' | 'pageSize'>): Promise<ExportedLead[]> {

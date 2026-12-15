@@ -1,6 +1,7 @@
+import { Inject, Injectable } from '@nestjs/common'
 import { type ContentLanguage, type PipelineTemplate, stagesFromTemplate } from '@/modules/pipelines/domain/pipeline-templates'
-import type { StageRepository } from '@/modules/pipelines/domain/stage.repository'
-import type { UnitOfWork } from '@/shared/domain/unit-of-work'
+import { STAGE_REPOSITORY, type StageRepository } from '@/modules/pipelines/ports/stage.repository'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/core/database/unit-of-work'
 
 export interface SeedPipelineCommand {
   crmId: string
@@ -8,10 +9,11 @@ export interface SeedPipelineCommand {
   language: ContentLanguage
 }
 
+@Injectable()
 export class SeedPipeline {
   constructor(
-    private readonly stages: StageRepository,
-    private readonly unitOfWork: UnitOfWork,
+    @Inject(STAGE_REPOSITORY) private readonly stages: StageRepository,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute({ crmId, template, language }: SeedPipelineCommand) {

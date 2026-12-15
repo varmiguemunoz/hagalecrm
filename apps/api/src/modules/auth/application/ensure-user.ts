@@ -1,13 +1,15 @@
-import type { IdentityProvider } from '@/modules/auth/domain/identity-provider'
+import { Inject, Injectable } from '@nestjs/common'
+import { IDENTITY_PROVIDER, type IdentityProvider } from '@/modules/auth/ports/identity-provider'
 import type { User } from '@/modules/auth/domain/user'
-import type { UserRepository } from '@/modules/auth/domain/user.repository'
-import type { UnitOfWork } from '@/shared/domain/unit-of-work'
+import { USER_REPOSITORY, type UserRepository } from '@/modules/auth/ports/user.repository'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/core/database/unit-of-work'
 
+@Injectable()
 export class EnsureUser {
   constructor(
-    private readonly users: UserRepository,
-    private readonly identityProvider: IdentityProvider,
-    private readonly unitOfWork: UnitOfWork,
+    @Inject(USER_REPOSITORY) private readonly users: UserRepository,
+    @Inject(IDENTITY_PROVIDER) private readonly identityProvider: IdentityProvider,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute(userId: string): Promise<User> {

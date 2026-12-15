@@ -2,24 +2,25 @@ import { Module, StandardSchemaValidationPipe } from '@nestjs/common'
 import { APP_FILTER, APP_GUARD, APP_PIPE } from '@nestjs/core'
 import { MongooseModule } from '@nestjs/mongoose'
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
-import { AuthModule } from '@/modules/auth/infrastructure/auth.module'
-import { HealthModule } from '@/modules/health/infrastructure/health.module'
-import { ActivitiesModule } from '@/modules/activities/infrastructure/activities.module'
-import { DashboardsModule } from '@/modules/dashboards/infrastructure/dashboards.module'
-import { IntakeModule } from '@/modules/intake/infrastructure/intake.module'
-import { NotificationsModule } from '@/modules/notifications/infrastructure/notifications.module'
-import { LeadsModule } from '@/modules/leads/infrastructure/leads.module'
-import { OnboardingModule } from '@/modules/onboarding/infrastructure/onboarding.module'
-import { TeamModule } from '@/modules/team/infrastructure/team.module'
-import { OrganizationsModule } from '@/modules/organizations/infrastructure/organizations.module'
-import { AuditModule } from '@/shared/infrastructure/audit/audit.module'
-import { EmailModule } from '@/shared/infrastructure/email/email.module'
-import { env } from '@/shared/infrastructure/config/env'
-import { DomainErrorFilter } from '@/shared/infrastructure/http/domain-error.filter'
-import { OutboxModule } from '@/shared/infrastructure/outbox/outbox.module'
-import { PersistenceModule } from '@/shared/infrastructure/persistence/persistence.module'
-import { RedisModule } from '@/shared/infrastructure/redis/redis.module'
-import { RedisThrottlerStorage } from '@/shared/infrastructure/redis/redis-throttler.storage'
+import { AuthModule } from '@/modules/auth/auth.module'
+import { HealthModule } from '@/core/health/health.module'
+import { ActivitiesModule } from '@/modules/activities/activities.module'
+import { DashboardsModule } from '@/modules/dashboards/dashboards.module'
+import { IntakeModule } from '@/modules/intake/intake.module'
+import { NotificationsModule } from '@/modules/notifications/notifications.module'
+import { LeadsModule } from '@/modules/leads/leads.module'
+import { OnboardingModule } from '@/modules/onboarding/onboarding.module'
+import { TeamModule } from '@/modules/team/team.module'
+import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
+import { AuditModule } from '@/core/audit/audit.module'
+import { TimeModule } from '@/core/time/time.module'
+import { EmailModule } from '@/core/email/email.module'
+import { env } from '@/config/env'
+import { DomainErrorFilter } from '@/core/errors/domain-error.filter'
+import { OutboxModule } from '@/core/events/outbox.module'
+import { PersistenceModule } from '@/core/database/persistence.module'
+import { RedisModule } from '@/core/cache/redis.module'
+import { RedisThrottlerStorage } from '@/core/cache/throttler-storage.redis'
 
 const ONE_MINUTE = 60_000
 const REQUESTS_PER_MINUTE = 120
@@ -32,6 +33,7 @@ const REQUESTS_PER_MINUTE = 120
     RedisModule,
     AuditModule,
     EmailModule,
+    TimeModule,
     ThrottlerModule.forRootAsync({
       inject: [RedisThrottlerStorage],
       useFactory: (storage: RedisThrottlerStorage) => ({
@@ -40,7 +42,7 @@ const REQUESTS_PER_MINUTE = 120
       }),
     }),
     AuthModule,
-    OrganizationsModule,
+    WorkspacesModule,
     OnboardingModule,
     TeamModule,
     LeadsModule,

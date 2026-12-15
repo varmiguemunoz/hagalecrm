@@ -1,7 +1,8 @@
-import type { WorkspaceMember, WorkspaceMembers } from '@/modules/organizations/domain/workspace-members'
+import { Inject, Injectable } from '@nestjs/common'
+import { type WorkspaceMember, WORKSPACE_MEMBERS, type WorkspaceMembers } from '@/modules/workspaces'
 import { currentStatus, type Invitation } from '@/modules/team/domain/invitation'
-import type { InvitationRepository } from '@/modules/team/domain/invitation.repository'
-import type { TeamDirectory, TeamPerson } from '@/modules/team/domain/team-directory'
+import { INVITATION_REPOSITORY, type InvitationRepository } from '@/modules/team/ports/invitation.repository'
+import { TEAM_DIRECTORY, type TeamDirectory, type TeamPerson } from '@/modules/team/ports/team-directory'
 
 export interface TeamMemberView {
   person: TeamPerson
@@ -17,11 +18,12 @@ function unknownPerson(userId: string): TeamPerson {
   return { id: userId, name: null, email: null, imageUrl: null }
 }
 
+@Injectable()
 export class ListTeam {
   constructor(
-    private readonly members: WorkspaceMembers,
-    private readonly invitations: InvitationRepository,
-    private readonly directory: TeamDirectory,
+    @Inject(WORKSPACE_MEMBERS) private readonly members: WorkspaceMembers,
+    @Inject(INVITATION_REPOSITORY) private readonly invitations: InvitationRepository,
+    @Inject(TEAM_DIRECTORY) private readonly directory: TeamDirectory,
   ) {}
 
   async execute(organizationId: string) {

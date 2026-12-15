@@ -1,9 +1,10 @@
+import { Inject, Injectable } from '@nestjs/common'
 import { chooseOwner } from '@/modules/intake/domain/lead-owner'
 import { readLeadPayload } from '@/modules/intake/domain/lead-payload'
-import type { LeadIntake } from '@/modules/intake/domain/lead-intake'
-import type { AuditLog } from '@/shared/domain/audit-log'
-import type { UnitOfWork } from '@/shared/domain/unit-of-work'
-import { takeLead } from './take-lead'
+import { LEAD_INTAKE, type LeadIntake } from '@/modules/intake/ports/lead-intake'
+import { AUDIT_LOG, type AuditLog } from '@/core/audit/audit-log'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/core/database/unit-of-work'
+import { takeLead } from '@/modules/intake/application/take-lead'
 
 export interface ImportLeadsCommand {
   crmId: string
@@ -19,11 +20,12 @@ export interface ImportRowResult {
   error: string | null
 }
 
+@Injectable()
 export class ImportLeads {
   constructor(
-    private readonly leads: LeadIntake,
-    private readonly auditLog: AuditLog,
-    private readonly unitOfWork: UnitOfWork,
+    @Inject(LEAD_INTAKE) private readonly leads: LeadIntake,
+    @Inject(AUDIT_LOG) private readonly auditLog: AuditLog,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute({ crmId, actorId, firstRowNumber, rows }: ImportLeadsCommand) {

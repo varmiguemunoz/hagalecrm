@@ -7,6 +7,7 @@ export const currentUserSchema = z.object({
   id: z.string(),
   email: z.string().nullable(),
   name: z.string().nullable(),
+  phone: z.string().nullable(),
   imageUrl: z.string().nullable(),
   createdAt: isoDateSchema,
 })

@@ -1,4 +1,4 @@
-import type { WorkspaceMember } from '@/modules/organizations/domain/workspace-members'
+import type { WorkspaceMember } from '@/modules/workspaces'
 
 export function defaultRecipientIds(members: WorkspaceMember[]) {
   const ownAdmins = members.filter((member) => member.source === 'direct' && member.role === 'admin')

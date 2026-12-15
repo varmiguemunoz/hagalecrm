@@ -1,8 +1,8 @@
-import type { MembershipRepository } from '@/modules/organizations/domain/membership.repository'
-import type { Organization } from '@/modules/organizations/domain/organization'
+import { Inject, Injectable } from '@nestjs/common'
+import { MEMBERSHIP_REPOSITORY, type MembershipRepository, type Organization } from '@/modules/workspaces'
 import { assertKeepsAManager, findMember } from '@/modules/team/domain/team-rules'
-import type { AuditLog } from '@/shared/domain/audit-log'
-import type { UnitOfWork } from '@/shared/domain/unit-of-work'
+import { AUDIT_LOG, type AuditLog } from '@/core/audit/audit-log'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/core/database/unit-of-work'
 
 export interface RemoveMemberCommand {
   actorId: string
@@ -10,11 +10,12 @@ export interface RemoveMemberCommand {
   userId: string
 }
 
+@Injectable()
 export class RemoveMember {
   constructor(
-    private readonly memberships: MembershipRepository,
-    private readonly auditLog: AuditLog,
-    private readonly unitOfWork: UnitOfWork,
+    @Inject(MEMBERSHIP_REPOSITORY) private readonly memberships: MembershipRepository,
+    @Inject(AUDIT_LOG) private readonly auditLog: AuditLog,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute({ actorId, organization, userId }: RemoveMemberCommand) {

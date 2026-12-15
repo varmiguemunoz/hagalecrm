@@ -1,4 +1,4 @@
-import type { CountByKey, Granularity, PeriodTotals, SeriesPoint } from '@/modules/leads/domain/lead-stats'
+import type { CountByKey, Granularity, PeriodTotals, SeriesPoint } from '@/modules/leads'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const MAX_DAILY_DAYS = 35

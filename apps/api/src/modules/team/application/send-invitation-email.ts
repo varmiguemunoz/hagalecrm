@@ -1,14 +1,18 @@
+import { Inject, Injectable } from '@nestjs/common'
+import { CLOCK, type Clock } from '@/core/time/clock'
 import { currentStatus } from '@/modules/team/domain/invitation'
-import type { InvitationEmailSender, InvitationMessage } from '@/modules/team/domain/invitation-notifier'
-import type { InvitationTokens } from '@/modules/team/domain/invitation-token'
-import type { InvitationRepository } from '@/modules/team/domain/invitation.repository'
+import type { InvitationMessage } from '@/modules/team/ports/invitation-notifier'
+import { INVITATION_TOKENS, type InvitationTokens } from '@/modules/team/ports/invitation-token'
+import { INVITATION_REPOSITORY, type InvitationRepository } from '@/modules/team/ports/invitation.repository'
+import { INVITATION_EMAIL_SENDER, type InvitationEmailSender } from '@/modules/team/ports/invitation-email-sender'
 
+@Injectable()
 export class SendInvitationEmail {
   constructor(
-    private readonly invitations: InvitationRepository,
-    private readonly tokens: InvitationTokens,
-    private readonly emailSender: InvitationEmailSender,
-    private readonly clock: () => Date = () => new Date(),
+    @Inject(INVITATION_REPOSITORY) private readonly invitations: InvitationRepository,
+    @Inject(INVITATION_TOKENS) private readonly tokens: InvitationTokens,
+    @Inject(INVITATION_EMAIL_SENDER) private readonly emailSender: InvitationEmailSender,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   async execute(message: InvitationMessage, idempotencyKey: string) {

@@ -1,15 +1,14 @@
-import type { Role } from '@/modules/organizations/domain/membership'
-import type { Organization } from '@/modules/organizations/domain/organization'
-import type { WorkspaceMembers } from '@/modules/organizations/domain/workspace-members'
+import { Inject, Injectable } from '@nestjs/common'
+import { type Role, type Organization, WORKSPACE_MEMBERS, type WorkspaceMembers } from '@/modules/workspaces'
 import { type InvitationLanguage, invitationExpiry, normalizeEmail } from '@/modules/team/domain/invitation'
-import type { InvitationNotifier } from '@/modules/team/domain/invitation-notifier'
-import type { InvitationTokens } from '@/modules/team/domain/invitation-token'
-import type { InvitationRepository } from '@/modules/team/domain/invitation.repository'
-import type { TeamDirectory } from '@/modules/team/domain/team-directory'
+import { INVITATION_NOTIFIER, type InvitationNotifier } from '@/modules/team/ports/invitation-notifier'
+import { INVITATION_TOKENS, type InvitationTokens } from '@/modules/team/ports/invitation-token'
+import { INVITATION_REPOSITORY, type InvitationRepository } from '@/modules/team/ports/invitation.repository'
+import { TEAM_DIRECTORY, type TeamDirectory } from '@/modules/team/ports/team-directory'
 import { assertRoleFitsOrganization } from '@/modules/team/domain/team-rules'
-import type { AuditLog } from '@/shared/domain/audit-log'
-import { DomainError } from '@/shared/domain/domain-error'
-import type { UnitOfWork } from '@/shared/domain/unit-of-work'
+import { AUDIT_LOG, type AuditLog } from '@/core/audit/audit-log'
+import { DomainError } from '@/core/errors/domain-error'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/core/database/unit-of-work'
 
 export interface InviteMemberCommand {
   actorId: string
@@ -19,28 +18,27 @@ export interface InviteMemberCommand {
   language: InvitationLanguage
 }
 
-export interface InviteMemberPorts {
-  members: WorkspaceMembers
-  invitations: InvitationRepository
-  tokens: InvitationTokens
-  notifier: InvitationNotifier
-  directory: TeamDirectory
-  auditLog: AuditLog
-  unitOfWork: UnitOfWork
-}
-
+@Injectable()
 export class InviteMember {
-  constructor(private readonly ports: InviteMemberPorts) {}
+  constructor(
+    @Inject(WORKSPACE_MEMBERS) private readonly members: WorkspaceMembers,
+    @Inject(INVITATION_REPOSITORY) private readonly invitations: InvitationRepository,
+    @Inject(INVITATION_TOKENS) private readonly tokens: InvitationTokens,
+    @Inject(INVITATION_NOTIFIER) private readonly notifier: InvitationNotifier,
+    @Inject(TEAM_DIRECTORY) private readonly directory: TeamDirectory,
+    @Inject(AUDIT_LOG) private readonly auditLog: AuditLog,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
+  ) {}
 
   async execute({ actorId, organization, role, language, ...command }: InviteMemberCommand) {
-    return this.ports.unitOfWork.run(async () => {
+    return this.unitOfWork.run(async () => {
       const email = normalizeEmail(command.email)
       assertRoleFitsOrganization(role, organization)
       await this.assertIsNotMember(organization.id, email)
       await this.revokePreviousInvitations(organization.id, email)
 
-      const { token, tokenHash } = this.ports.tokens.create()
-      const invitation = await this.ports.invitations.create({
+      const { token, tokenHash } = this.tokens.create()
+      const invitation = await this.invitations.create({
         organizationId: organization.id,
         email,
         role,
@@ -50,8 +48,8 @@ export class InviteMember {
         expiresAt: invitationExpiry(new Date()),
       })
 
-      const [inviter] = await this.ports.directory.findPeople([actorId])
-      await this.ports.notifier.notify({
+      const [inviter] = await this.directory.findPeople([actorId])
+      await this.notifier.notify({
         email,
         token,
         organizationName: organization.name,
@@ -60,7 +58,7 @@ export class InviteMember {
         inviterName: inviter?.name ?? null,
         language,
       })
-      await this.ports.auditLog.record({
+      await this.auditLog.record({
         organizationId: organization.id,
         actorId,
         action: 'team.member_invited',
@@ -74,15 +72,15 @@ export class InviteMember {
   }
 
   private async assertIsNotMember(organizationId: string, email: string) {
-    const members = await this.ports.members.list(organizationId)
-    const people = await this.ports.directory.findPeople(members.map((member) => member.userId))
+    const members = await this.members.list(organizationId)
+    const people = await this.directory.findPeople(members.map((member) => member.userId))
     const isMember = people.some((person) => person.email !== null && normalizeEmail(person.email) === email)
     if (isMember) throw new DomainError('CONFLICT', 'This person is already part of the team', { reason: 'already_member' })
   }
 
   private async revokePreviousInvitations(organizationId: string, email: string) {
-    const pending = await this.ports.invitations.listPending(organizationId)
+    const pending = await this.invitations.listPending(organizationId)
     const previous = pending.filter((invitation) => invitation.email === email)
-    for (const invitation of previous) await this.ports.invitations.revoke(invitation.id)
+    for (const invitation of previous) await this.invitations.revoke(invitation.id)
   }
 }

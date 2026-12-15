@@ -1,5 +1,8 @@
-import type { NotificationParams, NotificationRepository, NotificationType } from '@/modules/notifications/domain/notification'
-import type { NotificationDirectory, NotificationMailer } from '@/modules/notifications/domain/notification-ports'
+import { Inject, Injectable } from '@nestjs/common'
+import type { NotificationParams, NotificationType } from '@/modules/notifications/domain/notification'
+import { NOTIFICATION_REPOSITORY, type NotificationRepository } from '@/modules/notifications/ports/notification.repository'
+import { NOTIFICATION_DIRECTORY, type NotificationDirectory } from '@/modules/notifications/ports/notification-directory'
+import { NOTIFICATION_MAILER, type NotificationMailer } from '@/modules/notifications/ports/notification-mailer'
 
 export interface NotifyCommand {
   crmId: string
@@ -11,11 +14,12 @@ export interface NotifyCommand {
   sourceId?: string
 }
 
+@Injectable()
 export class NotifyUsers {
   constructor(
-    private readonly notifications: NotificationRepository,
-    private readonly directory: NotificationDirectory,
-    private readonly mailer: NotificationMailer,
+    @Inject(NOTIFICATION_REPOSITORY) private readonly notifications: NotificationRepository,
+    @Inject(NOTIFICATION_DIRECTORY) private readonly directory: NotificationDirectory,
+    @Inject(NOTIFICATION_MAILER) private readonly mailer: NotificationMailer,
   ) {}
 
   async execute({ crmId, userIds, exceptUserId, type, params, link, sourceId }: NotifyCommand) {

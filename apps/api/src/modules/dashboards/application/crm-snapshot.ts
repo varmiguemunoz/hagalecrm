@@ -1,13 +1,14 @@
 import {
   alertsFor,
+  granularityFor,
   guaranteeStatus,
   INTAKE_ERRORS_WINDOW_MS,
   monthSoFar,
   UNATTENDED_AFTER_MS,
 } from '@/modules/dashboards/domain/dashboard-math'
 import { fillSeries } from '@/modules/dashboards/domain/series-buckets'
-import type { CrmInfo, DashboardSources } from '@/modules/dashboards/domain/dashboard-sources'
-import type { Granularity, LeadStats, Period } from '@/modules/leads/domain/lead-stats'
+import type { CrmInfo, DashboardSources } from '@/modules/dashboards/ports/dashboard-sources'
+import type { LeadStats, Granularity, Period } from '@/modules/leads'
 
 export interface SnapshotPorts {
   stats: LeadStats
@@ -92,3 +93,13 @@ export async function crmSnapshot(ports: SnapshotPorts, crm: CrmInfo, scope: Sna
 }
 
 export type CrmSnapshot = Awaited<ReturnType<typeof crmSnapshot>>
+
+export interface DashboardRequest {
+  period: Period
+  timeZone?: string
+  now: Date
+}
+
+export function scopeOf({ period, timeZone, now }: DashboardRequest, defaultTimeZone: string): SnapshotScope {
+  return { period, granularity: granularityFor(period.from, period.to), timeZone: timeZone ?? defaultTimeZone, now }
+}

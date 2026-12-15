@@ -78,3 +78,9 @@ export function normalizeLeadFields<Fields extends Partial<LeadFields>>(fields: 
   if ('email' in fields) normalized.email = normalizeLeadEmail(fields.email ?? null)
   return normalized
 }
+
+export interface DuplicateQuery {
+  email: string | null
+  phoneKey: string | null
+  excludeLeadId?: string
+}

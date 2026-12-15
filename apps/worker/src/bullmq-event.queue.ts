@@ -1,5 +1,5 @@
 import type { Queue } from 'bullmq'
-import type { EventQueue, OutboxEvent } from '@hagalecrm/api/shared/domain/event-outbox'
+import type { EventQueue, OutboxEvent } from '@hagalecrm/api/core/events/event-outbox'
 
 const KEEP_FAILED_JOBS = 1000
 

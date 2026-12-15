@@ -1,5 +1,5 @@
-import type { Role } from '@/modules/organizations/domain/membership'
-import { DomainError } from '@/shared/domain/domain-error'
+import type { Role } from '@/modules/workspaces'
+import { DomainError } from '@/core/errors/domain-error'
 
 export type InvitationLanguage = 'es' | 'en'
 export type StoredInvitationStatus = 'pending' | 'accepted' | 'revoked'

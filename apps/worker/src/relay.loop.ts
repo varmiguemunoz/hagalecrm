@@ -1,5 +1,5 @@
 import { Injectable, Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common'
-import { OutboxRelay } from '@hagalecrm/api/shared/application/outbox-relay'
+import { OutboxRelay } from '@hagalecrm/api/core/events/outbox-relay'
 
 const RELAY_EVERY_MS = 1000
 

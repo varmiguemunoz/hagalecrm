@@ -1,6 +1,11 @@
-import { leadLink, type NotificationSettingsRepository, tasksLink } from '@/modules/notifications/domain/notification'
-import type { NotificationDirectory } from '@/modules/notifications/domain/notification-ports'
-import type { NotifyUsers } from './notify-users'
+import { Inject, Injectable } from '@nestjs/common'
+import { leadLink, tasksLink } from '@/modules/notifications/domain/notification'
+import { NotifyUsers } from '@/modules/notifications/application/notify-users'
+import {
+  NOTIFICATION_SETTINGS_REPOSITORY,
+  type NotificationSettingsRepository,
+} from '@/modules/notifications/ports/notification-settings.repository'
+import { NOTIFICATION_DIRECTORY, type NotificationDirectory } from '@/modules/notifications/ports/notification-directory'
 
 export interface LeadEvent {
   crmId: string
@@ -17,11 +22,12 @@ export interface TaskEvent {
   actorId: string
 }
 
+@Injectable()
 export class NotificationEvents {
   constructor(
     private readonly notifyUsers: NotifyUsers,
-    private readonly settings: NotificationSettingsRepository,
-    private readonly directory: NotificationDirectory,
+    @Inject(NOTIFICATION_SETTINGS_REPOSITORY) private readonly settings: NotificationSettingsRepository,
+    @Inject(NOTIFICATION_DIRECTORY) private readonly directory: NotificationDirectory,
   ) {}
 
   async newLead({ crmId, leadId, leadName, actorId }: LeadEvent, sourceId?: string) {

@@ -1,5 +1,5 @@
-import type { LeadIntake } from '@/modules/intake/domain/lead-intake'
-import type { LeadFields, LeadOrigin } from '@/modules/leads/domain/lead'
+import type { LeadIntake } from '@/modules/intake/ports/lead-intake'
+import type { LeadFields, LeadOrigin } from '@/modules/leads'
 
 export interface TakeLeadOptions {
   crmId: string

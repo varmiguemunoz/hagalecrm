@@ -1,7 +1,8 @@
-import type { InvitationRepository } from '@/modules/team/domain/invitation.repository'
-import type { AuditLog } from '@/shared/domain/audit-log'
-import { DomainError } from '@/shared/domain/domain-error'
-import type { UnitOfWork } from '@/shared/domain/unit-of-work'
+import { Inject, Injectable } from '@nestjs/common'
+import { INVITATION_REPOSITORY, type InvitationRepository } from '@/modules/team/ports/invitation.repository'
+import { AUDIT_LOG, type AuditLog } from '@/core/audit/audit-log'
+import { DomainError } from '@/core/errors/domain-error'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/core/database/unit-of-work'
 
 export interface RevokeInvitationCommand {
   actorId: string
@@ -9,11 +10,12 @@ export interface RevokeInvitationCommand {
   invitationId: string
 }
 
+@Injectable()
 export class RevokeInvitation {
   constructor(
-    private readonly invitations: InvitationRepository,
-    private readonly auditLog: AuditLog,
-    private readonly unitOfWork: UnitOfWork,
+    @Inject(INVITATION_REPOSITORY) private readonly invitations: InvitationRepository,
+    @Inject(AUDIT_LOG) private readonly auditLog: AuditLog,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
   ) {}
 
   async execute({ actorId, organizationId, invitationId }: RevokeInvitationCommand) {

@@ -1,5 +1,5 @@
-import { DomainError } from '@/shared/domain/domain-error'
-import type { Activity, ActivityChanges } from './activity'
+import { DomainError } from '@/core/errors/domain-error'
+import type { Activity, ActivityChanges } from '@/modules/activities/domain/activity'
 
 export interface TaskViewer {
   userId: string

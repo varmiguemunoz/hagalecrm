@@ -1,19 +1,12 @@
+import { Inject, Injectable } from '@nestjs/common'
 import type { LeadChanges } from '@/modules/leads/domain/lead'
 import { milestonesAfterMove, statusForCategory } from '@/modules/leads/domain/lead-pipeline'
 import { leadIsDiscarded, leadNotFound, unknownStage } from '@/modules/leads/domain/lead-rules'
-import type { LeadRepository } from '@/modules/leads/domain/lead.repository'
-import type { LeadTimeline } from '@/modules/leads/domain/lead-timeline'
-import type { PipelineStages } from '@/modules/leads/domain/pipeline-stages'
-import type { AuditLog } from '@/shared/domain/audit-log'
-import type { UnitOfWork } from '@/shared/domain/unit-of-work'
-
-export interface MoveLeadPorts {
-  leads: LeadRepository
-  stages: PipelineStages
-  auditLog: AuditLog
-  timeline: LeadTimeline
-  unitOfWork: UnitOfWork
-}
+import { LEAD_REPOSITORY, type LeadRepository } from '@/modules/leads/ports/lead.repository'
+import { LEAD_TIMELINE, type LeadTimeline } from '@/modules/leads/ports/lead-timeline'
+import { PIPELINE_STAGES, type PipelineStages } from '@/modules/leads/ports/pipeline-stages'
+import { AUDIT_LOG, type AuditLog } from '@/core/audit/audit-log'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/core/database/unit-of-work'
 
 export interface MoveLeadCommand {
   crmId: string
@@ -23,16 +16,23 @@ export interface MoveLeadCommand {
   valueCents?: number | null
 }
 
+@Injectable()
 export class MoveLead {
-  constructor(private readonly ports: MoveLeadPorts) {}
+  constructor(
+    @Inject(LEAD_REPOSITORY) private readonly leads: LeadRepository,
+    @Inject(PIPELINE_STAGES) private readonly stages: PipelineStages,
+    @Inject(AUDIT_LOG) private readonly auditLog: AuditLog,
+    @Inject(LEAD_TIMELINE) private readonly timeline: LeadTimeline,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
+  ) {}
 
   async execute({ crmId, leadId, actorId, stageId, valueCents }: MoveLeadCommand) {
-    return this.ports.unitOfWork.run(async () => {
-      const lead = await this.ports.leads.findById(crmId, leadId)
+    return this.unitOfWork.run(async () => {
+      const lead = await this.leads.findById(crmId, leadId)
       if (!lead) throw leadNotFound()
       if (lead.status === 'discarded') throw leadIsDiscarded()
 
-      const stages = await this.ports.stages.list(crmId)
+      const stages = await this.stages.list(crmId)
       const stage = stages.find((candidate) => candidate.id === stageId)
       if (!stage) throw unknownStage()
       const fromStage = stages.find((candidate) => candidate.id === lead.stageId)
@@ -45,8 +45,8 @@ export class MoveLead {
       }
       if (valueCents !== undefined) changes.valueCents = valueCents
 
-      const moved = await this.ports.leads.update(crmId, leadId, changes)
-      await this.ports.auditLog.record({
+      const moved = await this.leads.update(crmId, leadId, changes)
+      await this.auditLog.record({
         organizationId: crmId,
         actorId,
         action: 'lead.moved',
@@ -55,7 +55,7 @@ export class MoveLead {
         changes: { fromStageId: lead.stageId, toStageId: stageId },
       })
       const data = { fromStage: fromStage?.name ?? null, toStage: stage.name, category: stage.category }
-      await this.ports.timeline.record({ crmId, leadId, actorId, event: 'stage_changed', data })
+      await this.timeline.record({ crmId, leadId, actorId, event: 'stage_changed', data })
       return moved
     })
   }

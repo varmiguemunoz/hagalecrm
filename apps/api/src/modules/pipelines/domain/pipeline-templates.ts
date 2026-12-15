@@ -1,4 +1,4 @@
-import type { StageCategory } from './stage'
+import type { StageCategory } from '@/modules/pipelines/domain/stage'
 
 export type PipelineTemplate = 'rentals' | 'b2b' | 'generic'
 export type ContentLanguage = 'es' | 'en'

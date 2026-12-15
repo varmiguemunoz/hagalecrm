@@ -1,5 +1,5 @@
-import type { LeadFields } from '@/modules/leads/domain/lead'
-import { parseAmountCents, readCurrency } from './lead-amount'
+import type { LeadFields } from '@/modules/leads'
+import { parseAmountCents, readCurrency } from '@/modules/intake/domain/lead-amount'
 
 type MappedField =
   | 'name'

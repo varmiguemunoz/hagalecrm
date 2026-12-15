@@ -1,6 +1,5 @@
-import { isAgencyRole, type MemberSince, type Role } from '@/modules/organizations/domain/membership'
-import { isAgency, type Organization } from '@/modules/organizations/domain/organization'
-import { DomainError } from '@/shared/domain/domain-error'
+import { isAgencyRole, type MemberSince, type Role, isAgency, type Organization } from '@/modules/workspaces'
+import { DomainError } from '@/core/errors/domain-error'
 
 export function assertRoleFitsOrganization(role: Role, organization: Organization) {
   if (isAgency(organization) === isAgencyRole(role)) return

@@ -1,7 +1,7 @@
 import { Inject, Injectable, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common'
 import { Worker } from 'bullmq'
 import type { Redis } from 'ioredis'
-import { OutboxProcessor } from '@hagalecrm/api/shared/application/outbox-processor'
+import { OutboxProcessor } from '@hagalecrm/api/core/events/outbox-processor'
 import { EVENTS_QUEUE, QUEUE_CONNECTION } from '@/queue.connection'
 
 const CONCURRENCY = 5

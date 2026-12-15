@@ -1,16 +1,18 @@
-import type { OrganizationRepository } from '@/modules/organizations/domain/organization.repository'
+import { Inject, Injectable } from '@nestjs/common'
+import { ORGANIZATION_REPOSITORY, type OrganizationRepository } from '@/modules/workspaces'
 import { currentStatus } from '@/modules/team/domain/invitation'
-import type { InvitationTokens } from '@/modules/team/domain/invitation-token'
-import type { InvitationRepository } from '@/modules/team/domain/invitation.repository'
-import type { TeamDirectory } from '@/modules/team/domain/team-directory'
-import { DomainError } from '@/shared/domain/domain-error'
+import { INVITATION_TOKENS, type InvitationTokens } from '@/modules/team/ports/invitation-token'
+import { INVITATION_REPOSITORY, type InvitationRepository } from '@/modules/team/ports/invitation.repository'
+import { TEAM_DIRECTORY, type TeamDirectory } from '@/modules/team/ports/team-directory'
+import { DomainError } from '@/core/errors/domain-error'
 
+@Injectable()
 export class PreviewInvitation {
   constructor(
-    private readonly invitations: InvitationRepository,
-    private readonly tokens: InvitationTokens,
-    private readonly organizations: OrganizationRepository,
-    private readonly directory: TeamDirectory,
+    @Inject(INVITATION_REPOSITORY) private readonly invitations: InvitationRepository,
+    @Inject(INVITATION_TOKENS) private readonly tokens: InvitationTokens,
+    @Inject(ORGANIZATION_REPOSITORY) private readonly organizations: OrganizationRepository,
+    @Inject(TEAM_DIRECTORY) private readonly directory: TeamDirectory,
   ) {}
 
   async execute(token: string) {

@@ -1,4 +1,4 @@
-import type { Granularity, Period, SeriesPoint } from '@/modules/leads/domain/lead-stats'
+import type { Granularity, Period, SeriesPoint } from '@/modules/leads'
 
 interface CalendarDay {
   year: number

@@ -1,5 +1,3 @@
-export const LEAD_STATS = Symbol('LeadStats')
-
 export interface PeriodSummary {
   received: number
   delivered: number
@@ -17,6 +15,7 @@ export interface PeriodTotals extends PeriodSummary {
 }
 
 export type Granularity = 'day' | 'week' | 'month'
+
 export type CountField = 'status' | 'source' | 'campaign' | 'discard.category'
 
 export interface SeriesPoint {
@@ -34,14 +33,4 @@ export interface CountByKey {
 export interface Period {
   from: Date
   to: Date
-}
-
-export interface LeadStats {
-  summary(crmId: string, from: Date, to: Date): Promise<PeriodSummary>
-  totals(crmId: string, period: Period, unattendedBefore: Date): Promise<PeriodTotals>
-  firstContactMinutes(crmId: string, period: Period): Promise<number[]>
-  series(crmId: string, period: Period, granularity: Granularity, timeZone: string): Promise<SeriesPoint[]>
-  countBy(crmId: string, period: Period, field: CountField): Promise<CountByKey[]>
-  openByStage(crmId: string): Promise<CountByKey[]>
-  lastLeadAt(crmId: string): Promise<Date | null>
 }

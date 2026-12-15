@@ -15,8 +15,19 @@ pnpm dev     # from the repo root: API, worker and web
 
 | Command | What it does |
 |---|---|
-| `pnpm test` | Unit tests |
-| `pnpm test:e2e` | End-to-end tests with in-memory MongoDB and Redis |
 | `pnpm build` / `pnpm start` | Production build and run |
+
+Tests live in `test/api/` at the repo root (`pnpm test`, `pnpm test:e2e` from the root).
+
+Code layout:
+
+```
+src/
+  config/              env and app setup
+  core/                shared infrastructure (errors, database, cache, email, events, http, time...)
+  modules/<module>/    domain/ ports/ application/ adapters/ http/ + <module>.module.ts + index.ts
+```
+
+Modules from the base up: workspaces → auth → pipelines → onboarding/team → leads → activities → intake/notifications/dashboards.
 
 Architecture and conventions: `AGENTS.md`.

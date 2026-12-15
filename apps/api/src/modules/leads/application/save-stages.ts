@@ -1,18 +1,11 @@
+import { Inject, Injectable } from '@nestjs/common'
 import { statusForCategory } from '@/modules/leads/domain/lead-pipeline'
 import { unknownStage } from '@/modules/leads/domain/lead-rules'
-import type { LeadRepository } from '@/modules/leads/domain/lead.repository'
-import type { Stage, StageDraft } from '@/modules/pipelines/domain/stage'
-import type { StageRepository } from '@/modules/pipelines/domain/stage.repository'
-import type { AuditLog } from '@/shared/domain/audit-log'
-import { DomainError } from '@/shared/domain/domain-error'
-import type { UnitOfWork } from '@/shared/domain/unit-of-work'
-
-export interface SaveStagesPorts {
-  stages: StageRepository
-  leads: LeadRepository
-  auditLog: AuditLog
-  unitOfWork: UnitOfWork
-}
+import { LEAD_REPOSITORY, type LeadRepository } from '@/modules/leads/ports/lead.repository'
+import { type Stage, type StageDraft, STAGE_REPOSITORY, type StageRepository } from '@/modules/pipelines'
+import { AUDIT_LOG, type AuditLog } from '@/core/audit/audit-log'
+import { DomainError } from '@/core/errors/domain-error'
+import { UNIT_OF_WORK, type UnitOfWork } from '@/core/database/unit-of-work'
 
 export interface SaveStagesCommand {
   crmId: string
@@ -27,21 +20,27 @@ function assertStartsOpen(drafts: StageDraft[]) {
   }
 }
 
+@Injectable()
 export class SaveStages {
-  constructor(private readonly ports: SaveStagesPorts) {}
+  constructor(
+    @Inject(STAGE_REPOSITORY) private readonly stages: StageRepository,
+    @Inject(LEAD_REPOSITORY) private readonly leads: LeadRepository,
+    @Inject(AUDIT_LOG) private readonly auditLog: AuditLog,
+    @Inject(UNIT_OF_WORK) private readonly unitOfWork: UnitOfWork,
+  ) {}
 
   async execute({ crmId, actorId, drafts }: SaveStagesCommand) {
-    return this.ports.unitOfWork.run(async () => {
+    return this.unitOfWork.run(async () => {
       assertStartsOpen(drafts)
-      const current = await this.ports.stages.listByCrm(crmId)
+      const current = await this.stages.listByCrm(crmId)
       const currentIds = new Set(current.map((stage) => stage.id))
       if (drafts.some((draft) => draft.id !== null && !currentIds.has(draft.id))) throw unknownStage()
 
-      const saved = await this.ports.stages.replaceAll(crmId, drafts)
+      const saved = await this.stages.replaceAll(crmId, drafts)
       await this.moveLeadsOutOfRemovedStages(crmId, current, saved)
-      for (const stage of saved) await this.ports.leads.syncStatusInStage(crmId, stage.id, statusForCategory(stage.category))
+      for (const stage of saved) await this.leads.syncStatusInStage(crmId, stage.id, statusForCategory(stage.category))
 
-      await this.ports.auditLog.record({
+      await this.auditLog.record({
         organizationId: crmId,
         actorId,
         action: 'pipeline.saved',
@@ -59,6 +58,6 @@ export class SaveStages {
     const firstStage = after[0]
     if (removedIds.length === 0 || !firstStage) return
 
-    await this.ports.leads.moveAllToStage(crmId, removedIds, firstStage.id)
+    await this.leads.moveAllToStage(crmId, removedIds, firstStage.id)
   }
 }

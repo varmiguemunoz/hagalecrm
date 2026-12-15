@@ -1,9 +1,10 @@
-import type { Role } from '@/modules/organizations/domain/membership'
-import type { Organization } from '@/modules/organizations/domain/organization'
+import { Inject, Injectable } from '@nestjs/common'
+import type { Role, Organization } from '@/modules/workspaces'
 import type { InvitationLanguage } from '@/modules/team/domain/invitation'
 import { assertRoleFitsOrganization } from '@/modules/team/domain/team-rules'
-import { DomainError } from '@/shared/domain/domain-error'
-import type { InviteMember } from './invite-member'
+import { DomainError } from '@/core/errors/domain-error'
+import { InviteMember } from '@/modules/team/application/invite-member'
+import { INVITATION_FAILURE_REPORTER, type InvitationFailureReporter } from '@/modules/team/ports/invitation-failure-reporter'
 
 export interface InviteMembersCommand {
   actorId: string
@@ -14,14 +15,13 @@ export interface InviteMembersCommand {
 
 export type InvitationOutcome = 'sent' | 'already_member' | 'failed'
 
-export type ReportFailure = (email: string, error: unknown) => void
-
 const isAlreadyMember = (error: unknown) => error instanceof DomainError && error.details.reason === 'already_member'
 
+@Injectable()
 export class InviteMembers {
   constructor(
     private readonly inviteMember: InviteMember,
-    private readonly reportFailure: ReportFailure,
+    @Inject(INVITATION_FAILURE_REPORTER) private readonly reportFailure: InvitationFailureReporter,
   ) {}
 
   async execute({ actorId, organization, invitations, language }: InviteMembersCommand) {

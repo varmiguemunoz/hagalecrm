@@ -1,7 +1,6 @@
-import { DomainError } from '@/shared/domain/domain-error'
-import type { CrmPerson } from './crm-people'
-import { type Lead, phoneKeyOf } from './lead'
-import type { DuplicateQuery } from './lead.repository'
+import { DomainError } from '@/core/errors/domain-error'
+import { DuplicateQuery, type Lead, phoneKeyOf } from '@/modules/leads/domain/lead'
+import type { CrmPerson } from '@/modules/leads/domain/crm-person'
 
 export function duplicateQueryFor(fields: { email: string | null; phone: string | null }, excludeLeadId?: string): DuplicateQuery {
   return { email: fields.email, phoneKey: phoneKeyOf(fields.phone), excludeLeadId }

@@ -1,8 +1,9 @@
 import { Inject, Injectable, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common'
 import { type Job, Queue, Worker } from 'bullmq'
 import type { Redis } from 'ioredis'
-import { NotifyDueTasks, SendWeeklyReports } from '@hagalecrm/api/modules/notifications/application/scheduled-jobs'
-import { env } from '@hagalecrm/api/shared/infrastructure/config/env'
+import { NotifyDueTasks } from '@hagalecrm/api/modules/notifications/application/notify-due-tasks'
+import { SendWeeklyReports } from '@hagalecrm/api/modules/notifications/application/send-weekly-reports'
+import { env } from '@hagalecrm/api/config/env'
 import { QUEUE_CONNECTION, SCHEDULES_QUEUE } from '@/queue.connection'
 
 export const DUE_TASKS_JOB = 'due-tasks'

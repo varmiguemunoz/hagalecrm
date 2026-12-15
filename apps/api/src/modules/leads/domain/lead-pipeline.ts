@@ -1,5 +1,5 @@
-import type { StageCategory } from '@/modules/pipelines/domain/stage'
-import type { LeadMilestones, LeadStatus } from './lead'
+import type { StageCategory } from '@/modules/pipelines'
+import type { LeadMilestones, LeadStatus } from '@/modules/leads/domain/lead'
 
 const CATEGORY_RANK: Record<StageCategory, number> = {
   new: 0,

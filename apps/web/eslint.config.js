@@ -26,7 +26,7 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: [...COMPONENT_FOLDERS, 'src/**/types/**', 'src/**/*.test.{ts,tsx}'],
+    ignores: [...COMPONENT_FOLDERS, 'src/**/types/**'],
     plugins: { structure: structureRules },
     rules: { 'structure/types-in-types-folder': STRUCTURE_LEVEL },
   },

@@ -1,4 +1,4 @@
-import type { LeadCurrency } from '@/modules/leads/domain/lead'
+import type { LeadCurrency } from '@/modules/leads'
 
 const CURRENCIES: LeadCurrency[] = ['USD', 'COP', 'MXN']
 const GROUPED_THOUSANDS = /^\d{1,3}([.,]\d{3})+$/
