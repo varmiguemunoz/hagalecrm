@@ -1,7 +1,5 @@
 import type { LeadFields } from '@/modules/leads'
-import { dformsLeadPayload, isDformsSubmission } from '@/modules/intake/domain/dforms-submission'
 import { parseAmountCents, readCurrency } from '@/modules/intake/domain/lead-amount'
-import { isPlainObject } from '@/modules/intake/domain/plain-object'
 
 type MappedField =
   | 'name'
@@ -36,18 +34,32 @@ const FIELD_ALIASES: Record<MappedField, string[]> = {
 }
 
 const IGNORED_KEYS = new Set(['crmid', 'crm_id', 'organizationid', 'organization_id', 'key', 'api_key', 'apikey', 'token'])
+const NAME_FIELDS = new Set<MappedField | null>(['name', 'firstName', 'lastName'])
+const CONTACT_FIELDS = new Set<MappedField | null>(['email', 'phone'])
 const MAX_ATTRIBUTES = 50
 const MAX_KEY_LENGTH = 60
 const MAX_VALUE_LENGTH = 500
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export function normalizeKey(key: string) {
+interface PayloadObject {
+  path: string[]
+  values: Record<string, unknown>
+}
+
+type MappedFields = Partial<Record<MappedField, string>>
+type Attributes = Record<string, string>
+
+function normalizeKey(key: string) {
   return key
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .trim()
     .toLowerCase()
     .replace(/[\s-]+/g, '_')
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function textOf(value: unknown): string | null {
@@ -58,38 +70,60 @@ function textOf(value: unknown): string | null {
   return text ? text.slice(0, MAX_VALUE_LENGTH) : null
 }
 
-export function flattenPayload(payload: Record<string, unknown>): Map<string, string> {
-  const flat = new Map<string, string>()
-
-  const visit = (object: Record<string, unknown>) => {
-    for (const [key, value] of Object.entries(object)) {
-      if (isPlainObject(value)) visit(value)
-      const text = textOf(value)
-      if (text && !flat.has(key.trim())) flat.set(key.trim(), text)
-    }
-  }
-
-  visit(payload)
-  return flat
-}
-
-function fieldOf(normalizedKey: string): MappedField | null {
+function fieldOf(key: string): MappedField | null {
+  const normalizedKey = normalizeKey(key)
   const entry = Object.entries(FIELD_ALIASES).find(([, aliases]) => aliases.includes(normalizedKey))
   return entry ? (entry[0] as MappedField) : null
 }
 
-function splitFields(flat: Map<string, string>) {
-  const mapped: Partial<Record<MappedField, string>> = {}
-  const attributes: Record<string, string> = {}
-
-  for (const [key, value] of flat) {
-    const normalized = normalizeKey(key)
-    if (IGNORED_KEYS.has(normalized)) continue
-    const field = fieldOf(normalized)
-    if (field && !mapped[field]) mapped[field] = value
-    else if (!field && Object.keys(attributes).length < MAX_ATTRIBUTES) attributes[key.slice(0, MAX_KEY_LENGTH)] = value
+function objectsOf(payload: Record<string, unknown>) {
+  const objects: PayloadObject[] = [{ path: [], values: payload }]
+  for (const { path, values } of objects) {
+    for (const [key, value] of Object.entries(values)) {
+      if (isPlainObject(value)) objects.push({ path: [...path, key], values: value })
+    }
   }
+  return objects
+}
 
+function holdsContact({ values }: PayloadObject) {
+  return Object.entries(values).some(([key, value]) => CONTACT_FIELDS.has(fieldOf(key)) && textOf(value) !== null)
+}
+
+function contactFirst(objects: PayloadObject[]) {
+  const contact = objects.find(holdsContact)
+  if (!contact) return { contact: null, ordered: objects }
+  return { contact, ordered: [contact, ...objects.filter((object) => object !== contact)] }
+}
+
+function storableKey(key: string) {
+  return key.replaceAll('.', '_').replace(/^\$+/, '').slice(0, MAX_KEY_LENGTH)
+}
+
+function addAttribute(attributes: Attributes, key: string, value: string) {
+  const attributeKey = storableKey(key)
+  if (!attributeKey || attributeKey in attributes || Object.keys(attributes).length >= MAX_ATTRIBUTES) return
+  attributes[attributeKey] = value
+}
+
+function readObject(object: PayloadObject, isContact: boolean, mapped: MappedFields, attributes: Attributes) {
+  for (const [key, value] of Object.entries(object.values)) {
+    const text = textOf(value)
+    if (!text || IGNORED_KEYS.has(normalizeKey(key))) continue
+
+    const field = fieldOf(key)
+    const isNameOutsideContact = NAME_FIELDS.has(field) && !isContact
+    if (field && !isNameOutsideContact) mapped[field] ??= text
+    else addAttribute(attributes, isNameOutsideContact ? [...object.path, key].join('_') : key, text)
+  }
+}
+
+function splitFields(payload: Record<string, unknown>) {
+  const mapped: MappedFields = {}
+  const attributes: Attributes = {}
+  const { contact, ordered } = contactFirst(objectsOf(payload))
+
+  for (const object of ordered) readObject(object, object === contact, mapped, attributes)
   return { mapped, attributes }
 }
 
@@ -104,15 +138,14 @@ export type PayloadReading =
 export function readLeadPayload(payload: unknown): PayloadReading {
   if (!isPlainObject(payload)) return { fields: null, extras: null, problem: 'not_an_object' }
 
-  const leadPayload = isDformsSubmission(payload) ? dformsLeadPayload(payload) : payload
-  const { mapped, attributes } = splitFields(flattenPayload(leadPayload))
+  const { mapped, attributes } = splitFields(payload)
   const email = mapped.email?.toLowerCase() ?? null
   const phone = mapped.phone ?? null
   if (!email && !phone) return { fields: null, extras: null, problem: 'missing_contact' }
   if (email && !EMAIL_PATTERN.test(email)) return { fields: null, extras: null, problem: 'invalid_email' }
 
   const fullName = [mapped.firstName, mapped.lastName].filter(Boolean).join(' ')
-  const name = fullName || mapped.name || email || phone || ''
+  const name = (mapped.name ?? fullName) || email || phone || ''
 
   return {
     problem: null,

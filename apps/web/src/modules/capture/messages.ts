@@ -41,6 +41,7 @@ export const captureMessages = defineMessages(
     webhookGuideExtra:
       'Cualquier otro campo, suelto o dentro de un objeto como datos_adicionales, se guarda en los datos adicionales del lead.',
     webhookGuideRequired: 'Cada envío necesita al menos un teléfono o un correo.',
+    webhookGuideNested: 'Si mandas los datos dentro de un objeto, pon el nombre junto al teléfono o el correo, en el mismo objeto.',
     webhookGuideExampleTitle: 'Ejemplo',
     fieldName: 'Nombre del lead',
     fieldPhone: 'Teléfono',
@@ -170,6 +171,7 @@ export const captureMessages = defineMessages(
     webhookGuideFieldsTitle: 'Fields it understands',
     webhookGuideExtra: 'Any other field, loose or inside an object like datos_adicionales, is saved in the lead additional data.',
     webhookGuideRequired: 'Every submission needs at least a phone or an email.',
+    webhookGuideNested: 'If you send the data inside an object, put the name next to the phone or email, in the same object.',
     webhookGuideExampleTitle: 'Example',
     fieldName: 'Lead name',
     fieldPhone: 'Phone',
