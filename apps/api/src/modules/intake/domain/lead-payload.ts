@@ -1,5 +1,7 @@
 import type { LeadFields } from '@/modules/leads'
+import { dformsLeadPayload, isDformsSubmission } from '@/modules/intake/domain/dforms-submission'
 import { parseAmountCents, readCurrency } from '@/modules/intake/domain/lead-amount'
+import { isPlainObject } from '@/modules/intake/domain/plain-object'
 
 type MappedField =
   | 'name'
@@ -46,10 +48,6 @@ export function normalizeKey(key: string) {
     .trim()
     .toLowerCase()
     .replace(/[\s-]+/g, '_')
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function textOf(value: unknown): string | null {
@@ -106,14 +104,15 @@ export type PayloadReading =
 export function readLeadPayload(payload: unknown): PayloadReading {
   if (!isPlainObject(payload)) return { fields: null, extras: null, problem: 'not_an_object' }
 
-  const { mapped, attributes } = splitFields(flattenPayload(payload))
+  const leadPayload = isDformsSubmission(payload) ? dformsLeadPayload(payload) : payload
+  const { mapped, attributes } = splitFields(flattenPayload(leadPayload))
   const email = mapped.email?.toLowerCase() ?? null
   const phone = mapped.phone ?? null
   if (!email && !phone) return { fields: null, extras: null, problem: 'missing_contact' }
   if (email && !EMAIL_PATTERN.test(email)) return { fields: null, extras: null, problem: 'invalid_email' }
 
   const fullName = [mapped.firstName, mapped.lastName].filter(Boolean).join(' ')
-  const name = (mapped.name ?? fullName) || email || phone || ''
+  const name = fullName || mapped.name || email || phone || ''
 
   return {
     problem: null,

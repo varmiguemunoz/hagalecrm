@@ -141,6 +141,60 @@ describe('Lead capture', () => {
     expect(response.text).toContain('Valentina')
   })
 
+  describe('dForms submissions', () => {
+    const FORM_NAME = 'Monteleone · Houston Rentals (EN)'
+    const leadOf = async (leadId: string | null) =>
+      leadSchema.parse((await as('marta').get(`/crms/${crm.id}/leads/${leadId}`).expect(200)).body)
+    const submission = (data: object, extra: object = {}) => ({
+      id: 'submission:361c336e:complete:webhook:0',
+      type: 'form.submission',
+      phase: 'complete',
+      submittedAt: '2026-12-15T21:27:36.459Z',
+      form: { id: 'form-1', name: FORM_NAME },
+      submission: { id: '361c336e', sessionId: 'session-1', score: 100, outcome: 'Lead' },
+      data,
+      visit: { pageUri: 'https://app.dforms.ai/9vq82d/f/monteleone', pageName: 'Houston Homes for Rent', embedded: false },
+      ...extra,
+    })
+
+    it('reads the lead from the answers, never from the envelope', async () => {
+      const utm = { utm_source: 'meta', utm_content: 'prueba' }
+      const body = submission(
+        {
+          house: '3810 Hiford Dr Unit B',
+          move_timing: 'within_15_days',
+          firstname: 'Camila',
+          lastname: 'Rojas',
+          phone: '+13465550101',
+          email: 'camila.rojas@example.com',
+          consent: true,
+          utm,
+        },
+        { utm },
+      )
+
+      const result = intakeResultSchema.parse((await intake(body).expect(201)).body)
+      const lead = await leadOf(result.leadId)
+
+      expect(lead).toMatchObject({ name: 'Camila Rojas', phone: '+13465550101', email: 'camila.rojas@example.com', source: 'meta' })
+      expect(lead.attributes).toEqual({
+        house: '3810 Hiford Dr Unit B',
+        move_timing: 'within_15_days',
+        consent: 'true',
+        utm_content: 'prueba',
+        Formulario: FORM_NAME,
+        Calificación: 'Lead',
+        Puntaje: '100',
+      })
+    })
+
+    it('uses the form name as the source when the submission has no utm', async () => {
+      const result = intakeResultSchema.parse((await intake(submission({ firstname: 'Daniel', phone: '+13465550102' })).expect(201)).body)
+
+      expect(await leadOf(result.leadId)).toMatchObject({ name: 'Daniel', source: FORM_NAME })
+    })
+  })
+
   describe('webhook settings', () => {
     const settingsPath = () => `/crms/${crm.id}/integrations/webhook/settings`
     const leadById = async (leadId: string | null) =>

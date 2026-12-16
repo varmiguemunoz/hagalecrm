@@ -136,6 +136,8 @@ src/
 ## Webhook intake
 
 - `readLeadPayload` maps known names (Spanish and English) and keeps every other field, nested objects included, as lead attributes. It also reads `responsable`/`owner_email` (assigned only if that email belongs to someone in the CRM), `valor` + `moneda` (thousand separators allowed) and `mensaje`/`comentario` (saved as a note in the history, also on duplicates).
+- A name comes from first name + last name when both or either arrive; otherwise from `name`, then the email or phone.
+- dForms posts an envelope (`type: "form.submission"`). The lead is read only from `data`, so `form.name` never becomes the contact's name. The form name, `submission.outcome` and `submission.score` are saved as the attributes `Formulario`, `Calificación` and `Puntaje`; the source is `utm_source`, or the form name when there is none. The rest of the envelope (ids, phase, session, visit) is dropped. See `intake/domain/dforms-submission.ts`.
 - Webhook settings (default owner, source and campaign) apply only when the form doesn't send them. The key is stored as a hash and shown once.
 
 ## Dashboards
