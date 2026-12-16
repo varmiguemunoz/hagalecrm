@@ -1,6 +1,7 @@
 import { type MouseEvent, useEffect, useRef } from 'react'
 
 const browserSupportsClosedBy = 'closedBy' in HTMLDialogElement.prototype
+const AUTOFOCUS_SELECTOR = '[data-autofocus]'
 
 export function useModalDialog(isOpen: boolean, onClose: () => void) {
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -9,7 +10,10 @@ export function useModalDialog(isOpen: boolean, onClose: () => void) {
     const dialog = dialogRef.current
     if (!dialog) return
 
-    if (isOpen && !dialog.open) dialog.showModal()
+    if (isOpen && !dialog.open) {
+      dialog.showModal()
+      dialog.querySelector<HTMLElement>(AUTOFOCUS_SELECTOR)?.focus()
+    }
     if (!isOpen && dialog.open) dialog.close()
   }, [isOpen])
 

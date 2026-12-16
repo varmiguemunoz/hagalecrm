@@ -3,7 +3,11 @@ import { isoDateSchema } from './date.contract.js'
 import { membershipSchema } from './membership.contract.js'
 import { workspaceRefSchema } from './workspace.contract.js'
 
-export const phoneSchema = z.string().regex(/^\+[1-9]\d{7,14}$/, 'Use the international format, for example +573001234567')
+const INTERNATIONAL_PHONE = /^\+[1-9]\d{7,14}$/
+
+export const phoneSchema = z.string().refine((phone) => INTERNATIONAL_PHONE.test(phone), {
+  params: { reason: 'internationalPhone' },
+})
 
 export const updateMyPhoneSchema = z.object({
   phone: phoneSchema.nullable(),

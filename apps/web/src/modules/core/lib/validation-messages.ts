@@ -14,6 +14,7 @@ const validationMessages = {
     estimatedRangeOrder: 'El máximo no puede ser menor que el mínimo.',
     phoneOrEmail: 'Escribe un teléfono o un correo para poder contactarlo.',
     duplicateEmails: 'Hay correos repetidos. Deja cada persona una sola vez.',
+    internationalPhone: 'Escribe el número con + y el código del país, por ejemplo +57 300 123 4567.',
     tooSmallNumber: 'Usa un número desde {min}.',
     tooBigNumber: 'Usa un número hasta {max}.',
   },
@@ -27,11 +28,20 @@ const validationMessages = {
     estimatedRangeOrder: 'The maximum cannot be lower than the minimum.',
     phoneOrEmail: 'Add a phone or an email so you can reach them.',
     duplicateEmails: 'Some emails are repeated. List each person once.',
+    internationalPhone: 'Write the number with + and the country code, for example +1 713 555 0100.',
     tooSmallNumber: 'Use a number from {min}.',
     tooBigNumber: 'Use a number up to {max}.',
   },
 } satisfies Record<Locale, Record<string, string>>
-const CUSTOM_REASONS: CustomReason[] = ['wholeNumber', 'amount', 'estimatedRangeOrder', 'phoneOrEmail', 'invalidEmail', 'duplicateEmails']
+const CUSTOM_REASONS: CustomReason[] = [
+  'wholeNumber',
+  'amount',
+  'estimatedRangeOrder',
+  'phoneOrEmail',
+  'invalidEmail',
+  'duplicateEmails',
+  'internationalPhone',
+]
 
 function customMessage(reason: unknown, locale: Locale) {
   const knownReason = CUSTOM_REASONS.find((candidate) => candidate === reason)
