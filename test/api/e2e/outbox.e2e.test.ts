@@ -1,15 +1,15 @@
-import { notificationPageSchema } from '@hagalecrm/shared'
+import { leadSchema, notificationPageSchema } from '@hagalecrm/shared'
 import type { INestApplication } from '@nestjs/common'
 import { getModelToken } from '@nestjs/mongoose'
 import type { Model } from 'mongoose'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
-import { type Email, EMAIL_SENDER } from '@/core/email/email-sender'
+import type { Organization } from '@/modules/workspaces'
+import { PipelineSeedService } from '@/modules/pipelines'
+import { type Email, EmailSender } from '@/core/email/email-sender'
 import { OutboxHandlers } from '@/core/events/outbox-handlers'
-import { MAX_OUTBOX_ATTEMPTS } from '@/core/events/event-outbox'
-import { NOTIFICATION_MODEL } from '@/modules/notifications/adapters/notification.schemas'
+import { MAX_OUTBOX_ATTEMPTS } from '@/core/events/outbox-event'
+import { NOTIFICATION_MODEL } from '@/modules/notifications/schemas/notification.schema'
 import { OUTBOX_EVENT_MODEL, type OutboxEventDocument } from '@/core/events/outbox-event.schema'
 import { toObjectId } from '@/core/database/object-id'
 import { Breaker } from '@test/support/breaker'
@@ -55,10 +55,10 @@ describe('Outbox', () => {
         await emails.send(email)
       },
     }
-    app = await createTestApp((builder) => builder.overrideProvider(EMAIL_SENDER).useValue(sender))
+    app = await createTestApp((builder) => builder.overrideProvider(EmailSender).useValue(sender))
     const create = workspaceFactory(app)
     crm = await create.crm('Clínica Outbox', null)
-    await app.get(SeedPipeline).execute({ crmId: crm.id, template: 'generic', language: 'es' })
+    await app.get(PipelineSeedService).seed({ crmId: crm.id, template: 'generic', language: 'es' })
     await create.member('marta', crm.id, 'admin')
     await create.member('pedro', crm.id, 'seller')
     for (const user of ['marta', 'pedro']) await as(user).get('/me').expect(200)
@@ -84,7 +84,10 @@ describe('Outbox', () => {
   })
 
   it('creates each notice once when an event runs twice', async () => {
-    const notice = { crmId: crm.id, leadId: '665f1a2b3c4d5e6f7a8b9c01', leadName: 'Doble', actorId: 'pedro' }
+    const created = await as('pedro')
+      .post(`/crms/${crm.id}/leads`, { ...newLead, name: 'Doble', phone: '3005550101', email: null })
+      .expect(201)
+    const notice = { crmId: crm.id, leadId: leadSchema.parse(created.body).id, leadName: 'Doble', actorId: 'pedro' }
     const handle = app.get(OutboxHandlers).find('lead.created')
     const notifications = app.get<Model<{ sourceId: string }>>(getModelToken(NOTIFICATION_MODEL))
 

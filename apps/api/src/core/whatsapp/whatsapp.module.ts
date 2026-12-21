@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common'
 import { env } from '@/config/env'
-import { WHATSAPP_SENDER } from '@/core/whatsapp/whatsapp-sender'
+import { WhatsappSender } from '@/core/whatsapp/whatsapp-sender'
 import { LogWhatsappSender } from '@/core/whatsapp/whatsapp-sender.log'
 import { WasenderWhatsappSender } from '@/core/whatsapp/whatsapp-sender.wasender'
 
@@ -11,7 +11,7 @@ function createWhatsappSender() {
 
 @Global()
 @Module({
-  providers: [{ provide: WHATSAPP_SENDER, useFactory: createWhatsappSender }],
-  exports: [WHATSAPP_SENDER],
+  providers: [{ provide: WhatsappSender, useFactory: createWhatsappSender }],
+  exports: [WhatsappSender],
 })
 export class WhatsappModule {}

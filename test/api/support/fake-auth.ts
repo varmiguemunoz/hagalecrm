@@ -1,5 +1,4 @@
-import type { IdentityProvider } from '@/modules/auth/ports/identity-provider'
-import type { SessionVerifier } from '@/modules/auth/ports/session-verifier'
+import { ClerkClient } from '@/modules/auth'
 
 const TEST_TOKEN_PREFIX = 'test-user:'
 
@@ -7,15 +6,13 @@ export function authHeader(userId: string) {
   return { Authorization: `Bearer ${TEST_TOKEN_PREFIX}${userId}` }
 }
 
-export const fakeSessionVerifier: SessionVerifier = {
-  async verifyUserId(token) {
+export class FakeClerkClient extends ClerkClient {
+  override async verifyUserId(token: string) {
     if (!token.startsWith(TEST_TOKEN_PREFIX)) return null
     return token.slice(TEST_TOKEN_PREFIX.length)
-  },
-}
+  }
 
-export const fakeIdentityProvider: IdentityProvider = {
-  async getProfile(userId) {
+  override async getProfile(userId: string) {
     return { email: `${userId}@example.com`, name: `Test ${userId}`, imageUrl: null }
-  },
+  }
 }

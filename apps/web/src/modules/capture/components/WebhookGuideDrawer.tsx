@@ -33,6 +33,7 @@ export function WebhookGuideDrawer({ isOpen, onClose }: { isOpen: boolean; onClo
             </dl>
             <p className="text-sm text-muted">{t('webhookGuideExtra')}</p>
             <p className="text-sm text-muted">{t('webhookGuideRequired')}</p>
+            <p className="text-sm text-muted">{t('webhookGuideNested')}</p>
           </section>
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">

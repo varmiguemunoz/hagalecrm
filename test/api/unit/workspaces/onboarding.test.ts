@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { ConvertCrmToAgency } from '@/modules/workspaces/application/convert-crm-to-agency'
-import { CreateAgency } from '@/modules/workspaces/application/create-agency'
-import { CreateStandaloneCrm } from '@/modules/workspaces/application/create-standalone-crm'
+import { AgenciesService } from '@/modules/workspaces/services/agencies.service'
+import { CrmsService } from '@/modules/workspaces/services/crms.service'
 import { InMemoryAuditLog } from '@test/support/in-memory-audit-log'
-import { InMemoryMembershipRepository, InMemoryOrganizationRepository } from '@test/support/in-memory-organizations'
+import {
+  InMemoryCrmAgreementRepository,
+  InMemoryMembershipRepository,
+  InMemoryOrganizationRepository,
+} from '@test/support/in-memory-organizations'
 import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 function setUp() {
@@ -14,16 +17,16 @@ function setUp() {
   return {
     memberships,
     auditLog,
-    createAgency: new CreateAgency(organizations, memberships, auditLog, immediateUnitOfWork),
-    createStandaloneCrm: new CreateStandaloneCrm(organizations, memberships, auditLog, immediateUnitOfWork),
+    agencies: new AgenciesService(organizations, memberships, auditLog, immediateUnitOfWork),
+    crms: new CrmsService(organizations, memberships, new InMemoryCrmAgreementRepository(), auditLog, immediateUnitOfWork),
   }
 }
 
 describe('CreateAgency', () => {
   it('creates the agency with the user as owner', async () => {
-    const { createAgency, memberships, auditLog } = setUp()
+    const { agencies, memberships, auditLog } = setUp()
 
-    const agency = await createAgency.execute({ userId: 'ana', name: 'Agencia Faro' })
+    const agency = await agencies.create({ userId: 'ana', name: 'Agencia Faro' })
 
     expect(agency).toMatchObject({ type: 'agency', name: 'Agencia Faro', status: 'active', parentAgencyId: null })
     expect(await memberships.listByUser('ana')).toEqual([{ userId: 'ana', organizationId: agency.id, role: 'owner' }])
@@ -31,28 +34,28 @@ describe('CreateAgency', () => {
   })
 
   it('refuses a user who already belongs to a workspace', async () => {
-    const { createAgency } = setUp()
-    await createAgency.execute({ userId: 'ana', name: 'Agencia Faro' })
+    const { agencies } = setUp()
+    await agencies.create({ userId: 'ana', name: 'Agencia Faro' })
 
-    await expect(createAgency.execute({ userId: 'ana', name: 'Otra agencia' })).rejects.toMatchObject({ code: 'CONFLICT' })
+    await expect(agencies.create({ userId: 'ana', name: 'Otra agencia' })).rejects.toMatchObject({ code: 'CONFLICT' })
   })
 })
 
 describe('CreateStandaloneCrm', () => {
   it('creates a CRM without agency with the user as admin', async () => {
-    const { createStandaloneCrm, memberships } = setUp()
+    const { crms, memberships } = setUp()
 
-    const crm = await createStandaloneCrm.execute({ userId: 'luis', name: 'Panadería La Espiga' })
+    const crm = await crms.createStandalone({ userId: 'luis', name: 'Panadería La Espiga' })
 
     expect(crm).toMatchObject({ type: 'crm', parentAgencyId: null })
     expect(await memberships.listByUser('luis')).toEqual([{ userId: 'luis', organizationId: crm.id, role: 'admin' }])
   })
 
   it('refuses a user who already belongs to a workspace', async () => {
-    const { createAgency, createStandaloneCrm } = setUp()
-    await createAgency.execute({ userId: 'ana', name: 'Agencia Faro' })
+    const { agencies, crms } = setUp()
+    await agencies.create({ userId: 'ana', name: 'Agencia Faro' })
 
-    await expect(createStandaloneCrm.execute({ userId: 'ana', name: 'Mi CRM' })).rejects.toMatchObject({ code: 'CONFLICT' })
+    await expect(crms.createStandalone({ userId: 'ana', name: 'Mi CRM' })).rejects.toMatchObject({ code: 'CONFLICT' })
   })
 })
 
@@ -60,10 +63,10 @@ describe('ConvertCrmToAgency', () => {
   it('refuses a CRM that already belongs to an agency', async () => {
     const organizations = new InMemoryOrganizationRepository()
     const memberships = new InMemoryMembershipRepository()
-    const convert = new ConvertCrmToAgency(organizations, memberships, new InMemoryAuditLog(), immediateUnitOfWork)
+    const agencies = new AgenciesService(organizations, memberships, new InMemoryAuditLog(), immediateUnitOfWork)
     const crm = await organizations.create({ type: 'crm', name: 'Clínica', status: 'active', parentAgencyId: 'agency_1' })
 
-    await expect(convert.execute({ userId: 'carl', crm, agencyName: 'Mía' })).rejects.toMatchObject({
+    await expect(agencies.convertCrm({ userId: 'carl', crm, agencyName: 'Mía' })).rejects.toMatchObject({
       details: { reason: 'crm_has_agency' },
     })
   })
@@ -71,10 +74,10 @@ describe('ConvertCrmToAgency', () => {
   it('moves a standalone CRM under the new agency', async () => {
     const organizations = new InMemoryOrganizationRepository()
     const memberships = new InMemoryMembershipRepository()
-    const convert = new ConvertCrmToAgency(organizations, memberships, new InMemoryAuditLog(), immediateUnitOfWork)
+    const agencies = new AgenciesService(organizations, memberships, new InMemoryAuditLog(), immediateUnitOfWork)
     const crm = await organizations.create({ type: 'crm', name: 'Panadería', status: 'active', parentAgencyId: null })
 
-    const agency = await convert.execute({ userId: 'luis', crm, agencyName: 'Espiga' })
+    const agency = await agencies.convertCrm({ userId: 'luis', crm, agencyName: 'Espiga' })
 
     expect((await organizations.findById(crm.id))?.parentAgencyId).toBe(agency.id)
     expect(await memberships.listByUser('luis')).toEqual([{ userId: 'luis', organizationId: agency.id, role: 'owner' }])

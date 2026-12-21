@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common'
-import type { Email, EmailSender } from '@/core/email/email-sender'
+import { type Email, EmailSender } from '@/core/email/email-sender'
 
-export class LogEmailSender implements EmailSender {
+export class LogEmailSender extends EmailSender {
   private readonly logger = new Logger('Email')
 
   async send({ to, subject, text }: Email) {

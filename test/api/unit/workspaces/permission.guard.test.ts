@@ -2,8 +2,8 @@ import type { Permission } from '@hagalecrm/shared'
 import type { ExecutionContext } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
 import { describe, expect, it } from 'vitest'
-import { PermissionGuard } from '@/modules/workspaces/http/permission.guard'
-import type { WorkspaceRequestAccess } from '@/modules/workspaces/http/workspace-request'
+import { PermissionGuard } from '@/modules/workspaces/guards/permission.guard'
+import type { WorkspaceRequestAccess } from '@/modules/workspaces/types/workspace-request.types'
 
 const sellerAccess = { kind: 'crm', role: 'seller' } as WorkspaceRequestAccess
 

@@ -4,7 +4,10 @@ const boundaries = require('eslint-plugin-boundaries')
 const globals = require('globals')
 const tseslint = require('typescript-eslint')
 
-const MODULE_FOLDERS = ['domain', 'ports', 'application', 'adapters', 'http']
+const PURE_FOLDERS = ['entities', 'types', 'helpers', 'errors', 'events']
+const DATA_FOLDERS = ['repositories', 'schemas', 'mappers']
+const OTHER_FOLDERS = ['controllers', 'services', 'responses', 'guards', 'decorators', 'clients', 'subscribers']
+const MODULE_FOLDERS = [...PURE_FOLDERS, ...DATA_FOLDERS, ...OTHER_FOLDERS]
 const EXTERNAL = { to: { module: { origin: ['external', 'core'] } } }
 const allowTo = (types) => ({ to: { element: { types } } })
 const MODULES = fs.readdirSync(`${__dirname}/src/modules`)
@@ -16,6 +19,10 @@ const moduleImportRules = (module, { allowModuleFiles }) => ({
       paths: [{ name: `@/modules/${module}`, message: 'Inside a module, import its files directly' }],
       patterns: [
         { group: ['@/modules/*/*/**', `!@/modules/${module}/**`], message: 'Import other modules through their index: @/modules/<module>' },
+        {
+          group: ['@/core/email/**', '@/core/whatsapp/**'],
+          message: 'Modules publish events with EventOutbox; only core/notifications sends emails and WhatsApp messages',
+        },
         ...(allowModuleFiles
           ? []
           : [{ group: ['@/modules/*/*.module'], message: 'Only module files and the bootstrap import *.module files' }]),
@@ -53,22 +60,32 @@ module.exports = tseslint.config(
           checkAllOrigins: true,
           default: 'disallow',
           policies: [
-            { from: { element: { type: 'domain' } }, allow: allowTo(['domain', 'wiring', 'core']) },
-            { from: { element: { type: 'ports' } }, allow: allowTo(['domain', 'ports', 'wiring', 'core']) },
+            { from: { element: { type: 'entities' } }, allow: allowTo([...PURE_FOLDERS, 'wiring', 'core']) },
             {
-              from: { element: { type: 'application' } },
-              allow: [
-                allowTo(['domain', 'ports', 'application', 'wiring', 'core']),
-                { to: { module: { origin: 'external', source: '@nestjs/common' } } },
-              ],
+              from: { element: { types: ['types', 'helpers', 'errors', 'events'] } },
+              allow: [allowTo([...PURE_FOLDERS, ...DATA_FOLDERS, 'services', 'wiring', 'core']), EXTERNAL],
             },
             {
-              from: { element: { type: 'http' } },
-              allow: [allowTo(['domain', 'ports', 'application', 'http', 'wiring', 'core', 'config']), EXTERNAL],
+              from: { element: { type: 'controllers' } },
+              allow: [allowTo([...PURE_FOLDERS, ...OTHER_FOLDERS, 'wiring', 'core', 'config']), EXTERNAL],
             },
             {
-              from: { element: { types: ['adapters', 'wiring', 'bootstrap'] } },
-              allow: [allowTo(['domain', 'ports', 'application', 'adapters', 'http', 'wiring', 'core', 'config', 'bootstrap']), EXTERNAL],
+              from: {
+                element: {
+                  types: [
+                    ...DATA_FOLDERS,
+                    'services',
+                    'responses',
+                    'guards',
+                    'decorators',
+                    'clients',
+                    'subscribers',
+                    'wiring',
+                    'bootstrap',
+                  ],
+                },
+              },
+              allow: [allowTo([...MODULE_FOLDERS, 'wiring', 'core', 'config', 'bootstrap']), EXTERNAL],
             },
             { from: { element: { types: ['core', 'config'] } }, allow: [allowTo(['core', 'config']), EXTERNAL] },
           ],

@@ -17,6 +17,7 @@ export const apiErrorReasonSchema = z.enum([
   'lead_discarded',
   'lead_not_discarded',
   'unknown_assignee',
+  'not_agency_person',
   'not_author',
   'not_allowed',
   'invalid_payload',

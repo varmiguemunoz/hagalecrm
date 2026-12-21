@@ -1,43 +1,33 @@
 import { Module } from '@nestjs/common'
-import { ManageNotificationSettings } from '@/modules/notifications/application/manage-notification-settings'
-import { MyNotifications } from '@/modules/notifications/application/my-notifications'
-import { NotificationEvents } from '@/modules/notifications/application/notification-events'
-import { NotifyDueTasks } from '@/modules/notifications/application/notify-due-tasks'
-import { NotifyUsers } from '@/modules/notifications/application/notify-users'
-import { SendNewLeadWhatsapp } from '@/modules/notifications/application/send-new-lead-whatsapp'
-import { SendWeeklyReports } from '@/modules/notifications/application/send-weekly-reports'
-import { RepositoryLeadDetails } from '@/modules/notifications/adapters/lead-details.leads'
-import { LEAD_DETAILS } from '@/modules/notifications/ports/lead-details'
-import { WhatsappNewLeadMessenger } from '@/modules/notifications/adapters/new-lead-messenger.whatsapp'
-import { NEW_LEAD_MESSENGER } from '@/modules/notifications/ports/new-lead-messenger'
-import { OutboxNewLeadWhatsappQueue } from '@/modules/notifications/adapters/new-lead-whatsapp-queue.outbox'
-import { NEW_LEAD_WHATSAPP_QUEUE } from '@/modules/notifications/ports/new-lead-whatsapp-queue'
-import { AgreementCrmGuarantees } from '@/modules/notifications/adapters/crm-guarantees.agreements'
-import { CRM_GUARANTEES } from '@/modules/notifications/ports/crm-guarantees'
-import { OrganizationNotificationDirectory } from '@/modules/notifications/adapters/notification-directory.workspaces'
-import { NOTIFICATION_DIRECTORY } from '@/modules/notifications/ports/notification-directory'
-import { NotificationEventsSubscriber } from '@/modules/notifications/adapters/notification-events.subscriber'
-import { EmailNotificationMailer } from '@/modules/notifications/adapters/notification-mailer.email'
-import { NOTIFICATION_MAILER } from '@/modules/notifications/ports/notification-mailer'
-import { MongoNotificationSettingsRepository } from '@/modules/notifications/adapters/notification-settings.repository.mongo'
-import { NOTIFICATION_SETTINGS_REPOSITORY } from '@/modules/notifications/ports/notification-settings.repository'
-import { MongoNotificationRepository } from '@/modules/notifications/adapters/notification.repository.mongo'
-import { NOTIFICATION_REPOSITORY } from '@/modules/notifications/ports/notification.repository'
-import { EmailReportMailer } from '@/modules/notifications/adapters/report-mailer.email'
-import { REPORT_MAILER } from '@/modules/notifications/ports/report-mailer'
-import {
-  NOTIFICATION_MODEL,
-  NOTIFICATION_SETTINGS_MODEL,
-  NotificationSchema,
-  NotificationSettingsSchema,
-} from '@/modules/notifications/adapters/notification.schemas'
-import { NotificationSettingsController } from '@/modules/notifications/http/notification-settings.controller'
-import { NotificationsController } from '@/modules/notifications/http/notifications.controller'
-import { ActivityStoreModule } from '@/modules/activities/activity-store.module'
-import { LeadsModule } from '@/modules/leads/leads.module'
-import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
-import { AuthModule } from '@/modules/auth/auth.module'
+import { EmailChannel } from '@/core/notifications/channels/email.channel'
+import { InAppChannel } from '@/core/notifications/channels/in-app.channel'
+import { WhatsappChannel } from '@/core/notifications/channels/whatsapp.channel'
+import { NotificationAudience } from '@/core/notifications/notification-audience'
+import { NotificationDispatcher } from '@/core/notifications/notification.dispatcher'
+import { NotificationInbox } from '@/core/notifications/notification-inbox'
 import { MongooseModule } from '@nestjs/mongoose'
+import { ActivityStoreModule } from '@/modules/activities/activity-store.module'
+import { AuthModule } from '@/modules/auth/auth.module'
+import { LeadsModule } from '@/modules/leads/leads.module'
+import { NotificationSettingsController } from '@/modules/notifications/controllers/notification-settings.controller'
+import { NotificationsController } from '@/modules/notifications/controllers/notifications.controller'
+import { NotificationSettingsRepository } from '@/modules/notifications/repositories/notification-settings.repository'
+import { NotificationRepository } from '@/modules/notifications/repositories/notification.repository'
+import { NOTIFICATION_SETTINGS_MODEL, NotificationSettingsSchema } from '@/modules/notifications/schemas/notification-settings.schema'
+import { NOTIFICATION_MODEL, NotificationSchema } from '@/modules/notifications/schemas/notification.schema'
+import { CrmGuaranteesService } from '@/modules/notifications/services/crm-guarantees.service'
+import { DueTasksService } from '@/modules/notifications/services/due-tasks.service'
+import { LeadDetailsService } from '@/modules/notifications/services/lead-details.service'
+import { NewLeadWhatsappService } from '@/modules/notifications/services/new-lead-whatsapp.service'
+import { NoticeRecipientsService } from '@/modules/notifications/services/notice-recipients.service'
+import { NotificationAudienceService } from '@/modules/notifications/services/notification-audience.service'
+import { NotificationDirectoryService } from '@/modules/notifications/services/notification-directory.service'
+import { NotificationInboxService } from '@/modules/notifications/services/notification-inbox.service'
+import { NotificationSettingsService } from '@/modules/notifications/services/notification-settings.service'
+import { NotificationsService } from '@/modules/notifications/services/notifications.service'
+import { WeeklyReportService } from '@/modules/notifications/services/weekly-report.service'
+import { NotificationEventsSubscriber } from '@/modules/notifications/subscribers/notification-events.subscriber'
+import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
 
 @Module({
   imports: [
@@ -52,24 +42,27 @@ import { MongooseModule } from '@nestjs/mongoose'
   ],
   controllers: [NotificationSettingsController, NotificationsController],
   providers: [
-    ManageNotificationSettings,
-    MyNotifications,
-    NotificationEvents,
-    NotifyDueTasks,
-    NotifyUsers,
-    SendNewLeadWhatsapp,
-    SendWeeklyReports,
-    { provide: CRM_GUARANTEES, useClass: AgreementCrmGuarantees },
-    { provide: LEAD_DETAILS, useClass: RepositoryLeadDetails },
-    { provide: NEW_LEAD_MESSENGER, useClass: WhatsappNewLeadMessenger },
-    { provide: NEW_LEAD_WHATSAPP_QUEUE, useClass: OutboxNewLeadWhatsappQueue },
-    { provide: NOTIFICATION_DIRECTORY, useClass: OrganizationNotificationDirectory },
+    NotificationRepository,
+    NotificationSettingsRepository,
+    NotificationDirectoryService,
+    CrmGuaranteesService,
+    LeadDetailsService,
+    NoticeRecipientsService,
+    { provide: NotificationAudience, useClass: NotificationAudienceService },
+    { provide: NotificationInbox, useClass: NotificationInboxService },
+    InAppChannel,
+    EmailChannel,
+    WhatsappChannel,
+    NotificationDispatcher,
+    NotificationsService,
+    NotificationSettingsService,
+    NewLeadWhatsappService,
+    DueTasksService,
+    WeeklyReportService,
     NotificationEventsSubscriber,
-    { provide: NOTIFICATION_MAILER, useClass: EmailNotificationMailer },
-    { provide: NOTIFICATION_SETTINGS_REPOSITORY, useClass: MongoNotificationSettingsRepository },
-    { provide: NOTIFICATION_REPOSITORY, useClass: MongoNotificationRepository },
-    { provide: REPORT_MAILER, useClass: EmailReportMailer },
   ],
-  exports: [NotifyDueTasks, SendWeeklyReports],
+  exports: [DueTasksService, WeeklyReportService],
 })
-export class NotificationsModule {}
+class NotificationsModule {}
+
+export { NotificationsModule }

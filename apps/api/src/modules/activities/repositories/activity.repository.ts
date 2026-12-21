@@ -1,0 +1,108 @@
+import { Injectable } from '@nestjs/common'
+import { InjectModel } from '@nestjs/mongoose'
+import type { Model, QueryFilter, SortOrder } from 'mongoose'
+import { isObjectId, toObjectId } from '@/core/database/object-id'
+import { activityNotFound } from '@/modules/activities/errors/activity.errors'
+import { toActivity } from '@/modules/activities/mappers/activity.mapper'
+import { ACTIVITY_MODEL, type ActivityDocument } from '@/modules/activities/schemas/activity.schema'
+import type { ActivityChanges, NewActivity, TaskQuery, TimelinePage } from '@/modules/activities/types/activity.types'
+
+@Injectable()
+class ActivityRepository {
+  constructor(@InjectModel(ACTIVITY_MODEL) private readonly model: Model<ActivityDocument>) {}
+
+  async create(activity: NewActivity) {
+    const document = await this.model.create({ ...activity, crmId: toObjectId(activity.crmId), leadId: toObjectId(activity.leadId) })
+    return toActivity(document.toObject())
+  }
+
+  async findById(crmId: string, activityId: string) {
+    if (!isObjectId(activityId)) return null
+
+    const document = await this.model.findOne({ crmId: toObjectId(crmId), _id: toObjectId(activityId) }).lean()
+    return document ? toActivity(document) : null
+  }
+
+  async update(crmId: string, activityId: string, changes: ActivityChanges) {
+    const document = await this.model
+      .findOneAndUpdate(
+        { crmId: toObjectId(crmId), _id: toObjectId(activityId) },
+        { $set: withDueReset(changes) },
+        { returnDocument: 'after' },
+      )
+      .lean()
+    if (!document) throw activityNotFound()
+    return toActivity(document)
+  }
+
+  async delete(crmId: string, activityId: string) {
+    await this.model.deleteOne({ crmId: toObjectId(crmId), _id: toObjectId(activityId) })
+  }
+
+  async deleteAllOfLead(crmId: string, leadId: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId), leadId: toObjectId(leadId) })
+  }
+
+  async timeline(crmId: string, leadIds: string[] | 'all', { cursor, limit }: TimelinePage) {
+    const filter: QueryFilter<ActivityDocument> = { crmId: toObjectId(crmId) }
+    if (leadIds !== 'all') filter.leadId = { $in: leadIds.map(toObjectId) }
+    if (cursor && isObjectId(cursor)) filter._id = { $lt: toObjectId(cursor) }
+
+    const documents = await this.model
+      .find(filter)
+      .sort({ _id: -1 })
+      .limit(limit + 1)
+      .lean()
+    const items = documents.slice(0, limit).map(toActivity)
+    const nextCursor = documents.length > limit ? (items.at(-1)?.id ?? null) : null
+    return { items, nextCursor }
+  }
+
+  async tasks(crmId: string, { assigneeId, status, page, pageSize }: TaskQuery) {
+    const isPending = status === 'pending'
+    const filter: QueryFilter<ActivityDocument> = {
+      crmId: toObjectId(crmId),
+      type: 'task',
+      completedAt: isPending ? null : { $ne: null },
+    }
+    if (assigneeId !== undefined) filter.assigneeId = assigneeId
+    const sort: Record<string, SortOrder> = isPending ? { dueAt: 1, _id: 1 } : { completedAt: -1, _id: -1 }
+    const [documents, total] = await Promise.all([
+      this.model
+        .find(filter)
+        .sort(sort)
+        .skip((page - 1) * pageSize)
+        .limit(pageSize)
+        .lean(),
+      this.model.countDocuments(filter),
+    ])
+    return { items: documents.map(toActivity), total }
+  }
+
+  async dueTasks(crmId: string, until: Date) {
+    const documents = await this.model
+      .find({
+        crmId: toObjectId(crmId),
+        type: 'task',
+        completedAt: null,
+        dueNotifiedAt: null,
+        assigneeId: { $ne: null },
+        dueAt: { $lte: until },
+      })
+      .lean()
+    return documents.map(toActivity)
+  }
+
+  async markDueNotified(crmId: string, activityIds: string[], notifiedAt: Date) {
+    await this.model.updateMany(
+      { crmId: toObjectId(crmId), _id: { $in: activityIds.map(toObjectId) } },
+      { $set: { dueNotifiedAt: notifiedAt } },
+    )
+  }
+}
+
+function withDueReset(changes: ActivityChanges) {
+  return 'dueAt' in changes ? { ...changes, dueNotifiedAt: null } : changes
+}
+
+export { ActivityRepository }

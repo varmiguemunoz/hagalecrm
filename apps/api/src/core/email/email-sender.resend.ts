@@ -1,15 +1,17 @@
 import { Logger } from '@nestjs/common'
-import type { Email, EmailSender } from '@/core/email/email-sender'
+import { type Email, EmailSender } from '@/core/email/email-sender'
 
 const RESEND_EMAILS_URL = 'https://api.resend.com/emails'
 
-export class ResendEmailSender implements EmailSender {
+export class ResendEmailSender extends EmailSender {
   private readonly logger = new Logger(ResendEmailSender.name)
 
   constructor(
     private readonly apiKey: string,
     private readonly from: string,
-  ) {}
+  ) {
+    super()
+  }
 
   async send({ to, subject, html, text, idempotencyKey }: Email) {
     const response = await fetch(RESEND_EMAILS_URL, {

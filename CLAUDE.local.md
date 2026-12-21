@@ -1,0 +1,1 @@
+In this project, edit directly on the current branch. Do not create branches, commits or pull requests unless asked; this overrides the feature-branch and work-unit commit rules in `~/.claude/CLAUDE.md`.

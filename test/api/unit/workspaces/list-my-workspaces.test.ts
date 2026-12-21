@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { ListMyWorkspaces } from '@/modules/workspaces/application/list-my-workspaces'
+import { MyWorkspacesService } from '@/modules/workspaces/services/my-workspaces.service'
 import {
   InMemoryLastContextRepository,
   InMemoryMembershipRepository,
   InMemoryOrganizationRepository,
 } from '@test/support/in-memory-organizations'
+import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 async function setUp() {
   const organizations = new InMemoryOrganizationRepository()
@@ -14,14 +15,19 @@ async function setUp() {
   const otherCrm = await organizations.create({ type: 'crm', name: 'Other CRM', status: 'active', parentAgencyId: null })
   await memberships.save({ userId: 'user_1', organizationId: agency.id, role: 'owner' })
 
-  return { listMyWorkspaces: new ListMyWorkspaces(organizations, memberships, lastContexts), lastContexts, agency, otherCrm }
+  return {
+    listMyWorkspaces: new MyWorkspacesService(organizations, memberships, lastContexts, immediateUnitOfWork),
+    lastContexts,
+    agency,
+    otherCrm,
+  }
 }
 
-describe('ListMyWorkspaces', () => {
+describe('MyWorkspacesService.list', () => {
   it('returns each membership with its organization', async () => {
     const { listMyWorkspaces, agency } = await setUp()
 
-    const { memberships } = await listMyWorkspaces.execute('user_1')
+    const { memberships } = await listMyWorkspaces.list('user_1')
 
     expect(memberships).toEqual([{ organization: agency, role: 'owner' }])
   })
@@ -30,7 +36,7 @@ describe('ListMyWorkspaces', () => {
     const { listMyWorkspaces, lastContexts, agency } = await setUp()
     await lastContexts.save('user_1', { kind: 'agency', id: agency.id })
 
-    const { lastContext } = await listMyWorkspaces.execute('user_1')
+    const { lastContext } = await listMyWorkspaces.list('user_1')
 
     expect(lastContext).toEqual({ kind: 'agency', id: agency.id })
   })
@@ -39,7 +45,7 @@ describe('ListMyWorkspaces', () => {
     const { listMyWorkspaces, lastContexts, otherCrm } = await setUp()
     await lastContexts.save('user_1', { kind: 'crm', id: otherCrm.id })
 
-    const { lastContext } = await listMyWorkspaces.execute('user_1')
+    const { lastContext } = await listMyWorkspaces.list('user_1')
 
     expect(lastContext).toBeNull()
   })

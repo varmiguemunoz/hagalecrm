@@ -1,38 +1,43 @@
-import type { Invitation, NewInvitation } from '@/modules/team/domain/invitation'
-import type { InvitationMessage, InvitationNotifier } from '@/modules/team/ports/invitation-notifier'
-import type { InvitationTokens } from '@/modules/team/ports/invitation-token'
-import type { InvitationRepository } from '@/modules/team/ports/invitation.repository'
-import type { TeamDirectory, TeamPerson } from '@/modules/team/ports/team-directory'
+import { EventOutbox } from '@/core/events/event-outbox'
 import type { Email, EmailSender } from '@/core/email/email-sender'
+import { InvitationRepository } from '@/modules/team/repositories/invitation.repository'
+import { InvitationFailureReporterService } from '@/modules/team/services/invitation-failure-reporter.service'
+import { InvitationTokensService } from '@/modules/team/services/invitation-tokens.service'
+import { TeamDirectoryService } from '@/modules/team/services/team-directory.service'
+import type { Invitation, InvitationMessage, NewInvitation } from '@/modules/team/types/invitation.types'
+import type { TeamPerson } from '@/modules/team/types/team.types'
 import { fakeObjectId } from '@test/support/fake-object-id'
-import type { InvitationEmailSender } from '@/modules/team/ports/invitation-email-sender'
 
-export class InMemoryInvitationRepository implements InvitationRepository {
+export class InMemoryInvitationRepository extends InvitationRepository {
   readonly invitations: Invitation[] = []
 
-  async create(invitation: NewInvitation) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async create(invitation: NewInvitation) {
     const created: Invitation = { ...invitation, id: fakeObjectId(), status: 'pending', createdAt: new Date(), acceptedBy: null }
     this.invitations.push(created)
     return created
   }
 
-  async findById(id: string) {
+  override async findById(id: string) {
     return this.invitations.find((invitation) => invitation.id === id) ?? null
   }
 
-  async findByTokenHash(tokenHash: string) {
+  override async findByTokenHash(tokenHash: string) {
     return this.invitations.find((invitation) => invitation.tokenHash === tokenHash) ?? null
   }
 
-  async listPending(organizationId: string) {
+  override async listPending(organizationId: string) {
     return this.invitations.filter((invitation) => invitation.organizationId === organizationId && invitation.status === 'pending')
   }
 
-  async markAccepted(id: string, userId: string) {
+  override async markAccepted(id: string, userId: string) {
     Object.assign(this.mustFind(id), { status: 'accepted', acceptedBy: userId })
   }
 
-  async revoke(id: string) {
+  override async revoke(id: string) {
     Object.assign(this.mustFind(id), { status: 'revoked' })
   }
 
@@ -43,34 +48,50 @@ export class InMemoryInvitationRepository implements InvitationRepository {
   }
 }
 
-export class SequentialInvitationTokens implements InvitationTokens {
+export class SequentialInvitationTokens extends InvitationTokensService {
   private counter = 0
 
-  create() {
+  override create() {
     this.counter += 1
     const token = `token-${this.counter}`
     return { token, tokenHash: this.hash(token) }
   }
 
-  hash(token: string) {
+  override hash(token: string) {
     return `hash:${token}`
   }
 }
 
-export class RecordingInvitationNotifier implements InvitationNotifier {
+export class RecordingInvitationOutbox extends EventOutbox {
   readonly messages: InvitationMessage[] = []
 
-  async notify(message: InvitationMessage) {
-    this.messages.push(message)
+  constructor() {
+    super(null as never)
+  }
+
+  override async add(_type: string, payload: object) {
+    this.messages.push(payload as InvitationMessage)
   }
 }
 
-export class FakeTeamDirectory implements TeamDirectory {
-  async findPeople(userIds: string[]) {
+export class RecordingInvitationFailures extends InvitationFailureReporterService {
+  readonly failures: string[] = []
+
+  override report(email: string) {
+    this.failures.push(email)
+  }
+}
+
+export class FakeTeamDirectory extends TeamDirectoryService {
+  constructor() {
+    super(null as never, null as never)
+  }
+
+  override async findPeople(userIds: string[]) {
     return userIds.map((id) => this.person(id))
   }
 
-  async findSignedInPerson(userId: string) {
+  override async findSignedInPerson(userId: string) {
     return this.person(userId)
   }
 
@@ -91,13 +112,5 @@ export class InMemoryEmailSender implements EmailSender {
     const token = email?.text.match(/\/invitations\/([\w-]+)/)?.[1]
     if (!token) throw new Error(`No invitation was sent to ${address}`)
     return token
-  }
-}
-
-export class RecordingInvitationEmailSender implements InvitationEmailSender {
-  readonly sent: { message: InvitationMessage; idempotencyKey: string }[] = []
-
-  async send(message: InvitationMessage, idempotencyKey: string) {
-    this.sent.push({ message, idempotencyKey })
   }
 }

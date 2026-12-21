@@ -1,5 +1,5 @@
 import { OutboxHandlers } from '@hagalecrm/api/core/events/outbox-handlers'
-import { EVENT_OUTBOX, type EventOutbox, OUTBOX_STORE, type OutboxStore } from '@hagalecrm/api/core/events/event-outbox'
+import { EventOutbox } from '@hagalecrm/api/core/events/event-outbox'
 import { Test, type TestingModule } from '@nestjs/testing'
 import { Queue } from 'bullmq'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -11,13 +11,12 @@ import { eventually } from '@test/support/eventually'
 describe('Worker', () => {
   let worker: TestingModule
   let outbox: EventOutbox
-  let store: OutboxStore
   const delivered: { payload: unknown; eventId: string }[] = []
   const failedEventIds: string[] = []
 
   const eventWithStatus = (eventId: string, status: string) =>
     eventually(async () => {
-      const event = await store.findById(eventId)
+      const event = await outbox.findById(eventId)
       return event?.status === status ? event : null
     })
 
@@ -29,8 +28,7 @@ describe('Worker', () => {
       failedEventIds.push(eventId)
       throw new Error('email provider is down')
     })
-    outbox = worker.get(EVENT_OUTBOX)
-    store = worker.get(OUTBOX_STORE)
+    outbox = worker.get(EventOutbox)
     await worker.init()
   })
 

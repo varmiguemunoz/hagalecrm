@@ -1,5 +1,3 @@
-export const EMAIL_SENDER = Symbol('EmailSender')
-
 export interface Email {
   to: string
   subject: string
@@ -8,6 +6,8 @@ export interface Email {
   idempotencyKey?: string
 }
 
-export interface EmailSender {
-  send(email: Email): Promise<void>
+export type EmailContent = Pick<Email, 'subject' | 'html' | 'text'>
+
+export abstract class EmailSender {
+  abstract send(email: Email): Promise<void>
 }

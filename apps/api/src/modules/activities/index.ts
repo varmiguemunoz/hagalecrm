@@ -1,4 +1,15 @@
-export * from '@/modules/activities/domain/activity'
-export * from '@/modules/activities/ports/activity.repository'
-export * from '@/modules/activities/ports/task-events'
-export * from '@/modules/activities/ports/task-notifier'
+export { TASK_EVENTS, type TaskNotice } from '@/modules/activities/events/task.events'
+export { newEventActivity, SYSTEM_ACTOR } from '@/modules/activities/helpers/activity-event.helper'
+export { ActivityRepository } from '@/modules/activities/repositories/activity.repository'
+export type {
+  Activity,
+  ActivityChanges,
+  ActivityData,
+  ActivityType,
+  LeadEvent,
+  LoggedActivityType,
+  NewActivity,
+  TaskQuery,
+  TaskStatus,
+  TimelinePage,
+} from '@/modules/activities/types/activity.types'

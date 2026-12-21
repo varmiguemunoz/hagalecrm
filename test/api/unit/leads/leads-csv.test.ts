@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Lead } from '@/modules/leads/domain/lead'
-import { toLeadsCsv } from '@/modules/leads/http/leads-csv'
+import type { Lead } from '@/modules/leads/entities/lead.entity'
+import { toLeadsCsv } from '@/modules/leads/helpers/leads-csv.helper'
 
 const lead = {
   name: 'Rojas, Valentina',

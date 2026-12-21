@@ -1,40 +1,49 @@
-import type { Activity, ActivityChanges, NewActivity } from '@/modules/activities/domain/activity'
-import type { ActivityDirectory } from '@/modules/activities/ports/activity-directory'
-import type { ActivityRepository, TaskQuery, TimelinePage } from '@/modules/activities/ports/activity.repository'
-import type { TaskNotice, TaskNotifier } from '@/modules/activities/ports/task-notifier'
+import type { TaskNotice } from '@/modules/activities/events/task.events'
+import { ActivityRepository } from '@/modules/activities/repositories/activity.repository'
+import { ActivityDirectoryService } from '@/modules/activities/services/activity-directory.service'
+import { TaskNotifierService } from '@/modules/activities/services/task-notifier.service'
+import type { Activity, ActivityChanges, NewActivity, TaskQuery, TimelinePage } from '@/modules/activities/types/activity.types'
 import { fakeObjectId } from '@test/support/fake-object-id'
 
-export class InMemoryActivityRepository implements ActivityRepository {
+export class InMemoryActivityRepository extends ActivityRepository {
   activities: Activity[] = []
 
-  async create(activity: NewActivity) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async create(activity: NewActivity) {
     const created = { ...activity, id: fakeObjectId(), createdAt: new Date(), updatedAt: new Date() }
     this.activities.push(created)
     return created
   }
 
-  async findById(crmId: string, activityId: string) {
+  override async findById(crmId: string, activityId: string) {
     return this.activities.find((activity) => activity.crmId === crmId && activity.id === activityId) ?? null
   }
 
-  async update(crmId: string, activityId: string, changes: ActivityChanges) {
+  override async update(crmId: string, activityId: string, changes: ActivityChanges) {
     const activity = await this.findById(crmId, activityId)
     if (!activity) throw new Error('Activity not found')
     Object.assign(activity, changes, { updatedAt: new Date() })
     return { ...activity }
   }
 
-  async delete(crmId: string, activityId: string) {
+  override async delete(crmId: string, activityId: string) {
     this.activities = this.activities.filter((activity) => !(activity.crmId === crmId && activity.id === activityId))
   }
 
-  async timeline(crmId: string, leadIds: string[] | 'all', { limit }: TimelinePage) {
+  override async deleteAllOfLead(crmId: string, leadId: string) {
+    this.activities = this.activities.filter((activity) => !(activity.crmId === crmId && activity.leadId === leadId))
+  }
+
+  override async timeline(crmId: string, leadIds: string[] | 'all', { limit }: TimelinePage) {
     const isIncluded = (leadId: string) => leadIds === 'all' || leadIds.includes(leadId)
     const items = this.activities.filter((activity) => activity.crmId === crmId && isIncluded(activity.leadId)).reverse()
     return { items: items.slice(0, limit), nextCursor: null }
   }
 
-  async tasks(crmId: string, { assigneeId, status }: TaskQuery) {
+  override async tasks(crmId: string, { assigneeId, status }: TaskQuery) {
     const items = this.activities.filter(
       (activity) =>
         activity.crmId === crmId &&
@@ -45,7 +54,7 @@ export class InMemoryActivityRepository implements ActivityRepository {
     return { items, total: items.length }
   }
 
-  async dueTasks(crmId: string, until: Date) {
+  override async dueTasks(crmId: string, until: Date) {
     return this.activities.filter(
       (activity) =>
         activity.crmId === crmId &&
@@ -56,36 +65,42 @@ export class InMemoryActivityRepository implements ActivityRepository {
     )
   }
 
-  async markDueNotified() {}
+  override async markDueNotified() {}
 }
 
-export class RecordingTaskNotifier implements TaskNotifier {
+export class RecordingTaskNotifier extends TaskNotifierService {
   readonly notices: TaskNotice[] = []
 
-  async taskAssigned(notice: TaskNotice) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async taskAssigned(notice: TaskNotice) {
     this.notices.push(notice)
   }
 }
 
-export class FakeActivityDirectory implements ActivityDirectory {
+export class FakeActivityDirectory extends ActivityDirectoryService {
   constructor(
     private readonly leadIds: string[],
     private readonly members: Record<string, string>,
-  ) {}
+  ) {
+    super(null as never, null as never, null as never)
+  }
 
-  async leadExists(_crmId: string, leadId: string) {
+  override async leadExists(_crmId: string, leadId: string) {
     return this.leadIds.includes(leadId)
   }
 
-  async leadNames(_crmId: string, leadIds: string[]) {
+  override async leadNames(_crmId: string, leadIds: string[]) {
     return new Map(leadIds.map((id) => [id, `Lead ${id}`]))
   }
 
-  async memberIds() {
+  override async memberIds() {
     return Object.keys(this.members)
   }
 
-  async userNames(userIds: string[]) {
+  override async userNames(userIds: string[]) {
     return new Map(userIds.flatMap((id) => (this.members[id] ? [[id, this.members[id]] as const] : [])))
   }
 }

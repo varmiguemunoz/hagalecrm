@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { AcceptInvitation } from '@/modules/team/application/accept-invitation'
-import { ChangeMemberRole } from '@/modules/team/application/change-member-role'
-import { InviteMember } from '@/modules/team/application/invite-member'
-import { InviteMembers } from '@/modules/team/application/invite-members'
-import { RemoveMember } from '@/modules/team/application/remove-member'
-import { RevokeInvitation } from '@/modules/team/application/revoke-invitation'
-import { MembershipWorkspaceMembers } from '@/modules/workspaces/adapters/workspace-members.memberships'
+import { WorkspaceMembersRepository } from '@/modules/workspaces'
+import { InvitationAcceptanceService } from '@/modules/team/services/invitation-acceptance.service'
+import { InvitationsService } from '@/modules/team/services/invitations.service'
+import { TeamMembersService } from '@/modules/team/services/team-members.service'
+import type { InviteMemberCommand } from '@/modules/team/types/invitation.types'
 import { InMemoryAuditLog } from '@test/support/in-memory-audit-log'
 import { InMemoryMembershipRepository, InMemoryOrganizationRepository } from '@test/support/in-memory-organizations'
 import {
   FakeTeamDirectory,
   InMemoryInvitationRepository,
-  RecordingInvitationNotifier,
+  RecordingInvitationFailures,
+  RecordingInvitationOutbox,
   SequentialInvitationTokens,
 } from '@test/support/in-memory-team'
 import { immediateUnitOfWork } from '@test/support/unit-of-work'
@@ -21,7 +20,8 @@ async function setUp() {
   const memberships = new InMemoryMembershipRepository()
   const invitations = new InMemoryInvitationRepository()
   const tokens = new SequentialInvitationTokens()
-  const notifier = new RecordingInvitationNotifier()
+  const outbox = new RecordingInvitationOutbox()
+  const failureReporter = new RecordingInvitationFailures()
   const directory = new FakeTeamDirectory()
   const auditLog = new InMemoryAuditLog()
 
@@ -30,26 +30,33 @@ async function setUp() {
   await memberships.save({ userId: 'ana', organizationId: agency.id, role: 'owner' })
   await memberships.save({ userId: 'luis', organizationId: standaloneCrm.id, role: 'admin' })
 
-  const members = new MembershipWorkspaceMembers(organizations, memberships)
+  const members = new WorkspaceMembersRepository(organizations, memberships)
+  const invitationsServiceWith = (Service: typeof InvitationsService) =>
+    new Service(members, invitations, tokens, outbox, directory, failureReporter, auditLog, immediateUnitOfWork)
+  const invitationsService = invitationsServiceWith(InvitationsService)
+  const teamMembers = new TeamMembersService(members, memberships, invitations, directory, auditLog, immediateUnitOfWork)
   return {
     agency,
     standaloneCrm,
     memberships,
     invitations,
-    notifier,
-    invite: new InviteMember(members, invitations, tokens, notifier, directory, auditLog, immediateUnitOfWork),
-    accept: new AcceptInvitation(invitations, tokens, organizations, memberships, directory, auditLog, immediateUnitOfWork),
-    changeRole: new ChangeMemberRole(memberships, auditLog, immediateUnitOfWork),
-    remove: new RemoveMember(memberships, auditLog, immediateUnitOfWork),
-    revoke: new RevokeInvitation(invitations, auditLog, immediateUnitOfWork),
+    outbox,
+    failureReporter,
+    invitationsServiceWith,
+    invite: invitationsService,
+    inviteMany: invitationsService,
+    accept: new InvitationAcceptanceService(invitations, tokens, organizations, memberships, directory, auditLog, immediateUnitOfWork),
+    changeRole: teamMembers,
+    remove: teamMembers,
+    revoke: invitationsService,
   }
 }
 
-describe('InviteMember', () => {
+describe('InvitationsService.invite', () => {
   it('sends the invitation with a token to the normalized email', async () => {
-    const { invite, agency, notifier } = await setUp()
+    const { invite, agency, outbox } = await setUp()
 
-    const invitation = await invite.execute({
+    const invitation = await invite.invite({
       actorId: 'ana',
       organization: agency,
       email: ' Amy@Example.com ',
@@ -58,7 +65,7 @@ describe('InviteMember', () => {
     })
 
     expect(invitation).toMatchObject({ email: 'amy@example.com', role: 'agency_admin', status: 'pending' })
-    expect(notifier.messages[0]).toMatchObject({
+    expect(outbox.messages[0]).toMatchObject({
       email: 'amy@example.com',
       token: 'token-1',
       organizationName: 'Agencia Faro',
@@ -70,7 +77,7 @@ describe('InviteMember', () => {
     const { invite, agency } = await setUp()
 
     await expect(
-      invite.execute({ actorId: 'ana', organization: agency, email: 'amy@example.com', role: 'seller', language: 'es' }),
+      invite.invite({ actorId: 'ana', organization: agency, email: 'amy@example.com', role: 'seller', language: 'es' }),
     ).rejects.toMatchObject({
       details: { reason: 'role_mismatch' },
     })
@@ -80,7 +87,7 @@ describe('InviteMember', () => {
     const { invite, agency } = await setUp()
 
     await expect(
-      invite.execute({ actorId: 'ana', organization: agency, email: 'ana@example.com', role: 'owner', language: 'es' }),
+      invite.invite({ actorId: 'ana', organization: agency, email: 'ana@example.com', role: 'owner', language: 'es' }),
     ).rejects.toMatchObject({
       code: 'CONFLICT',
       details: { reason: 'already_member' },
@@ -89,7 +96,7 @@ describe('InviteMember', () => {
 
   it('replaces a pending invitation to the same email', async () => {
     const { invite, agency, invitations } = await setUp()
-    const first = await invite.execute({
+    const first = await invite.invite({
       actorId: 'ana',
       organization: agency,
       email: 'amy@example.com',
@@ -97,19 +104,19 @@ describe('InviteMember', () => {
       language: 'es',
     })
 
-    await invite.execute({ actorId: 'ana', organization: agency, email: 'amy@example.com', role: 'owner', language: 'en' })
+    await invite.invite({ actorId: 'ana', organization: agency, email: 'amy@example.com', role: 'owner', language: 'en' })
 
     expect((await invitations.findById(first.id))?.status).toBe('revoked')
     expect(await invitations.listPending(agency.id)).toHaveLength(1)
   })
 })
 
-describe('AcceptInvitation', () => {
+describe('InvitationAcceptanceService.accept', () => {
   it('adds the invited person with the role of the invitation', async () => {
     const { invite, accept, agency, memberships } = await setUp()
-    await invite.execute({ actorId: 'ana', organization: agency, email: 'amy@example.com', role: 'agency_admin', language: 'es' })
+    await invite.invite({ actorId: 'ana', organization: agency, email: 'amy@example.com', role: 'agency_admin', language: 'es' })
 
-    const workspace = await accept.execute('amy', 'token-1')
+    const workspace = await accept.accept('amy', 'token-1')
 
     expect(workspace).toEqual({ kind: 'agency', id: agency.id })
     expect(await memberships.listByUser('amy')).toEqual([{ userId: 'amy', organizationId: agency.id, role: 'agency_admin' }])
@@ -117,14 +124,14 @@ describe('AcceptInvitation', () => {
 
   it('refuses someone signed in with another email', async () => {
     const { invite, accept, agency } = await setUp()
-    await invite.execute({ actorId: 'ana', organization: agency, email: 'amy@example.com', role: 'agency_admin', language: 'es' })
+    await invite.invite({ actorId: 'ana', organization: agency, email: 'amy@example.com', role: 'agency_admin', language: 'es' })
 
-    await expect(accept.execute('mallory', 'token-1')).rejects.toMatchObject({ code: 'FORBIDDEN', details: { reason: 'email_mismatch' } })
+    await expect(accept.accept('mallory', 'token-1')).rejects.toMatchObject({ code: 'FORBIDDEN', details: { reason: 'email_mismatch' } })
   })
 
   it('refuses an expired invitation', async () => {
     const { invite, accept, agency } = await setUp()
-    const invitation = await invite.execute({
+    const invitation = await invite.invite({
       actorId: 'ana',
       organization: agency,
       email: 'amy@example.com',
@@ -133,36 +140,36 @@ describe('AcceptInvitation', () => {
     })
     invitation.expiresAt = new Date(Date.now() - 1000)
 
-    await expect(accept.execute('amy', 'token-1')).rejects.toMatchObject({ details: { reason: 'invitation_expired' } })
+    await expect(accept.accept('amy', 'token-1')).rejects.toMatchObject({ details: { reason: 'invitation_expired' } })
   })
 
   it('refuses a revoked invitation', async () => {
     const { invite, accept, revoke, agency } = await setUp()
-    const invitation = await invite.execute({
+    const invitation = await invite.invite({
       actorId: 'ana',
       organization: agency,
       email: 'amy@example.com',
       role: 'agency_admin',
       language: 'es',
     })
-    await revoke.execute({ actorId: 'ana', organizationId: agency.id, invitationId: invitation.id })
+    await revoke.revoke({ actorId: 'ana', organizationId: agency.id, invitationId: invitation.id })
 
-    await expect(accept.execute('amy', 'token-1')).rejects.toMatchObject({ details: { reason: 'invitation_revoked' } })
+    await expect(accept.accept('amy', 'token-1')).rejects.toMatchObject({ details: { reason: 'invitation_revoked' } })
   })
 
   it('lets the same person open an invitation they already accepted, but nobody else', async () => {
     const { invite, accept, agency } = await setUp()
-    await invite.execute({ actorId: 'ana', organization: agency, email: 'amy@example.com', role: 'agency_admin', language: 'es' })
-    await accept.execute('amy', 'token-1')
+    await invite.invite({ actorId: 'ana', organization: agency, email: 'amy@example.com', role: 'agency_admin', language: 'es' })
+    await accept.accept('amy', 'token-1')
 
-    await expect(accept.execute('amy', 'token-1')).resolves.toEqual({ kind: 'agency', id: agency.id })
-    await expect(accept.execute('mallory', 'token-1')).rejects.toMatchObject({ details: { reason: 'invitation_used' } })
+    await expect(accept.accept('amy', 'token-1')).resolves.toEqual({ kind: 'agency', id: agency.id })
+    await expect(accept.accept('mallory', 'token-1')).rejects.toMatchObject({ details: { reason: 'invitation_used' } })
   })
 
   it('does not reveal unknown tokens', async () => {
     const { accept } = await setUp()
 
-    await expect(accept.execute('amy', 'nope')).rejects.toMatchObject({ code: 'NOT_FOUND' })
+    await expect(accept.accept('amy', 'nope')).rejects.toMatchObject({ code: 'NOT_FOUND' })
   })
 })
 
@@ -170,10 +177,12 @@ describe('Keeping someone in charge', () => {
   it('does not remove or demote the last owner of an agency', async () => {
     const { remove, changeRole, agency } = await setUp()
 
-    await expect(remove.execute({ actorId: 'ana', organization: agency, userId: 'ana' })).rejects.toMatchObject({
+    await expect(remove.remove({ actorId: 'ana', organization: agency, userId: 'ana' })).rejects.toMatchObject({
       details: { reason: 'last_owner' },
     })
-    await expect(changeRole.execute({ actorId: 'ana', organization: agency, userId: 'ana', role: 'agency_admin' })).rejects.toMatchObject({
+    await expect(
+      changeRole.changeRole({ actorId: 'ana', organization: agency, userId: 'ana', role: 'agency_admin' }),
+    ).rejects.toMatchObject({
       details: { reason: 'last_owner' },
     })
   })
@@ -181,7 +190,7 @@ describe('Keeping someone in charge', () => {
   it('does not remove the last admin of a standalone CRM', async () => {
     const { remove, standaloneCrm } = await setUp()
 
-    await expect(remove.execute({ actorId: 'luis', organization: standaloneCrm, userId: 'luis' })).rejects.toMatchObject({
+    await expect(remove.remove({ actorId: 'luis', organization: standaloneCrm, userId: 'luis' })).rejects.toMatchObject({
       details: { reason: 'last_owner' },
     })
   })
@@ -190,19 +199,17 @@ describe('Keeping someone in charge', () => {
     const { remove, agency, memberships } = await setUp()
     await memberships.save({ userId: 'amy', organizationId: agency.id, role: 'owner' })
 
-    await remove.execute({ actorId: 'amy', organization: agency, userId: 'ana' })
+    await remove.remove({ actorId: 'amy', organization: agency, userId: 'ana' })
 
     expect(await memberships.listByUser('ana')).toEqual([])
   })
 })
 
-describe('InviteMembers', () => {
+describe('InvitationsService.inviteMany', () => {
   it('sends every invitation and reports people already in the team', async () => {
-    const { invite, agency, notifier } = await setUp()
-    const failures: string[] = []
-    const inviteMany = new InviteMembers(invite, (email) => failures.push(email))
+    const { inviteMany, agency, outbox, failureReporter } = await setUp()
 
-    const results = await inviteMany.execute({
+    const results = await inviteMany.inviteMany({
       actorId: 'ana',
       organization: agency,
       language: 'es',
@@ -216,22 +223,21 @@ describe('InviteMembers', () => {
       { email: 'amy@example.com', outcome: 'sent' },
       { email: 'ana@example.com', outcome: 'already_member' },
     ])
-    expect(notifier.messages).toHaveLength(1)
-    expect(failures).toEqual([])
+    expect(outbox.messages).toHaveLength(1)
+    expect(failureReporter.failures).toEqual([])
   })
 
   it('reports a failed email and keeps sending the rest', async () => {
-    const { agency, invite } = await setUp()
-    const failures: string[] = []
-    const flakyInvite = {
-      execute: async (command: Parameters<InviteMember['execute']>[0]) => {
+    const { agency, invitationsServiceWith, failureReporter } = await setUp()
+    class FlakyInvitationsService extends InvitationsService {
+      override async invite(command: InviteMemberCommand) {
         if (command.email === 'bad@example.com') throw new Error('mail server down')
-        return invite.execute(command)
-      },
-    } as InviteMember
-    const inviteMany = new InviteMembers(flakyInvite, (email) => failures.push(email))
+        return super.invite(command)
+      }
+    }
+    const inviteMany = invitationsServiceWith(FlakyInvitationsService)
 
-    const results = await inviteMany.execute({
+    const results = await inviteMany.inviteMany({
       actorId: 'ana',
       organization: agency,
       language: 'es',
@@ -242,15 +248,14 @@ describe('InviteMembers', () => {
     })
 
     expect(results.map((result) => result.outcome)).toEqual(['failed', 'sent'])
-    expect(failures).toEqual(['bad@example.com'])
+    expect(failureReporter.failures).toEqual(['bad@example.com'])
   })
 
   it('checks every role before sending anything', async () => {
-    const { standaloneCrm, invite, notifier } = await setUp()
-    const inviteMany = new InviteMembers(invite, () => undefined)
+    const { standaloneCrm, inviteMany, outbox } = await setUp()
 
     await expect(
-      inviteMany.execute({
+      inviteMany.inviteMany({
         actorId: 'luis',
         organization: standaloneCrm,
         language: 'es',
@@ -260,6 +265,6 @@ describe('InviteMembers', () => {
         ],
       }),
     ).rejects.toMatchObject({ details: { reason: 'role_mismatch' } })
-    expect(notifier.messages).toEqual([])
+    expect(outbox.messages).toEqual([])
   })
 })

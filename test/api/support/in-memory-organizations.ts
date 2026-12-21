@@ -1,29 +1,39 @@
-import type { LastContextRepository } from '@/modules/workspaces/ports/last-context.repository'
-import type { MemberSince, Membership } from '@/modules/workspaces/domain/membership'
-import type { MembershipRepository } from '@/modules/workspaces/ports/membership.repository'
-import type { CrmAgreement, CrmAgreementTerms } from '@/modules/workspaces/domain/crm-agreement'
-import type { CrmAgreementRepository } from '@/modules/workspaces/ports/crm-agreement.repository'
-import type { NewOrganization, Organization, OrganizationChanges } from '@/modules/workspaces/domain/organization'
-import type { CrmSearch, OrganizationRepository } from '@/modules/workspaces/ports/organization.repository'
-import type { WorkspaceRef } from '@/modules/workspaces/domain/workspace-ref'
+import {
+  CrmAgreementRepository,
+  MembershipRepository,
+  OrganizationRepository,
+  type CrmAgreement,
+  type CrmAgreementTerms,
+  type MemberSince,
+  type Membership,
+  type NewOrganization,
+  type Organization,
+  type WorkspaceRef,
+} from '@/modules/workspaces'
+import { LastContextRepository } from '@/modules/workspaces/repositories/last-context.repository'
+import type { CrmSearch, OrganizationChanges } from '@/modules/workspaces/types/organization.types'
 import { fakeObjectId } from '@test/support/fake-object-id'
 
-export class InMemoryOrganizationRepository implements OrganizationRepository {
+export class InMemoryOrganizationRepository extends OrganizationRepository {
   private readonly organizations: Organization[] = []
 
-  async findById(id: string) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async findById(id: string) {
     return this.organizations.find((organization) => organization.id === id) ?? null
   }
 
-  async findByIds(ids: string[]) {
+  override async findByIds(ids: string[]) {
     return this.organizations.filter((organization) => ids.includes(organization.id))
   }
 
-  async listActiveCrmIds() {
+  override async listActiveCrmIds() {
     return this.organizations.filter((organization) => organization.type === 'crm' && organization.status === 'active').map(({ id }) => id)
   }
 
-  async searchCrmsOfAgency(agencyId: string, { search = '', page, pageSize }: CrmSearch) {
+  override async searchCrmsOfAgency(agencyId: string, { search = '', page, pageSize }: CrmSearch) {
     const matches = this.organizations.filter(
       (organization) => organization.parentAgencyId === agencyId && organization.name.toLowerCase().includes(search.toLowerCase()),
     )
@@ -31,13 +41,13 @@ export class InMemoryOrganizationRepository implements OrganizationRepository {
     return { items: matches.slice(start, start + pageSize), total: matches.length }
   }
 
-  async create(organization: NewOrganization) {
+  override async create(organization: NewOrganization) {
     const created = { ...organization, id: fakeObjectId(), createdAt: new Date() }
     this.organizations.push(created)
     return created
   }
 
-  async update(id: string, changes: OrganizationChanges) {
+  override async update(id: string, changes: OrganizationChanges) {
     const organization = this.organizations.find((candidate) => candidate.id === id)
     if (!organization) throw new Error(`Organization ${id} not found`)
 
@@ -46,42 +56,50 @@ export class InMemoryOrganizationRepository implements OrganizationRepository {
   }
 }
 
-export class InMemoryCrmAgreementRepository implements CrmAgreementRepository {
+export class InMemoryCrmAgreementRepository extends CrmAgreementRepository {
   private readonly agreements = new Map<string, CrmAgreement>()
 
-  async findByCrm(crmId: string) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async findByCrm(crmId: string) {
     return this.agreements.get(crmId) ?? null
   }
 
-  async findByCrms(crmIds: string[]) {
+  override async findByCrms(crmIds: string[]) {
     return crmIds.flatMap((crmId) => this.agreements.get(crmId) ?? [])
   }
 
-  async save(crmId: string, terms: CrmAgreementTerms) {
+  override async save(crmId: string, terms: CrmAgreementTerms) {
     const agreement = { ...terms, crmId, updatedAt: new Date() }
     this.agreements.set(crmId, agreement)
     return agreement
   }
 }
 
-export class InMemoryMembershipRepository implements MembershipRepository {
+export class InMemoryMembershipRepository extends MembershipRepository {
   private memberships: MemberSince[] = []
 
-  async listByUser(userId: string) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async listByUser(userId: string) {
     return this.memberships.filter((membership) => membership.userId === userId).map(withoutDate)
   }
 
-  async listByOrganization(organizationId: string) {
+  override async listByOrganization(organizationId: string) {
     return this.memberships.filter((membership) => membership.organizationId === organizationId)
   }
 
-  async save(membership: Membership) {
+  override async save(membership: Membership) {
     const existing = this.find(membership.userId, membership.organizationId)
     if (existing) existing.role = membership.role
     else this.memberships.push({ ...membership, joinedAt: new Date() })
   }
 
-  async remove(userId: string, organizationId: string) {
+  override async remove(userId: string, organizationId: string) {
     this.memberships = this.memberships.filter(
       (membership) => !(membership.userId === userId && membership.organizationId === organizationId),
     )
@@ -96,14 +114,18 @@ function withoutDate({ userId, organizationId, role }: MemberSince): Membership 
   return { userId, organizationId, role }
 }
 
-export class InMemoryLastContextRepository implements LastContextRepository {
+export class InMemoryLastContextRepository extends LastContextRepository {
   private readonly lastContexts = new Map<string, WorkspaceRef>()
 
-  async find(userId: string) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async find(userId: string) {
     return this.lastContexts.get(userId) ?? null
   }
 
-  async save(userId: string, workspace: WorkspaceRef) {
+  override async save(userId: string, workspace: WorkspaceRef) {
     this.lastContexts.set(userId, workspace)
   }
 }

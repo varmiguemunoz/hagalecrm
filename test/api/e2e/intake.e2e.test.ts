@@ -12,8 +12,8 @@ import {
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
+import type { Organization } from '@/modules/workspaces'
+import { PipelineSeedService } from '@/modules/pipelines'
 import { authHeader } from '@test/support/fake-auth'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 import { workspaceFactory } from '@test/support/workspace-factory'
@@ -41,7 +41,7 @@ describe('Lead capture', () => {
     const create = workspaceFactory(app)
     crm = await create.crm('Clínica Sonrisa', null)
     otherCrm = await create.crm('Taller Ruiz', null)
-    await app.get(SeedPipeline).execute({ crmId: crm.id, template: 'generic', language: 'es' })
+    await app.get(PipelineSeedService).seed({ crmId: crm.id, template: 'generic', language: 'es' })
     await create.member('marta', crm.id, 'admin')
     await create.member('pedro', crm.id, 'seller')
     await create.member('tom', otherCrm.id, 'admin')
@@ -139,6 +139,41 @@ describe('Lead capture', () => {
     expect(response.headers['content-type']).toContain('text/csv')
     expect(response.text.split('\r\n')).toHaveLength(2)
     expect(response.text).toContain('Valentina')
+  })
+
+  describe('leads sent inside objects', () => {
+    const leadOf = async (leadId: string | null) =>
+      leadSchema.parse((await as('marta').get(`/crms/${crm.id}/leads/${leadId}`).expect(200)).body)
+
+    it('takes the name from the object that holds the phone or email, never from other objects', async () => {
+      const body = {
+        form: { id: 'form-1', name: 'Houston Rentals (EN)' },
+        submission: { score: 100, outcome: 'Lead' },
+        data: { firstname: 'Camila', lastname: 'Rojas', phone: '+13465550101', house: '3810 Hiford Dr Unit B', 'move.date': '2027-01-15' },
+        utm: { utm_source: 'meta', utm_content: 'prueba' },
+      }
+
+      const result = intakeResultSchema.parse((await intake(body).expect(201)).body)
+      const lead = await leadOf(result.leadId)
+
+      expect(lead).toMatchObject({ name: 'Camila Rojas', phone: '+13465550101', source: 'meta' })
+      expect(lead.attributes).toMatchObject({
+        house: '3810 Hiford Dr Unit B',
+        form_name: 'Houston Rentals (EN)',
+        move_date: '2027-01-15',
+        score: '100',
+        outcome: 'Lead',
+        utm_content: 'prueba',
+      })
+    })
+
+    it('does not confuse the company name with the contact name', async () => {
+      const body = { company: { name: 'Acme' }, contact: { name: 'Daniel Pérez', email: 'daniel@example.com' } }
+
+      const result = intakeResultSchema.parse((await intake(body).expect(201)).body)
+
+      expect(await leadOf(result.leadId)).toMatchObject({ name: 'Daniel Pérez', attributes: { company_name: 'Acme' } })
+    })
   })
 
   describe('webhook settings', () => {

@@ -1,66 +1,112 @@
 import { describe, expect, it } from 'vitest'
-import { NotificationEvents } from '@/modules/notifications/application/notification-events'
-import { NotifyUsers } from '@/modules/notifications/application/notify-users'
-import { SendWeeklyReports } from '@/modules/notifications/application/send-weekly-reports'
+import { OutboxHandlers } from '@/core/events/outbox-handlers'
+import { EmailChannel } from '@/core/notifications/channels/email.channel'
+import { InAppChannel } from '@/core/notifications/channels/in-app.channel'
+import { WhatsappChannel } from '@/core/notifications/channels/whatsapp.channel'
+import { NotificationDispatcher } from '@/core/notifications/notification.dispatcher'
+import type { LeadStatsRepository } from '@/modules/leads'
+import type { CrmGuaranteesService } from '@/modules/notifications/services/crm-guarantees.service'
+import { DueTasksService } from '@/modules/notifications/services/due-tasks.service'
+import { NoticeRecipientsService } from '@/modules/notifications/services/notice-recipients.service'
+import { NotificationAudienceService } from '@/modules/notifications/services/notification-audience.service'
+import { NotificationInboxService } from '@/modules/notifications/services/notification-inbox.service'
+import { WeeklyReportService } from '@/modules/notifications/services/weekly-report.service'
 import { InMemoryActivityRepository } from '@test/support/in-memory-activities'
 import {
   FakeNotificationDirectory,
   InMemoryNotificationRepository,
   InMemoryNotificationSettings,
-  RecordingNotificationMailer,
-  RecordingReportMailer,
-  RecordingWhatsappQueue,
 } from '@test/support/in-memory-notifications'
-import { NotifyDueTasks } from '@/modules/notifications/application/notify-due-tasks'
+import { InMemoryEmailSender } from '@test/support/in-memory-team'
+import { InMemoryWhatsappSender } from '@test/support/in-memory-whatsapp'
 
 const CRM = 'crm_1'
 
-function setUp() {
+type Roles = ConstructorParameters<typeof FakeNotificationDirectory>[1]
+const CRM_TEAM: Roles = { marta: 'admin', pedro: 'seller', luis: 'seller' }
+
+function setUp(agencyPeople: Roles = {}, crmTeam: Roles = CRM_TEAM) {
   const notifications = new InMemoryNotificationRepository()
   const settings = new InMemoryNotificationSettings()
-  const directory = new FakeNotificationDirectory(CRM, { marta: 'admin', pedro: 'seller', luis: 'seller' })
-  const mailer = new RecordingNotificationMailer()
-  const notifyUsers = new NotifyUsers(notifications, directory, mailer)
-  const events = new NotificationEvents(notifyUsers, settings, directory, new RecordingWhatsappQueue())
-  return { notifications, settings, directory, mailer, events }
+  const directory = new FakeNotificationDirectory(CRM, { ...crmTeam, ...agencyPeople })
+  const emails = new InMemoryEmailSender()
+  const audience = new NotificationAudienceService(new NoticeRecipientsService(directory, null as never), settings, directory)
+  const inbox = new NotificationInboxService(notifications)
+  const whatsapp = new WhatsappChannel(new InMemoryWhatsappSender(), inbox, () => new Date())
+  const dispatcher = new NotificationDispatcher(new OutboxHandlers(), audience, new InAppChannel(inbox), new EmailChannel(emails), whatsapp)
+  return { notifications, settings, directory, emails, dispatcher }
 }
 
 const lead = { crmId: CRM, leadId: 'lead_1', leadName: 'Valentina', actorId: 'pedro' }
 
-describe('NotificationEvents', () => {
-  it('tells the admins about a new lead, in the app and by email', async () => {
-    const { events, notifications, mailer } = setUp()
+describe('NotificationDispatcher', () => {
+  it('tells every member of the CRM about a new lead, in the app and by email', async () => {
+    const { dispatcher, notifications, emails } = setUp()
 
-    await events.newLead({ ...lead, actorId: 'system' })
+    await dispatcher.dispatch('lead.created', { ...lead, actorId: 'system' })
 
     expect(notifications.items).toMatchObject([
       { userId: 'marta', type: 'new_lead', params: { leadName: 'Valentina', crmName: 'Clínica' } },
+      { userId: 'pedro', type: 'new_lead' },
+      { userId: 'luis', type: 'new_lead' },
     ])
-    expect(mailer.sent.map((email) => email.to)).toEqual(['marta@example.com'])
+    expect(emails.sent.map((email) => email.to)).toEqual(['marta@example.com', 'pedro@example.com', 'luis@example.com'])
   })
 
   it('creates the notice only once when the same event runs again', async () => {
-    const { events, notifications } = setUp()
+    const { dispatcher, notifications } = setUp()
 
-    await events.newLead({ ...lead, actorId: 'system' }, 'event-1')
-    await events.newLead({ ...lead, actorId: 'system' }, 'event-1')
+    await dispatcher.dispatch('lead.created', { ...lead, actorId: 'system' }, 'event-1')
+    await dispatcher.dispatch('lead.created', { ...lead, actorId: 'system' }, 'event-1')
 
-    expect(notifications.items.map((notification) => notification.userId)).toEqual(['marta'])
+    expect(notifications.items.map((notification) => notification.userId)).toEqual(['marta', 'pedro', 'luis'])
   })
 
-  it('uses the chosen recipients and never notifies the person who acted', async () => {
-    const { events, notifications, settings } = setUp()
-    await settings.save({ crmId: CRM, newLeadRecipients: ['pedro', 'luis'], weeklyReportRecipients: null })
+  it('adds the chosen agency people to the CRM team and never notifies the person who acted', async () => {
+    const { dispatcher, notifications, settings } = setUp({ ana: 'agency_admin', amy: 'agency_admin' })
+    await settings.save({ crmId: CRM, newLeadRecipients: ['amy'], weeklyReportRecipients: null })
 
-    await events.newLead(lead)
+    await dispatcher.dispatch('lead.created', lead)
 
-    expect(notifications.items.map((notification) => notification.userId)).toEqual(['luis'])
+    expect(notifications.items.map((notification) => notification.userId)).toEqual(['marta', 'luis', 'amy'])
+  })
+
+  it('tells nobody about a lead, its owner or its tasks once the lead was deleted', async () => {
+    const { dispatcher, notifications, directory, emails } = setUp()
+    directory.deletedLeadIds.add('lead_1')
+
+    await dispatcher.dispatch('lead.created', lead, 'event-1')
+    await dispatcher.dispatch('lead.owner_changed', { ...lead, ownerId: 'luis' }, 'event-2')
+    await dispatcher.dispatch(
+      'task.assigned',
+      { crmId: CRM, leadId: 'lead_1', title: 'Llamar', assigneeId: 'luis', actorId: 'pedro' },
+      'event-3',
+    )
+
+    expect(notifications.items).toEqual([])
+    expect(emails.sent).toEqual([])
+  })
+
+  it('keeps the agency people out unless they are chosen', async () => {
+    const { dispatcher, notifications } = setUp({ ana: 'agency_admin' })
+
+    await dispatcher.dispatch('lead.created', lead)
+
+    expect(notifications.items.map((notification) => notification.userId)).toEqual(['marta', 'luis'])
+  })
+
+  it('tells the agency people while the CRM has no team of its own', async () => {
+    const { dispatcher, notifications } = setUp({}, { ana: 'agency_admin', amy: 'agency_admin' })
+
+    await dispatcher.dispatch('lead.created', { ...lead, actorId: 'system' })
+
+    expect(notifications.items.map((notification) => notification.userId)).toEqual(['ana', 'amy'])
   })
 
   it('ignores people who are no longer in the CRM', async () => {
-    const { events, notifications } = setUp()
+    const { dispatcher, notifications } = setUp()
 
-    await events.leadAssigned(lead, 'former_member')
+    await dispatcher.dispatch('lead.owner_changed', { ...lead, ownerId: 'former_member' })
 
     expect(notifications.items).toHaveLength(0)
   })
@@ -68,7 +114,7 @@ describe('NotificationEvents', () => {
 
 describe('Scheduled jobs', () => {
   it('reminds the assignee once about a task that is about to be due', async () => {
-    const { events, directory, notifications } = setUp()
+    const { dispatcher, directory, notifications } = setUp()
     const activities = new InMemoryActivityRepository()
     const now = new Date('2026-12-07T14:00:00Z')
     await activities.create({
@@ -85,24 +131,24 @@ describe('Scheduled jobs', () => {
       actorId: 'marta',
     })
 
-    const notified = await new NotifyDueTasks(directory, activities, events).execute(now)
+    const notified = await new DueTasksService(directory, activities, dispatcher).notify(now)
 
     expect(notified).toBe(1)
     expect(notifications.items).toMatchObject([{ userId: 'luis', type: 'task_due', params: { title: 'Llamar' } }])
   })
 
   it('sends the weekly report to the admins with the week numbers and the guarantee', async () => {
-    const { directory, settings } = setUp()
-    const mailer = new RecordingReportMailer()
-    const stats = { summary: async () => ({ received: 12, delivered: 10, contacted: 8, qualified: 4, won: 1, pending: 2 }) }
-    const guarantees = { guaranteedLeadsPerMonth: async () => 25 }
+    const { directory, dispatcher, emails } = setUp()
+    const stats = {
+      summary: async () => ({ received: 12, delivered: 10, contacted: 8, qualified: 4, won: 1, pending: 2 }),
+    } as unknown as LeadStatsRepository
+    const guarantees = { guaranteedLeadsPerMonth: async () => 25 } as unknown as CrmGuaranteesService
 
-    const sent = await new SendWeeklyReports(directory, settings, stats, guarantees, mailer).execute(new Date('2026-12-07T13:00:00Z'))
+    const sent = await new WeeklyReportService(directory, stats, guarantees, dispatcher).send(new Date('2026-12-07T13:00:00Z'))
 
     expect(sent).toBe(1)
-    expect(mailer.reports[0]).toMatchObject({
-      to: 'marta@example.com',
-      report: { crmName: 'Clínica', week: { delivered: 10 }, guaranteedLeadsPerMonth: 25 },
-    })
+    expect(emails.sent[0]).toMatchObject({ to: 'marta@example.com', subject: 'Reporte semanal de Clínica' })
+    expect(emails.sent[0]?.text).toContain('Leads entregados: 10')
+    expect(emails.sent[0]?.text).toContain('Entregados este mes / garantizados: 10 / 25')
   })
 })

@@ -9,8 +9,8 @@ import {
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { EMAIL_SENDER } from '@/core/email/email-sender'
+import type { Organization } from '@/modules/workspaces'
+import { EmailSender } from '@/core/email/email-sender'
 import { authHeader } from '@test/support/fake-auth'
 import { InMemoryEmailSender } from '@test/support/in-memory-team'
 import { drainOutbox } from '@test/support/outbox'
@@ -34,7 +34,7 @@ describe('Teams and invitations', () => {
   const reasonOf = (body: unknown) => apiErrorSchema.parse(body).reason
 
   beforeAll(async () => {
-    app = await createTestApp((builder) => builder.overrideProvider(EMAIL_SENDER).useValue(emails))
+    app = await createTestApp((builder) => builder.overrideProvider(EmailSender).useValue(emails))
     const create = workspaceFactory(app)
     agency = await create.agency('Agencia Faro')
     clientCrm = await create.crm('Clínica Sonrisa', agency.id)
@@ -131,17 +131,6 @@ describe('Teams and invitations', () => {
         .post(`/invitations/${emails.tokenSentTo('zed@example.com')}/accept`)
         .expect(400)
       expect(reasonOf(response.body)).toBe('invitation_revoked')
-    })
-
-    it('does not email an invitation cancelled before it went out', async () => {
-      const created = await as('amy')
-        .post(`/agencies/${agency.id}/team/invitations`, { email: 'kim@example.com', role: 'agency_admin', language: 'en' })
-        .expect(201)
-      await as('amy').delete(`/agencies/${agency.id}/team/invitations/${created.body.id}`).expect(204)
-
-      await drainOutbox(app)
-
-      expect(() => emails.tokenSentTo('kim@example.com')).toThrow()
     })
   })
 

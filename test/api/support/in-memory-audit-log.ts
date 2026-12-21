@@ -1,9 +1,13 @@
-import type { AuditEntry, AuditLog } from '@/core/audit/audit-log'
+import { type AuditEntry, AuditLog } from '@/core/audit/audit-log'
 
-export class InMemoryAuditLog implements AuditLog {
+export class InMemoryAuditLog extends AuditLog {
   readonly entries: AuditEntry[] = []
 
-  async record(entry: AuditEntry) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async record(entry: AuditEntry) {
     this.entries.push(entry)
   }
 }

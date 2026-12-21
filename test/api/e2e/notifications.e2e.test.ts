@@ -11,19 +11,19 @@ import { getModelToken } from '@nestjs/mongoose'
 import type { Model } from 'mongoose'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { LEAD_STATS, type LeadStats } from '@/modules/leads/ports/lead-stats'
-import { LEAD_MODEL } from '@/modules/leads/adapters/lead.schema'
-import { SendWeeklyReports } from '@/modules/notifications/application/send-weekly-reports'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
-import { EMAIL_SENDER } from '@/core/email/email-sender'
+import { LeadStatsRepository } from '@/modules/leads/repositories/lead-stats.repository'
+import { LEAD_MODEL } from '@/modules/leads/schemas/lead.schema'
+import { WeeklyReportService } from '@/modules/notifications/services/weekly-report.service'
+import type { Organization } from '@/modules/workspaces'
+import { PipelineSeedService } from '@/modules/pipelines'
+import { EmailSender } from '@/core/email/email-sender'
 import { toObjectId } from '@/core/database/object-id'
 import { authHeader } from '@test/support/fake-auth'
 import { InMemoryEmailSender } from '@test/support/in-memory-team'
 import { drainOutbox } from '@test/support/outbox'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 import { workspaceFactory } from '@test/support/workspace-factory'
-import { NotifyDueTasks } from '@/modules/notifications/application/notify-due-tasks'
+import { DueTasksService } from '@/modules/notifications/services/due-tasks.service'
 
 describe('Notifications', () => {
   const emails = new InMemoryEmailSender()
@@ -42,10 +42,10 @@ describe('Notifications', () => {
     unreadCountSchema.parse((await as(userId).get('/notifications/unread-count').expect(200)).body).count
 
   beforeAll(async () => {
-    app = await createTestApp((builder) => builder.overrideProvider(EMAIL_SENDER).useValue(emails))
+    app = await createTestApp((builder) => builder.overrideProvider(EmailSender).useValue(emails))
     const create = workspaceFactory(app)
     crm = await create.crm('Clínica Sonrisa', null)
-    await app.get(SeedPipeline).execute({ crmId: crm.id, template: 'generic', language: 'es' })
+    await app.get(PipelineSeedService).seed({ crmId: crm.id, template: 'generic', language: 'es' })
     await create.member('marta', crm.id, 'admin')
     await create.member('pedro', crm.id, 'seller')
     await create.member('luis', crm.id, 'seller')
@@ -56,7 +56,7 @@ describe('Notifications', () => {
     await closeTestApp(app)
   })
 
-  it('tells the admins when a lead arrives from a form, in the app and by email', async () => {
+  it('tells the whole CRM team when a lead arrives from a form, in the app and by email', async () => {
     const key = webhookKeySchema.parse((await as('marta').post(`/crms/${crm.id}/integrations/webhook/key`).expect(201)).body).key
     const response = await request(app.getHttpServer())
       .post(`/intake/${key}`)
@@ -68,8 +68,10 @@ describe('Notifications', () => {
     const [notification] = (await notificationsOf('marta')).items
     expect(notification).toMatchObject({ type: 'new_lead', crmId: crm.id, link: `/crm/${crm.id}/leads/${leadId}` })
     expect(notification?.params).toMatchObject({ leadName: 'Valentina', crmName: 'Clínica Sonrisa' })
-    expect(emails.sent.at(-1)).toMatchObject({ to: 'marta@example.com', subject: 'Nuevo lead en Clínica Sonrisa: Valentina' })
-    expect(await unreadOf('pedro')).toBe(0)
+    expect(emails.sent.map((email) => email.to).sort()).toEqual(['luis@example.com', 'marta@example.com', 'pedro@example.com'])
+    expect(emails.sent.at(-1)).toMatchObject({ subject: 'Nuevo lead en Clínica Sonrisa: Valentina' })
+    expect(await unreadOf('pedro')).toBe(1)
+    expect(await unreadOf('luis')).toBe(1)
   })
 
   it('tells the new owner when a lead is assigned to them', async () => {
@@ -86,10 +88,14 @@ describe('Notifications', () => {
       .expect(201)
     await drainOutbox(app)
 
-    const reminded = await app.get(NotifyDueTasks).execute(new Date())
-    const remindedAgain = await app.get(NotifyDueTasks).execute(new Date())
+    const reminded = await app.get(DueTasksService).notify(new Date())
+    const remindedAgain = await app.get(DueTasksService).notify(new Date())
 
-    expect((await notificationsOf('luis')).items.map((notification) => notification.type)).toEqual(['task_due', 'task_assigned'])
+    expect((await notificationsOf('luis')).items.map((notification) => notification.type)).toEqual([
+      'task_due',
+      'task_assigned',
+      'new_lead',
+    ])
     expect(reminded).toBe(1)
     expect(remindedAgain).toBe(0)
   })
@@ -97,29 +103,33 @@ describe('Notifications', () => {
   it('marks notifications as read', async () => {
     const [first] = (await notificationsOf('luis')).items
     await as('luis').post(`/notifications/${first?.id}/read`).expect(204)
-    expect(await unreadOf('luis')).toBe(1)
+    expect(await unreadOf('luis')).toBe(2)
 
     await as('luis').post('/notifications/read-all').expect(204)
     expect(await unreadOf('luis')).toBe(0)
   })
 
-  it('lets admins choose who hears about new leads', async () => {
-    await as('pedro')
-      .put(`/crms/${crm.id}/notification-settings`, { newLeadRecipients: ['pedro'], weeklyReportRecipients: null })
-      .expect(403)
-    const rejected = await as('marta').put(`/crms/${crm.id}/notification-settings`, {
+  it('keeps the CRM team out of the new-lead choice, since they always get it', async () => {
+    await as('pedro').put(`/crms/${crm.id}/notification-settings`, { newLeadRecipients: null, weeklyReportRecipients: null }).expect(403)
+    const stranger = await as('marta').put(`/crms/${crm.id}/notification-settings`, {
       newLeadRecipients: ['stranger'],
       weeklyReportRecipients: null,
     })
-    const saved = await as('marta').put(`/crms/${crm.id}/notification-settings`, {
+    const crmMember = await as('marta').put(`/crms/${crm.id}/notification-settings`, {
       newLeadRecipients: ['luis'],
+      weeklyReportRecipients: null,
+    })
+    const saved = await as('marta').put(`/crms/${crm.id}/notification-settings`, {
+      newLeadRecipients: null,
       weeklyReportRecipients: ['marta', 'pedro'],
     })
 
-    expect(rejected.status).toBe(400)
-    expect(apiErrorSchema.parse(rejected.body).message).toBeTruthy()
+    expect(stranger.status).toBe(400)
+    expect(apiErrorSchema.parse(stranger.body).message).toBeTruthy()
+    expect(crmMember.status).toBe(400)
+    expect(apiErrorSchema.parse(crmMember.body).reason).toBe('not_agency_person')
     expect(notificationSettingsSchema.parse(saved.body)).toEqual({
-      newLeadRecipients: ['luis'],
+      newLeadRecipients: null,
       weeklyReportRecipients: ['marta', 'pedro'],
     })
 
@@ -137,8 +147,8 @@ describe('Notifications', () => {
     const leads = app.get<Model<{ crmId: unknown; createdAt: Date; deletedAt: Date | null }>>(getModelToken(LEAD_MODEL))
     const directCount = await leads.countDocuments({ crmId: toObjectId(crm.id), deletedAt: null, createdAt: { $gte: from, $lt: now } })
 
-    const summary = await app.get<LeadStats>(LEAD_STATS).summary(crm.id, from, now)
-    const sent = await app.get(SendWeeklyReports).execute(now)
+    const summary = await app.get(LeadStatsRepository).summary(crm.id, from, now)
+    const sent = await app.get(WeeklyReportService).send(now)
     const reports = emails.sent.filter((email) => email.subject === 'Reporte semanal de Clínica Sonrisa')
 
     expect(summary.received).toBe(directCount)

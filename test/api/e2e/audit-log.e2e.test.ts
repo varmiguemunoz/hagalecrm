@@ -2,12 +2,12 @@ import type { INestApplication } from '@nestjs/common'
 import { getModelToken } from '@nestjs/mongoose'
 import type { Model } from 'mongoose'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { AUDIT_LOG, type AuditLog } from '@/core/audit/audit-log'
+import { AuditLog } from '@/core/audit/audit-log'
 import { AUDIT_ENTRY_MODEL, type AuditEntryDocument } from '@/core/audit/audit-entry.schema'
 import { fakeObjectId } from '@test/support/fake-object-id'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 
-describe('MongoAuditLog', () => {
+describe('AuditLog', () => {
   let app: INestApplication
 
   beforeAll(async () => {
@@ -21,7 +21,7 @@ describe('MongoAuditLog', () => {
   it('stores who did what, where and when', async () => {
     const organizationId = fakeObjectId()
 
-    await app.get<AuditLog>(AUDIT_LOG).record({
+    await app.get<AuditLog>(AuditLog).record({
       organizationId,
       actorId: 'alice',
       action: 'crm.created',

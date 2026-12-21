@@ -1,8 +1,8 @@
 import { Inject, Injectable, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common'
 import { type Job, Queue, Worker } from 'bullmq'
 import type { Redis } from 'ioredis'
-import { NotifyDueTasks } from '@hagalecrm/api/modules/notifications/application/notify-due-tasks'
-import { SendWeeklyReports } from '@hagalecrm/api/modules/notifications/application/send-weekly-reports'
+import { DueTasksService } from '@hagalecrm/api/modules/notifications/services/due-tasks.service'
+import { WeeklyReportService } from '@hagalecrm/api/modules/notifications/services/weekly-report.service'
 import { env } from '@hagalecrm/api/config/env'
 import { QUEUE_CONNECTION, SCHEDULES_QUEUE } from '@/queue.connection'
 
@@ -19,8 +19,8 @@ export class SchedulesWorker implements OnApplicationBootstrap, OnApplicationShu
 
   constructor(
     @Inject(QUEUE_CONNECTION) private readonly connection: Redis,
-    private readonly notifyDueTasks: NotifyDueTasks,
-    private readonly sendWeeklyReports: SendWeeklyReports,
+    private readonly dueTasks: DueTasksService,
+    private readonly weeklyReport: WeeklyReportService,
   ) {
     this.queue = new Queue(SCHEDULES_QUEUE, { connection })
   }
@@ -42,8 +42,8 @@ export class SchedulesWorker implements OnApplicationBootstrap, OnApplicationShu
 
   run(job: Job) {
     const now = new Date()
-    if (job.name === DUE_TASKS_JOB) return this.notifyDueTasks.execute(now)
-    if (job.name === WEEKLY_REPORT_JOB) return this.sendWeeklyReports.execute(now)
+    if (job.name === DUE_TASKS_JOB) return this.dueTasks.notify(now)
+    if (job.name === WEEKLY_REPORT_JOB) return this.weeklyReport.send(now)
     throw new Error(`Unknown scheduled job ${job.name}`)
   }
 }

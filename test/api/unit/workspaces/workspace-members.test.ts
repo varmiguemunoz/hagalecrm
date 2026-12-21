@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { defaultRecipientIds } from '@/modules/notifications/domain/default-recipients'
-import { membersWithAccess } from '@/modules/workspaces/domain/workspace-member'
-import { MembershipWorkspaceMembers } from '@/modules/workspaces/adapters/workspace-members.memberships'
+import { defaultRecipientIds } from '@/modules/notifications/helpers/default-recipients.helper'
+import { membersWithAccess } from '@/modules/workspaces/helpers/workspace-member.helper'
+import { WorkspaceMembersRepository } from '@/modules/workspaces'
 import { InMemoryMembershipRepository, InMemoryOrganizationRepository } from '@test/support/in-memory-organizations'
 
 const since = new Date('2026-12-01T00:00:00.000Z')
@@ -37,7 +37,7 @@ describe('defaultRecipientIds', () => {
   })
 })
 
-describe('MembershipWorkspaceMembers', () => {
+describe('WorkspaceMembersRepository', () => {
   it('reads the agency of a client CRM and nothing else for a CRM of its own', async () => {
     const organizations = new InMemoryOrganizationRepository()
     const memberships = new InMemoryMembershipRepository()
@@ -46,7 +46,7 @@ describe('MembershipWorkspaceMembers', () => {
     const ownCrm = await organizations.create({ type: 'crm', name: 'Panadería', status: 'active', parentAgencyId: null })
     await memberships.save({ userId: 'ana', organizationId: agency.id, role: 'owner' })
     await memberships.save({ userId: 'luis', organizationId: ownCrm.id, role: 'admin' })
-    const members = new MembershipWorkspaceMembers(organizations, memberships)
+    const members = new WorkspaceMembersRepository(organizations, memberships)
 
     expect((await members.list(clientCrm.id)).map((item) => item.userId)).toEqual(['ana'])
     expect((await members.list(ownCrm.id)).map((item) => item.userId)).toEqual(['luis'])

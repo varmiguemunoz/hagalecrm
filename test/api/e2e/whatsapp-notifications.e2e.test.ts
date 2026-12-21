@@ -2,10 +2,10 @@ import { notificationPageSchema, webhookKeySchema } from '@hagalecrm/shared'
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { WHATSAPP_SENDER } from '@/core/whatsapp/whatsapp-sender'
-import { SendNewLeadWhatsapp } from '@/modules/notifications/application/send-new-lead-whatsapp'
-import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
-import type { Organization } from '@/modules/workspaces/domain/organization'
+import { WhatsappSender } from '@/core/whatsapp/whatsapp-sender'
+import { NewLeadWhatsappService } from '@/modules/notifications/services/new-lead-whatsapp.service'
+import { PipelineSeedService } from '@/modules/pipelines'
+import type { Organization } from '@/modules/workspaces'
 import { authHeader } from '@test/support/fake-auth'
 import { InMemoryWhatsappSender } from '@test/support/in-memory-whatsapp'
 import { drainOutbox } from '@test/support/outbox'
@@ -33,10 +33,10 @@ describe('WhatsApp notifications of new leads', () => {
   }
 
   beforeAll(async () => {
-    app = await createTestApp((builder) => builder.overrideProvider(WHATSAPP_SENDER).useValue(whatsapps))
+    app = await createTestApp((builder) => builder.overrideProvider(WhatsappSender).useValue(whatsapps))
     const create = workspaceFactory(app)
     crm = await create.crm('Monteleone Rentals', null)
-    await app.get(SeedPipeline).execute({ crmId: crm.id, template: 'rentals', language: 'es' })
+    await app.get(PipelineSeedService).seed({ crmId: crm.id, template: 'rentals', language: 'es' })
     await create.member('marta', crm.id, 'admin')
     await create.member('sofia', crm.id, 'admin')
     for (const user of ['marta', 'sofia']) await as(user).get('/me').expect(200)
@@ -82,7 +82,7 @@ describe('WhatsApp notifications of new leads', () => {
     const [notification] = notificationPageSchema.parse((await as('marta').get('/notifications').expect(200)).body).items
     const leadId = notification?.link.split('/').at(-1) ?? ''
 
-    await app.get(SendNewLeadWhatsapp).execute({ crmId: crm.id, leadId, notificationId: notification?.id ?? '', phone: MARTA_PHONE })
+    await app.get(NewLeadWhatsappService).send({ crmId: crm.id, leadId, notificationId: notification?.id ?? '', phone: MARTA_PHONE })
 
     expect(whatsapps.sent).toHaveLength(1)
   })

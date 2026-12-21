@@ -1,12 +1,9 @@
 import type { INestApplication } from '@nestjs/common'
-import type { Role } from '@/modules/workspaces/domain/membership'
-import { MEMBERSHIP_REPOSITORY, type MembershipRepository } from '@/modules/workspaces/ports/membership.repository'
-import type { OrganizationStatus } from '@/modules/workspaces/domain/organization'
-import { ORGANIZATION_REPOSITORY, type OrganizationRepository } from '@/modules/workspaces/ports/organization.repository'
+import { MembershipRepository, OrganizationRepository, type OrganizationStatus, type Role } from '@/modules/workspaces'
 
 export function workspaceFactory(app: INestApplication) {
-  const organizations = app.get<OrganizationRepository>(ORGANIZATION_REPOSITORY)
-  const memberships = app.get<MembershipRepository>(MEMBERSHIP_REPOSITORY)
+  const organizations = app.get(OrganizationRepository)
+  const memberships = app.get(MembershipRepository)
 
   return {
     agency: (name: string) => organizations.create({ type: 'agency', name, status: 'active', parentAgencyId: null }),

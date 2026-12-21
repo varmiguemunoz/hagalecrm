@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import type { Redis } from 'ioredis'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
-import { type Cache, CACHE } from '@/core/cache/cache'
+import { Cache } from '@/core/cache/cache'
 import { REDIS_CLIENT } from '@/core/cache/redis.client'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 
@@ -12,7 +12,7 @@ describe('RedisCache', () => {
 
   beforeAll(async () => {
     app = await createTestApp()
-    cache = app.get<Cache>(CACHE)
+    cache = app.get<Cache>(Cache)
     redis = app.get<Redis>(REDIS_CLIENT)
   })
 

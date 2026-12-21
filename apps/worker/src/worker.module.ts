@@ -4,7 +4,7 @@ import type { Redis } from 'ioredis'
 import { AppModule } from '@hagalecrm/api/app.module'
 import { NotificationsModule } from '@hagalecrm/api/modules/notifications/notifications.module'
 import { OutboxRelay } from '@hagalecrm/api/core/events/outbox-relay'
-import { OUTBOX_STORE, type OutboxStore } from '@hagalecrm/api/core/events/event-outbox'
+import { EventOutbox } from '@hagalecrm/api/core/events/event-outbox'
 import { env } from '@hagalecrm/api/config/env'
 import { BullmqEventQueue } from '@/bullmq-event.queue'
 import { EventsWorker } from '@/events.worker'
@@ -21,8 +21,8 @@ const EVENTS_QUEUE_TOKEN = Symbol('EventsQueue')
     { provide: EVENTS_QUEUE_TOKEN, inject: [QUEUE_CONNECTION], useFactory: (connection: Redis) => new Queue(EVENTS_QUEUE, { connection }) },
     {
       provide: OutboxRelay,
-      inject: [OUTBOX_STORE, EVENTS_QUEUE_TOKEN],
-      useFactory: (store: OutboxStore, queue: Queue) => new OutboxRelay(store, new BullmqEventQueue(queue)),
+      inject: [EventOutbox, EVENTS_QUEUE_TOKEN],
+      useFactory: (outbox: EventOutbox, queue: Queue) => new OutboxRelay(outbox, new BullmqEventQueue(queue)),
     },
     RelayLoop,
     EventsWorker,
