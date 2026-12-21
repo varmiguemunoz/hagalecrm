@@ -9,6 +9,10 @@ export function agencyPeopleOf(people: CrmPerson[]) {
   return people.filter((person) => person.source === 'agency')
 }
 
+export function crmTeamOf(people: CrmPerson[]) {
+  return people.filter((person) => person.source === 'direct')
+}
+
 export function chosenAgencyPeople(recipients: Recipients, people: CrmPerson[]): Recipients {
   if (recipients === null) return null
   const agencyIds = new Set(agencyPeopleOf(people).map((person) => person.userId))

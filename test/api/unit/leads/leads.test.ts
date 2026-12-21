@@ -21,7 +21,7 @@ async function setUp() {
     { crmId: CRM, name: 'Nuevo', category: 'new', order: 1 },
     { crmId: CRM, name: 'Ganado', category: 'won', order: 3 },
   ])
-  const people = new FixedCrmPeople([{ userId: 'sam', name: 'Sam', email: 'sam@example.com', source: 'direct' }])
+  const people = new FixedCrmPeople([{ userId: 'sam', name: 'Sam', email: 'sam@example.com', source: 'direct', hasPhone: false }])
   const auditLog = new InMemoryAuditLog()
   const timeline = new InMemoryActivityRepository()
   const outbox = new InMemoryOutbox()

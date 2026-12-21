@@ -24,6 +24,10 @@ export const notificationsMessages = defineMessages(
     newLeadLegend: 'Lead nuevo',
     newLeadHint:
       'Todo el equipo del CRM lo recibe siempre al instante, por correo, en la campana y por WhatsApp, cuando entra un lead por formulario, API o a mano.',
+    crmTeamAlwaysGetsIt: 'Lo reciben siempre',
+    crmTeamEmpty: 'Este CRM aún no tiene miembros propios: el aviso les llega a las personas de la agencia.',
+    noWhatsappPhone: 'Sin WhatsApp',
+    noWhatsappPhoneHint: 'Quien no guardó su teléfono en su perfil recibe el aviso solo por correo y en la campana.',
     newLeadCrmTeam: 'Solo el equipo del CRM',
     newLeadCrmTeamHint: 'Si el CRM aún no tiene miembros propios, les llega a las personas de la agencia.',
     newLeadAgencyPeople: 'Sumar personas de la agencia',
@@ -60,6 +64,10 @@ export const notificationsMessages = defineMessages(
     newLeadLegend: 'New lead',
     newLeadHint:
       'The whole CRM team always gets it right away, by email, in the bell and by WhatsApp, when a lead arrives by form, API or by hand.',
+    crmTeamAlwaysGetsIt: 'Always get it',
+    crmTeamEmpty: "This CRM has no members of its own yet: the notice goes to the agency's people.",
+    noWhatsappPhone: 'No WhatsApp',
+    noWhatsappPhoneHint: 'Anyone who has not saved a phone in their profile gets the notice only by email and in the bell.',
     newLeadCrmTeam: 'Only the CRM team',
     newLeadCrmTeamHint: "If the CRM has no members of its own yet, the agency's people get it.",
     newLeadAgencyPeople: 'Add agency people',

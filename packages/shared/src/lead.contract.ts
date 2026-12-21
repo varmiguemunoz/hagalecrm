@@ -124,6 +124,7 @@ export const crmPersonSchema = z.object({
   name: z.string().nullable(),
   email: z.string().nullable(),
   source: crmPersonSourceSchema,
+  hasPhone: z.boolean(),
 })
 
 export const crmPeopleSchema = z.object({ people: z.array(crmPersonSchema) })

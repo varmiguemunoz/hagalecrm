@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { agencyPeopleOf, chosenAgencyPeople, isMissingPeople, toggleRecipient } from '@/modules/notifications/lib/recipients'
+import { agencyPeopleOf, chosenAgencyPeople, crmTeamOf, isMissingPeople, toggleRecipient } from '@/modules/notifications/lib/recipients'
 
 const people = [
-  { userId: 'marta', name: 'Marta', email: null, source: 'direct' as const },
-  { userId: 'ana', name: 'Ana', email: null, source: 'agency' as const },
-  { userId: 'amy', name: 'Amy', email: null, source: 'agency' as const },
+  { userId: 'marta', name: 'Marta', email: null, source: 'direct' as const, hasPhone: false },
+  { userId: 'ana', name: 'Ana', email: null, source: 'agency' as const, hasPhone: false },
+  { userId: 'amy', name: 'Amy', email: null, source: 'agency' as const, hasPhone: false },
 ]
 
 describe('notice recipients', () => {
@@ -21,6 +21,10 @@ describe('notice recipients', () => {
 
   it('offers only the agency people for new leads, since the CRM team always gets them', () => {
     expect(agencyPeopleOf(people).map((person) => person.userId)).toEqual(['ana', 'amy'])
+  })
+
+  it('lists the CRM team apart, since they always get new leads', () => {
+    expect(crmTeamOf(people).map((person) => person.userId)).toEqual(['marta'])
   })
 
   it('keeps only the agency people of a saved new-lead choice', () => {

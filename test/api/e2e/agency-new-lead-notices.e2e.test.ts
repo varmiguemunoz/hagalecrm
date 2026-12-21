@@ -64,6 +64,20 @@ describe('New-lead notices in an agency with several CRMs', () => {
     })
   })
 
+  it('tells who saved a phone for WhatsApp, without sharing the number', async () => {
+    await as('sol').put('/me/phone', { phone: '+573001112233' }).expect(200)
+
+    const { people } = crmPeopleSchema.parse((await as('sam').get(`/crms/${clinic.id}/people`).expect(200)).body)
+
+    expect(Object.fromEntries(people.map((person) => [person.userId, person.hasPhone]))).toEqual({
+      ana: false,
+      amy: false,
+      sam: false,
+      sol: true,
+    })
+    expect(JSON.stringify(people)).not.toContain('2233')
+  })
+
   it('tells every member of the CRM and nobody from the agency or another CRM', async () => {
     await createLead('ana', clinic, 'Valentina', '3001234567')
 

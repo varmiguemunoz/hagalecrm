@@ -8,6 +8,7 @@ interface CrmPerson {
   name: string | null
   email: string | null
   source: MemberSource
+  hasPhone: boolean
 }
 
 @Injectable()
@@ -23,7 +24,7 @@ class CrmPeopleService {
 
     return members.map(({ userId, source }) => {
       const user = users.find((candidate) => candidate.id === userId)
-      return { userId, name: user?.name ?? null, email: user?.email ?? null, source }
+      return { userId, name: user?.name ?? null, email: user?.email ?? null, source, hasPhone: Boolean(user?.phone) }
     })
   }
 
