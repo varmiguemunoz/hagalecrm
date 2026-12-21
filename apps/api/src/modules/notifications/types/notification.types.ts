@@ -1,4 +1,4 @@
-import type { LeadFields, PeriodSummary } from '@/modules/leads'
+import type { PeriodSummary } from '@/modules/leads'
 
 type NotificationType = 'new_lead' | 'lead_assigned' | 'task_assigned' | 'task_due'
 type NotificationParams = Record<string, string>
@@ -45,57 +45,31 @@ interface WeeklyReport {
   guaranteedLeadsPerMonth: number | null
 }
 
-type SharedLeadFields = 'name' | 'phone' | 'email' | 'company' | 'city' | 'source' | 'campaign' | 'valueCents' | 'currency' | 'attributes'
-
-interface LeadDetails extends Pick<LeadFields, SharedLeadFields> {
-  ownerName: string | null
-  message: string | null
-}
-
-interface NewLeadMessage {
-  phone: string
-  crmName: string
-  lead: LeadDetails
-  link: string
-}
-
-interface LeadEvent {
-  crmId: string
-  leadId: string
-  leadName: string
-  actorId: string
-}
-
-interface TaskEvent {
-  crmId: string
-  leadId: string
-  title: string
-  assigneeId: string
-  actorId: string
-}
-
-interface NotifyCommand {
+interface Notice {
   crmId: string
   userIds: string[]
   exceptUserId?: string
   type: NotificationType
   params: NotificationParams
   link: string
-  sourceId?: string
+}
+
+interface DueTask {
+  crmId: string
+  title: string
+  assigneeId: string
+  dueAt: Date | string
 }
 
 export type {
-  LeadDetails,
-  LeadEvent,
-  NewLeadMessage,
+  DueTask,
   NewNotification,
+  Notice,
   Notification,
   NotificationPage,
   NotificationParams,
   NotificationSettings,
   NotificationType,
-  NotifyCommand,
   Recipient,
-  TaskEvent,
   WeeklyReport,
 }

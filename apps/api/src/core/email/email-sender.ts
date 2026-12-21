@@ -6,6 +6,8 @@ export interface Email {
   idempotencyKey?: string
 }
 
+export type EmailContent = Pick<Email, 'subject' | 'html' | 'text'>
+
 export abstract class EmailSender {
   abstract send(email: Email): Promise<void>
 }

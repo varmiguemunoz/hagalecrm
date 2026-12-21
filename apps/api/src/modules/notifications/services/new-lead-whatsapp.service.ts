@@ -1,9 +1,7 @@
-import { Inject, Injectable } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 import { env } from '@/config/env'
-import { WhatsappSender } from '@/core/whatsapp/whatsapp-sender'
-import { CLOCK, type Clock } from '@/core/time/clock'
+import { WhatsappChannel } from '@/core/notifications/channels/whatsapp.channel'
 import type { NewLeadWhatsapp } from '@/modules/notifications/events/notification.events'
-import { newLeadWhatsappText } from '@/modules/notifications/helpers/new-lead-whatsapp.helper'
 import { NotificationRepository } from '@/modules/notifications/repositories/notification.repository'
 import { LeadDetailsService } from '@/modules/notifications/services/lead-details.service'
 
@@ -12,8 +10,7 @@ class NewLeadWhatsappService {
   constructor(
     private readonly notifications: NotificationRepository,
     private readonly leadDetails: LeadDetailsService,
-    private readonly whatsapp: WhatsappSender,
-    @Inject(CLOCK) private readonly clock: Clock,
+    private readonly whatsapp: WhatsappChannel,
   ) {}
 
   async send({ crmId, leadId, notificationId, phone }: NewLeadWhatsapp) {
@@ -21,11 +18,9 @@ class NewLeadWhatsappService {
     if (!notification || notification.whatsappSentAt) return
 
     const lead = await this.leadDetails.find(crmId, leadId)
-    if (!lead) return
-
-    const message = { phone, crmName: notification.params.crmName ?? '', lead, link: notification.link }
-    await this.whatsapp.send({ to: phone, text: newLeadWhatsappText(message, env.FRONTEND_URL) })
-    await this.notifications.markWhatsappSent(notificationId, this.clock())
+    const data = { crmName: notification.params.crmName ?? '', lead, link: `${env.FRONTEND_URL}${notification.link}` }
+    const recipient = { userId: notification.userId, email: null, phone }
+    await this.whatsapp.send('lead.created', { recipient, data, notificationId, whatsappSentAt: null })
   }
 }
 

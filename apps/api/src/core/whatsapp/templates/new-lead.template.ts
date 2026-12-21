@@ -1,4 +1,23 @@
-import type { LeadDetails, NewLeadMessage } from '@/modules/notifications/types/notification.types'
+interface LeadDetails {
+  name: string
+  phone: string | null
+  email: string | null
+  company: string | null
+  city: string | null
+  source: string | null
+  campaign: string | null
+  valueCents: number | null
+  currency: string
+  attributes: Record<string, string>
+  ownerName: string | null
+  message: string | null
+}
+
+interface NewLeadWhatsappData {
+  crmName?: string
+  lead?: LeadDetails | null
+  link: string
+}
 
 const CALL_NOW = 'Llámalo lo más pronto posible, lo recomendable es en menos de 1 minuto.'
 const MONEY = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 })
@@ -25,8 +44,9 @@ function detailLines(lead: LeadDetails) {
   return details.filter(([, value]) => value).map(([label, value]) => `*${label}:* ${value}`)
 }
 
-function newLeadWhatsappText({ crmName, lead, link }: NewLeadMessage, frontendUrl: string) {
-  return [`*Nuevo lead en ${crmName}*`, '', ...detailLines(lead), '', CALL_NOW, '', `Ábrelo aquí: ${frontendUrl}${link}`].join('\n')
+function newLeadWhatsapp({ crmName = '', lead, link }: NewLeadWhatsappData) {
+  if (!lead) return null
+  return [`*Nuevo lead en ${crmName}*`, '', ...detailLines(lead), '', CALL_NOW, '', `Ábrelo aquí: ${link}`].join('\n')
 }
 
-export { newLeadWhatsappText }
+export { type LeadDetails, type NewLeadWhatsappData, newLeadWhatsapp }

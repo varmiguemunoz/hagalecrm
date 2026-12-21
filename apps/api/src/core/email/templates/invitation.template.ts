@@ -1,9 +1,17 @@
-import type { Role } from '@/modules/workspaces'
-import type { Email } from '@/core/email/email-sender'
+import type { EmailContent } from '@/core/email/email-sender'
 import { renderEmailHtml } from '@/core/email/email-templates'
-import type { InvitationLanguage, InvitationMessage } from '@/modules/team/types/invitation.types'
 
-const ROLE_NAMES: Record<InvitationLanguage, Record<Role, string>> = {
+type InvitationLanguage = 'es' | 'en'
+
+interface InvitationData {
+  organizationName: string
+  role: string
+  inviterName: string | null
+  language: InvitationLanguage
+  link: string
+}
+
+const ROLE_NAMES: Record<InvitationLanguage, Record<string, string>> = {
   es: { owner: 'Dueño', agency_admin: 'Admin de agencia', admin: 'Admin', seller: 'Vendedor' },
   en: { owner: 'Owner', agency_admin: 'Agency admin', admin: 'Admin', seller: 'Seller' },
 }
@@ -25,19 +33,15 @@ const COPY = {
   },
 }
 
-function invitationEmail(message: InvitationMessage, frontendUrl: string, idempotencyKey: string): Email {
-  const { email, token, organizationName, role, inviterName, language } = message
+function invitationEmail({ organizationName, role, inviterName, language, link }: InvitationData): EmailContent {
   const copy = COPY[language]
   const subject = copy.subject(organizationName)
-  const link = `${frontendUrl.replace(/\/$/, '')}/invitations/${token}`
-  const intro = copy.intro(inviterName ?? copy.someone, organizationName, ROLE_NAMES[language][role])
+  const intro = copy.intro(inviterName ?? copy.someone, organizationName, ROLE_NAMES[language][role] ?? role)
   return {
-    to: email,
     subject,
     html: renderEmailHtml('message', { language, subject, footer: copy.expiry }, { intro, action: copy.action, link }),
     text: `${intro}\n\n${copy.action}: ${link}\n\n${copy.expiry}`,
-    idempotencyKey,
   }
 }
 
-export { invitationEmail }
+export { type InvitationData, invitationEmail }

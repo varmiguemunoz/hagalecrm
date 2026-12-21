@@ -17,7 +17,7 @@ HágaleCRM API: Clerk auth, MongoDB with Mongoose. Lives in the monorepo; see th
 src/
   main.ts, app.module.ts   bootstrap
   config/                  env, configure-app, cors, api-docs
-  core/                    shared infrastructure: errors, audit, cache, database, email, whatsapp, events, http, health, time
+  core/                    shared infrastructure: errors, audit, cache, database, email, whatsapp, events, notifications, http, health, time
   modules/<module>/
     <module>.module.ts     Nest wiring: lists the classes of the module
     index.ts               the public API: what other modules may import
@@ -91,18 +91,31 @@ src/
 - Import and export need `crm:leads:transfer` (admins). Imports arrive in batches of 500 rows and answer one result per row; exports are CSV with a BOM and formula-safe cells.
 - `configureApp` (helmet, CORS, shutdown hooks) runs in `main.ts` and in the e2e app, so tests cover the same setup as production.
 
-## Notifications and jobs
+## Notifications: modules publish, core/notifications sends
 
-- Events: `new_lead` (admins or the chosen recipients; never the actor; CSV imports don't notify), `lead_assigned`, `task_assigned`, `task_due` (60 minutes ahead, once per due date). Each one is an in-app notification plus an email through `EmailSender`.
-- Leads and activities only write outbox events (`LeadHistory`, `TaskNotifierService`; event names in `leads/events/lead.events.ts` and `activities/events/task.events.ts`). `NotificationEventsSubscriber` in notifications turns them into notifications; `NotificationsModule` also holds the controllers, scheduled jobs and the weekly report.
-- Notifications created from an outbox event carry its id as `sourceId` (unique per user), and emails send `Idempotency-Key`, so running an event twice repeats nothing.
+```
+module ──EventOutbox.add('lead.created', data)──▶ outbox ──▶ NotificationDispatcher (core/notifications)
+                                                               1. NotificationAudience: who receives it and with which data
+                                                               2. in-app notice (NotificationInbox), if the event has one
+                                                               3. one email and one WhatsApp per recipient, with the event's templates
+```
+
+- A module never sends anything. It publishes an event with `EventOutbox.add(type, payload)` and stops there. Only `core/notifications` uses `EmailSender` and `WhatsappSender`; the lint fails if a module imports `core/email` or `core/whatsapp`.
+- `core/notifications/notification.registry.ts` is the one table to read: per event, whether it has an in-app notice, its email template and its WhatsApp template. The channels of an event are the templates it has.
+- Templates: emails in `core/email/templates/*.template.ts` (plus the `layout.html`, `email.css` and partials), WhatsApp texts in `core/whatsapp/templates/*.template.ts`. Each one is a pure function of its data.
+- `core` cannot read modules, so it declares two abstract classes that `NotificationsModule` implements: `NotificationAudience` (`NotificationAudienceService`: recipients and template data per event) and `NotificationInbox` (`NotificationInboxService`: saves the in-app notice).
+- To add a notification: the module publishes its event; add the event to `NotificationEvent`, its templates in `core/email/templates` or `core/whatsapp/templates`, one line in the registry, one case in `NotificationAudienceService`, and an e2e that calls `drainOutbox(app)`.
+- Events: `invitation.sent` (email to the invited address), `lead.created` (admins or the chosen recipients; never the actor; CSV imports don't publish it), `lead.owner_changed`, `task.assigned`, `task.due` (60 minutes ahead, once per due date) and `report.weekly`. Notices only reach current members of the CRM.
+- Scheduled jobs (`DueTasksService`, `WeeklyReportService`) call `NotificationDispatcher.dispatch(...)` directly.
+- Notifications created from an outbox event carry its id as `sourceId` (unique per user); emails send `Idempotency-Key` (`notification-<id>`, `invitation-<event id>`); a WhatsApp sets `whatsappSentAt`. So running an event twice repeats nothing.
+- If any email or WhatsApp of an event fails, the others still go out and the event fails, so the outbox retries it; what already went out is not repeated.
 - Notifications belong to a user, not to a CRM, so the bell shows all of them; the collection is not CRM-scoped.
 
 ## WhatsApp
 
 - Every user saves their own phone with `PUT /me/phone` (E.164, `null` removes it). The phone belongs to the CRM, not to Clerk: syncing the profile keeps it.
-- Only new leads go out by WhatsApp. After the in-app notification and the email, `NotificationEventsService.newLead` writes one `notification.new_lead_whatsapp` event per recipient with a phone (same recipients as the email: the CRM's new-lead settings or its default admins).
-- `NewLeadWhatsappService` reads the lead (fields, attributes, owner and the form message), sends it through `WhatsappSender` and sets `whatsappSentAt` on the notification, so a repeated event never sends twice. A failed send retries through the outbox.
+- Only new leads go out by WhatsApp, to the same recipients as the email who saved a phone. The text carries the lead's fields, attributes, owner and the form message, read when the event runs.
+- `notification.new_lead_whatsapp` is the old event of this flow; `NewLeadWhatsappService` still handles the ones left in the outbox.
 - `WhatsappSender` (`core/whatsapp/`) is WasenderAPI when `WASENDER_API_KEY` is set (api and worker), otherwise the message is printed in the log.
 
 ## Transactions
@@ -115,15 +128,15 @@ src/
 ## Outbox and worker
 
 - Side effects (emails, in-app notifications) never run inside a request. Services write an event with `EventOutbox.add(type, payload)` inside the same transaction (`outbox_events`).
-- Each event type has a handler registered with `OutboxHandlers.on(type, handler)` in a `subscribers/*-events.subscriber.ts` (`onModuleInit`) of the module that reacts to it. Handlers must be idempotent: they receive the event id.
+- Each event type has a handler registered with `OutboxHandlers.on(type, handler)` in `onModuleInit`: `NotificationDispatcher` registers every event of the registry; any other reaction goes in a `subscribers/*-events.subscriber.ts` of the module that reacts to it. Handlers must be idempotent: they receive the event id.
 - The worker (`apps/worker`) relays due events to the BullMQ queue `outbox-events` every second and processes them with concurrency 5. A failed event retries after 30 s, 1, 2 and 4 min and stays `failed` after the 5th attempt with `lastError`. A lost job is queued again after 5 minutes. Done events drop their payload and expire after 30 days.
 - Scheduled jobs are BullMQ job schedulers on the `schedules` queue: due tasks every 5 minutes and the weekly report on Monday 8:00 in `REPORT_TIMEZONE`.
-- To add a side effect: the event in `events/`, a service call to `EventOutbox.add`, a subscriber with the handler, and an e2e that calls `drainOutbox(app)`.
+- To add a side effect that is not a notification: the event in `events/`, a service call to `EventOutbox.add`, a subscriber with the handler, and an e2e that calls `drainOutbox(app)`.
 
 ## Emails
 
 - Templates live in `core/email/templates/`: `layout.html`, `email.css` and one partial per shape (`message`, `weekly-report`, `stat-row`). `{{value}}` is escaped, `{{{html}}}` is inserted as is and only for parts already rendered. A missing value throws.
-- `renderEmailHtml` fills the layout and inlines the CSS with juice. Each mailer exposes a pure function that returns the `Email` (subject, html, plain text) and a class that sends it.
+- `renderEmailHtml` fills the layout and inlines the CSS with juice. Each `*.template.ts` returns the subject, html and plain text; `EmailChannel` adds the address and the idempotency key and sends it.
 
 ## API docs
 

@@ -19,6 +19,10 @@ const moduleImportRules = (module, { allowModuleFiles }) => ({
       paths: [{ name: `@/modules/${module}`, message: 'Inside a module, import its files directly' }],
       patterns: [
         { group: ['@/modules/*/*/**', `!@/modules/${module}/**`], message: 'Import other modules through their index: @/modules/<module>' },
+        {
+          group: ['@/core/email/**', '@/core/whatsapp/**'],
+          message: 'Modules publish events with EventOutbox; only core/notifications sends emails and WhatsApp messages',
+        },
         ...(allowModuleFiles
           ? []
           : [{ group: ['@/modules/*/*.module'], message: 'Only module files and the bootstrap import *.module files' }]),
@@ -66,7 +70,21 @@ module.exports = tseslint.config(
               allow: [allowTo([...PURE_FOLDERS, ...OTHER_FOLDERS, 'wiring', 'core', 'config']), EXTERNAL],
             },
             {
-              from: { element: { types: [...DATA_FOLDERS, 'services', 'responses', 'guards', 'decorators', 'clients', 'subscribers', 'wiring', 'bootstrap'] } },
+              from: {
+                element: {
+                  types: [
+                    ...DATA_FOLDERS,
+                    'services',
+                    'responses',
+                    'guards',
+                    'decorators',
+                    'clients',
+                    'subscribers',
+                    'wiring',
+                    'bootstrap',
+                  ],
+                },
+              },
               allow: [allowTo([...MODULE_FOLDERS, 'wiring', 'core', 'config', 'bootstrap']), EXTERNAL],
             },
             { from: { element: { types: ['core', 'config'] } }, allow: [allowTo(['core', 'config']), EXTERNAL] },

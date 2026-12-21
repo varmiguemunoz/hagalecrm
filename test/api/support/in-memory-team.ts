@@ -2,7 +2,6 @@ import { EventOutbox } from '@/core/events/event-outbox'
 import type { Email, EmailSender } from '@/core/email/email-sender'
 import { InvitationRepository } from '@/modules/team/repositories/invitation.repository'
 import { InvitationFailureReporterService } from '@/modules/team/services/invitation-failure-reporter.service'
-import { InvitationMailerService } from '@/modules/team/services/invitation-mailer.service'
 import { InvitationTokensService } from '@/modules/team/services/invitation-tokens.service'
 import { TeamDirectoryService } from '@/modules/team/services/team-directory.service'
 import type { Invitation, InvitationMessage, NewInvitation } from '@/modules/team/types/invitation.types'
@@ -113,17 +112,5 @@ export class InMemoryEmailSender implements EmailSender {
     const token = email?.text.match(/\/invitations\/([\w-]+)/)?.[1]
     if (!token) throw new Error(`No invitation was sent to ${address}`)
     return token
-  }
-}
-
-export class RecordingInvitationMailer extends InvitationMailerService {
-  readonly sent: { message: InvitationMessage; idempotencyKey: string }[] = []
-
-  constructor() {
-    super(null as never)
-  }
-
-  override async send(message: InvitationMessage, idempotencyKey: string) {
-    this.sent.push({ message, idempotencyKey })
   }
 }

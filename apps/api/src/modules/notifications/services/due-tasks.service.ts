@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common'
+import { NotificationDispatcher } from '@/core/notifications/notification.dispatcher'
 import { ActivityRepository } from '@/modules/activities'
 import { NotificationDirectoryService } from '@/modules/notifications/services/notification-directory.service'
-import { NotificationEventsService } from '@/modules/notifications/services/notification-events.service'
 
 const DUE_WINDOW_MS = 60 * 60 * 1000
 
@@ -10,7 +10,7 @@ class DueTasksService {
   constructor(
     private readonly directory: NotificationDirectoryService,
     private readonly activities: ActivityRepository,
-    private readonly events: NotificationEventsService,
+    private readonly dispatcher: NotificationDispatcher,
   ) {}
 
   async notify(now: Date) {
@@ -21,7 +21,7 @@ class DueTasksService {
       const tasks = await this.activities.dueTasks(crmId, until)
       for (const task of tasks) {
         if (!task.assigneeId || !task.dueAt) continue
-        await this.events.taskDue({ crmId, title: task.title ?? '', assigneeId: task.assigneeId }, task.dueAt)
+        await this.dispatcher.dispatch('task.due', { crmId, title: task.title ?? '', assigneeId: task.assigneeId, dueAt: task.dueAt })
       }
       if (tasks.length > 0)
         await this.activities.markDueNotified(

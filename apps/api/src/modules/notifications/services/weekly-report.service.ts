@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common'
+import { NotificationDispatcher } from '@/core/notifications/notification.dispatcher'
 import { LeadStatsRepository } from '@/modules/leads'
-import { NotificationSettingsRepository } from '@/modules/notifications/repositories/notification-settings.repository'
 import { CrmGuaranteesService } from '@/modules/notifications/services/crm-guarantees.service'
 import { NotificationDirectoryService } from '@/modules/notifications/services/notification-directory.service'
-import { ReportMailerService } from '@/modules/notifications/services/report-mailer.service'
+import type { WeeklyReport } from '@/modules/notifications/types/notification.types'
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000
 
@@ -15,37 +15,29 @@ function startOfMonth(date: Date) {
 class WeeklyReportService {
   constructor(
     private readonly directory: NotificationDirectoryService,
-    private readonly settings: NotificationSettingsRepository,
     private readonly stats: LeadStatsRepository,
     private readonly guarantees: CrmGuaranteesService,
-    private readonly mailer: ReportMailerService,
+    private readonly dispatcher: NotificationDispatcher,
   ) {}
 
   async send(now: Date) {
     let sent = 0
     for (const crmId of await this.directory.activeCrmIds()) {
-      sent += await this.sendFor(crmId, now)
+      const { sent: sentForCrm } = await this.dispatcher.dispatch('report.weekly', await this.reportOf(crmId, now))
+      sent += sentForCrm
     }
     return sent
   }
 
-  private async sendFor(crmId: string, now: Date) {
-    const { directory, settings, stats, guarantees, mailer } = this
+  private async reportOf(crmId: string, now: Date): Promise<WeeklyReport> {
     const from = new Date(now.getTime() - WEEK_MS)
-    const [crmName, week, month, guaranteedLeadsPerMonth, { weeklyReportRecipients }] = await Promise.all([
-      directory.crmName(crmId),
-      stats.summary(crmId, from, now),
-      stats.summary(crmId, startOfMonth(now), now),
-      guarantees.guaranteedLeadsPerMonth(crmId),
-      settings.get(crmId),
+    const [crmName, week, month, guaranteedLeadsPerMonth] = await Promise.all([
+      this.directory.crmName(crmId),
+      this.stats.summary(crmId, from, now),
+      this.stats.summary(crmId, startOfMonth(now), now),
+      this.guarantees.guaranteedLeadsPerMonth(crmId),
     ])
-    const recipients = await directory.recipients(weeklyReportRecipients ?? (await directory.defaultRecipientIds(crmId)))
-    const report = { crmId, crmName, from, to: now, week, month, guaranteedLeadsPerMonth }
-
-    const results = await Promise.allSettled(
-      recipients.filter((recipient) => recipient.email).map((recipient) => mailer.sendWeeklyReport(report, recipient)),
-    )
-    return results.filter((result) => result.status === 'fulfilled').length
+    return { crmId, crmName, from, to: now, week, month, guaranteedLeadsPerMonth }
   }
 }
 

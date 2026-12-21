@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { NewLeadWhatsappService } from '@/modules/notifications/services/new-lead-whatsapp.service'
-import type { NotificationEventsService } from '@/modules/notifications/services/notification-events.service'
-import { NotificationEventsSubscriber } from '@/modules/notifications/subscribers/notification-events.subscriber'
+import { NotificationDispatcher } from '@/core/notifications/notification.dispatcher'
+import type { NotificationEvent } from '@/core/notifications/notification.types'
 import { LEAD_EVENTS } from '@/modules/leads/events/lead.events'
 import { TaskNotifierService } from '@/modules/activities/services/task-notifier.service'
 import { OutboxHandlers } from '@/core/events/outbox-handlers'
@@ -10,20 +9,25 @@ import { InMemoryOutbox } from '@test/support/in-memory-outbox'
 
 const notice = { crmId: 'crm-1', leadId: 'lead-1', leadName: 'Valentina', actorId: 'marta' }
 
+class RecordingDispatcher extends NotificationDispatcher {
+  readonly calls: unknown[][] = []
+
+  constructor(handlers: OutboxHandlers) {
+    super(handlers, null as never, null as never, null as never, null as never)
+  }
+
+  override async dispatch(event: NotificationEvent, payload: unknown, sourceId?: string) {
+    this.calls.push([event, payload, sourceId])
+    return { sent: 0, failures: [] }
+  }
+}
+
 function setup() {
-  const calls: unknown[][] = []
-  const events = {
-    newLead: async (...args: unknown[]) => void calls.push(['newLead', ...args]),
-    leadAssigned: async (...args: unknown[]) => void calls.push(['leadAssigned', ...args]),
-    taskAssigned: async (...args: unknown[]) => void calls.push(['taskAssigned', ...args]),
-  } as unknown as NotificationEventsService
   const outbox = new InMemoryOutbox()
   const handlers = new OutboxHandlers()
-  const sendNewLeadWhatsapp = {
-    send: async (...args: unknown[]) => void calls.push(['newLeadWhatsapp', ...args]),
-  } as unknown as NewLeadWhatsappService
-  new NotificationEventsSubscriber(handlers, events, sendNewLeadWhatsapp).onModuleInit()
-  return { calls, outbox, processor: new OutboxProcessor(outbox, handlers) }
+  const dispatcher = new RecordingDispatcher(handlers)
+  dispatcher.onModuleInit()
+  return { calls: dispatcher.calls, outbox, processor: new OutboxProcessor(outbox, handlers) }
 }
 
 describe('Notifications through the outbox', () => {
@@ -47,9 +51,9 @@ describe('Notifications through the outbox', () => {
     await processor.drain()
 
     expect(calls).toEqual([
-      ['newLead', notice, 'event-1'],
-      ['leadAssigned', notice, 'pedro', 'event-2'],
-      ['taskAssigned', task, 'event-3'],
+      ['lead.created', notice, 'event-1'],
+      ['lead.owner_changed', { ...notice, ownerId: 'pedro' }, 'event-2'],
+      ['task.assigned', task, 'event-3'],
     ])
   })
 })

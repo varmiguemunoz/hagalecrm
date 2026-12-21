@@ -1,4 +1,10 @@
 import { Module } from '@nestjs/common'
+import { EmailChannel } from '@/core/notifications/channels/email.channel'
+import { InAppChannel } from '@/core/notifications/channels/in-app.channel'
+import { WhatsappChannel } from '@/core/notifications/channels/whatsapp.channel'
+import { NotificationAudience } from '@/core/notifications/notification-audience'
+import { NotificationDispatcher } from '@/core/notifications/notification.dispatcher'
+import { NotificationInbox } from '@/core/notifications/notification-inbox'
 import { MongooseModule } from '@nestjs/mongoose'
 import { ActivityStoreModule } from '@/modules/activities/activity-store.module'
 import { AuthModule } from '@/modules/auth/auth.module'
@@ -13,13 +19,12 @@ import { CrmGuaranteesService } from '@/modules/notifications/services/crm-guara
 import { DueTasksService } from '@/modules/notifications/services/due-tasks.service'
 import { LeadDetailsService } from '@/modules/notifications/services/lead-details.service'
 import { NewLeadWhatsappService } from '@/modules/notifications/services/new-lead-whatsapp.service'
-import { NotificationDeliveryService } from '@/modules/notifications/services/notification-delivery.service'
+import { NoticeRecipientsService } from '@/modules/notifications/services/notice-recipients.service'
+import { NotificationAudienceService } from '@/modules/notifications/services/notification-audience.service'
 import { NotificationDirectoryService } from '@/modules/notifications/services/notification-directory.service'
-import { NotificationEventsService } from '@/modules/notifications/services/notification-events.service'
-import { NotificationMailerService } from '@/modules/notifications/services/notification-mailer.service'
+import { NotificationInboxService } from '@/modules/notifications/services/notification-inbox.service'
 import { NotificationSettingsService } from '@/modules/notifications/services/notification-settings.service'
 import { NotificationsService } from '@/modules/notifications/services/notifications.service'
-import { ReportMailerService } from '@/modules/notifications/services/report-mailer.service'
 import { WeeklyReportService } from '@/modules/notifications/services/weekly-report.service'
 import { NotificationEventsSubscriber } from '@/modules/notifications/subscribers/notification-events.subscriber'
 import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
@@ -42,10 +47,13 @@ import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
     NotificationDirectoryService,
     CrmGuaranteesService,
     LeadDetailsService,
-    NotificationMailerService,
-    ReportMailerService,
-    NotificationDeliveryService,
-    NotificationEventsService,
+    NoticeRecipientsService,
+    { provide: NotificationAudience, useClass: NotificationAudienceService },
+    { provide: NotificationInbox, useClass: NotificationInboxService },
+    InAppChannel,
+    EmailChannel,
+    WhatsappChannel,
+    NotificationDispatcher,
     NotificationsService,
     NotificationSettingsService,
     NewLeadWhatsappService,

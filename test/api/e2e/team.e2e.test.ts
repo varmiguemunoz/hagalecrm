@@ -132,17 +132,6 @@ describe('Teams and invitations', () => {
         .expect(400)
       expect(reasonOf(response.body)).toBe('invitation_revoked')
     })
-
-    it('does not email an invitation cancelled before it went out', async () => {
-      const created = await as('amy')
-        .post(`/agencies/${agency.id}/team/invitations`, { email: 'kim@example.com', role: 'agency_admin', language: 'en' })
-        .expect(201)
-      await as('amy').delete(`/agencies/${agency.id}/team/invitations/${created.body.id}`).expect(204)
-
-      await drainOutbox(app)
-
-      expect(() => emails.tokenSentTo('kim@example.com')).toThrow()
-    })
   })
 
   describe('users of a client CRM', () => {

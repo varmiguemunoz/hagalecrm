@@ -1,12 +1,30 @@
-import type { Email } from '@/core/email/email-sender'
+import type { EmailContent } from '@/core/email/email-sender'
 import { renderEmailHtml, renderPart } from '@/core/email/email-templates'
-import type { WeeklyReport } from '@/modules/notifications/types/notification.types'
 
 const LANGUAGE = 'es'
 const REPORT_FOOTER = 'Este reporte llega cada lunes. Un Admin del CRM puede cambiar quién lo recibe.'
 const DATE = new Intl.DateTimeFormat('es', { dateStyle: 'medium', timeZone: 'America/Bogota' })
 
-function reportRows({ week, month, guaranteedLeadsPerMonth }: WeeklyReport) {
+interface ReportNumbers {
+  received: number
+  delivered: number
+  contacted: number
+  qualified: number
+  won: number
+  pending: number
+}
+
+interface WeeklyReportData {
+  crmName: string
+  from: Date | string
+  to: Date | string
+  week: ReportNumbers
+  month: ReportNumbers
+  guaranteedLeadsPerMonth: number | null
+  link: string
+}
+
+function reportRows({ week, month, guaranteedLeadsPerMonth }: WeeklyReportData) {
   const guarantee =
     guaranteedLeadsPerMonth === null ? [] : [['Entregados este mes / garantizados', `${month.delivered} / ${guaranteedLeadsPerMonth}`]]
   return [
@@ -20,14 +38,13 @@ function reportRows({ week, month, guaranteedLeadsPerMonth }: WeeklyReport) {
   ]
 }
 
-function weeklyReportEmail(report: WeeklyReport, to: string, frontendUrl: string): Email {
-  const subject = `Reporte semanal de ${report.crmName}`
-  const intro = `Así le fue a ${report.crmName} esta semana (${DATE.format(report.from)} – ${DATE.format(report.to)}).`
+function weeklyReportEmail(report: WeeklyReportData): EmailContent {
+  const { crmName, link } = report
+  const subject = `Reporte semanal de ${crmName}`
+  const intro = `Así le fue a ${crmName} esta semana (${DATE.format(new Date(report.from))} – ${DATE.format(new Date(report.to))}).`
   const rows = reportRows(report)
-  const link = `${frontendUrl}/crm/${report.crmId}`
   const rowsHtml = rows.map(([label = '', value = '']) => renderPart('stat-row', { label, value })).join('')
   return {
-    to,
     subject,
     html: renderEmailHtml(
       'weekly-report',
@@ -38,4 +55,4 @@ function weeklyReportEmail(report: WeeklyReport, to: string, frontendUrl: string
   }
 }
 
-export { weeklyReportEmail }
+export { type WeeklyReportData, weeklyReportEmail }

@@ -1,17 +1,8 @@
 import { fakeObjectId } from '@test/support/fake-object-id'
-import { InMemoryOutbox } from '@test/support/in-memory-outbox'
 import { NotificationRepository } from '@/modules/notifications/repositories/notification.repository'
 import { NotificationSettingsRepository } from '@/modules/notifications/repositories/notification-settings.repository'
 import { NotificationDirectoryService } from '@/modules/notifications/services/notification-directory.service'
-import { NotificationMailerService } from '@/modules/notifications/services/notification-mailer.service'
-import { ReportMailerService } from '@/modules/notifications/services/report-mailer.service'
-import type {
-  NewNotification,
-  Notification,
-  NotificationSettings,
-  Recipient,
-  WeeklyReport,
-} from '@/modules/notifications/types/notification.types'
+import type { NewNotification, Notification, NotificationSettings } from '@/modules/notifications/types/notification.types'
 
 function sameNotice(item: Notification & { sourceId?: string }, notification: NewNotification) {
   return item.userId === notification.userId && item.sourceId === notification.sourceId && item.type === notification.type
@@ -109,31 +100,5 @@ export class FakeNotificationDirectory extends NotificationDirectoryService {
 
   override async activeCrmIds() {
     return [this.crmId]
-  }
-}
-
-export class RecordingNotificationMailer extends NotificationMailerService {
-  readonly sent: { to: string | null; notification: Notification }[] = []
-
-  constructor() {
-    super(null as never)
-  }
-
-  override async send(notification: Notification, recipient: Recipient) {
-    this.sent.push({ to: recipient.email, notification })
-  }
-}
-
-export class RecordingWhatsappQueue extends InMemoryOutbox {}
-
-export class RecordingReportMailer extends ReportMailerService {
-  readonly reports: { to: string | null; report: WeeklyReport }[] = []
-
-  constructor() {
-    super(null as never)
-  }
-
-  override async sendWeeklyReport(report: WeeklyReport, recipient: Recipient) {
-    this.reports.push({ to: recipient.email, report })
   }
 }
