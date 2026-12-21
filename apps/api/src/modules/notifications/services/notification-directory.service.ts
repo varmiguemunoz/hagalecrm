@@ -19,6 +19,10 @@ class NotificationDirectoryService {
     return defaultRecipientIds(await this.members.list(crmId))
   }
 
+  crmMembers(crmId: string) {
+    return this.members.list(crmId)
+  }
+
   async crmMemberIds(crmId: string) {
     const members = await this.members.list(crmId)
     return members.map((member) => member.userId)

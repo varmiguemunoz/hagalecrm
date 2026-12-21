@@ -14,6 +14,6 @@ export { MyWorkspacesService } from '@/modules/workspaces/services/my-workspaces
 export type { CrmAgreement, CrmAgreementTerms, CrmWithAgreement } from '@/modules/workspaces/types/crm-agreement.types'
 export type { AgencyRole, CrmRole, MemberSince, Membership, Role } from '@/modules/workspaces/types/membership.types'
 export type { NewOrganization, Organization, OrganizationStatus, OrganizationType } from '@/modules/workspaces/types/organization.types'
-export type { WorkspaceMember } from '@/modules/workspaces/types/workspace-member.types'
+export type { MemberSource, WorkspaceMember } from '@/modules/workspaces/types/workspace-member.types'
 export type { AgencyRequestAccess, CrmRequestAccess, WorkspaceRequestAccess } from '@/modules/workspaces/types/workspace-request.types'
 export type { WorkspaceRef } from '@/modules/workspaces/types/workspace-ref.types'

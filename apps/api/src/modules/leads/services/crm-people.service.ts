@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common'
 import { UserRepository } from '@/modules/auth'
 import { unknownOwner } from '@/modules/leads/errors/lead.errors'
-import { WorkspaceMembersRepository } from '@/modules/workspaces'
+import { type MemberSource, WorkspaceMembersRepository } from '@/modules/workspaces'
 
 interface CrmPerson {
   userId: string
   name: string | null
   email: string | null
+  source: MemberSource
 }
 
 @Injectable()
@@ -20,9 +21,9 @@ class CrmPeopleService {
     const members = await this.members.list(crmId)
     const users = await this.users.findByIds(members.map((member) => member.userId))
 
-    return members.map(({ userId }) => {
+    return members.map(({ userId, source }) => {
       const user = users.find((candidate) => candidate.id === userId)
-      return { userId, name: user?.name ?? null, email: user?.email ?? null }
+      return { userId, name: user?.name ?? null, email: user?.email ?? null, source }
     })
   }
 

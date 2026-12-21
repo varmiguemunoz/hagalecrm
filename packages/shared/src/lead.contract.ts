@@ -117,14 +117,18 @@ export const boardSchema = z.object({ columns: z.array(boardColumnSchema) })
 
 export const UNASSIGNED_OWNER = 'unassigned'
 
+export const crmPersonSourceSchema = z.enum(['direct', 'agency'])
+
 export const crmPersonSchema = z.object({
   userId: z.string(),
   name: z.string().nullable(),
   email: z.string().nullable(),
+  source: crmPersonSourceSchema,
 })
 
 export const crmPeopleSchema = z.object({ people: z.array(crmPersonSchema) })
 
+export type CrmPersonSource = z.infer<typeof crmPersonSourceSchema>
 export type LeadOrigin = z.infer<typeof leadOriginSchema>
 export type LeadStatus = z.infer<typeof leadStatusSchema>
 export type DiscardCategory = z.infer<typeof discardCategorySchema>

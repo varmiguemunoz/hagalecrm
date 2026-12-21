@@ -22,10 +22,13 @@ import { InMemoryWhatsappSender } from '@test/support/in-memory-whatsapp'
 
 const CRM = 'crm_1'
 
-function setUp() {
+type Roles = ConstructorParameters<typeof FakeNotificationDirectory>[1]
+const CRM_TEAM: Roles = { marta: 'admin', pedro: 'seller', luis: 'seller' }
+
+function setUp(agencyPeople: Roles = {}, crmTeam: Roles = CRM_TEAM) {
   const notifications = new InMemoryNotificationRepository()
   const settings = new InMemoryNotificationSettings()
-  const directory = new FakeNotificationDirectory(CRM, { marta: 'admin', pedro: 'seller', luis: 'seller' })
+  const directory = new FakeNotificationDirectory(CRM, { ...crmTeam, ...agencyPeople })
   const emails = new InMemoryEmailSender()
   const audience = new NotificationAudienceService(new NoticeRecipientsService(directory, null as never), settings, directory)
   const inbox = new NotificationInboxService(notifications)
@@ -37,15 +40,17 @@ function setUp() {
 const lead = { crmId: CRM, leadId: 'lead_1', leadName: 'Valentina', actorId: 'pedro' }
 
 describe('NotificationDispatcher', () => {
-  it('tells the admins about a new lead, in the app and by email', async () => {
+  it('tells every member of the CRM about a new lead, in the app and by email', async () => {
     const { dispatcher, notifications, emails } = setUp()
 
     await dispatcher.dispatch('lead.created', { ...lead, actorId: 'system' })
 
     expect(notifications.items).toMatchObject([
       { userId: 'marta', type: 'new_lead', params: { leadName: 'Valentina', crmName: 'Clínica' } },
+      { userId: 'pedro', type: 'new_lead' },
+      { userId: 'luis', type: 'new_lead' },
     ])
-    expect(emails.sent.map((email) => email.to)).toEqual(['marta@example.com'])
+    expect(emails.sent.map((email) => email.to)).toEqual(['marta@example.com', 'pedro@example.com', 'luis@example.com'])
   })
 
   it('creates the notice only once when the same event runs again', async () => {
@@ -54,16 +59,32 @@ describe('NotificationDispatcher', () => {
     await dispatcher.dispatch('lead.created', { ...lead, actorId: 'system' }, 'event-1')
     await dispatcher.dispatch('lead.created', { ...lead, actorId: 'system' }, 'event-1')
 
-    expect(notifications.items.map((notification) => notification.userId)).toEqual(['marta'])
+    expect(notifications.items.map((notification) => notification.userId)).toEqual(['marta', 'pedro', 'luis'])
   })
 
-  it('uses the chosen recipients and never notifies the person who acted', async () => {
-    const { dispatcher, notifications, settings } = setUp()
-    await settings.save({ crmId: CRM, newLeadRecipients: ['pedro', 'luis'], weeklyReportRecipients: null })
+  it('adds the chosen agency people to the CRM team and never notifies the person who acted', async () => {
+    const { dispatcher, notifications, settings } = setUp({ ana: 'agency_admin', amy: 'agency_admin' })
+    await settings.save({ crmId: CRM, newLeadRecipients: ['amy'], weeklyReportRecipients: null })
 
     await dispatcher.dispatch('lead.created', lead)
 
-    expect(notifications.items.map((notification) => notification.userId)).toEqual(['luis'])
+    expect(notifications.items.map((notification) => notification.userId)).toEqual(['marta', 'luis', 'amy'])
+  })
+
+  it('keeps the agency people out unless they are chosen', async () => {
+    const { dispatcher, notifications } = setUp({ ana: 'agency_admin' })
+
+    await dispatcher.dispatch('lead.created', lead)
+
+    expect(notifications.items.map((notification) => notification.userId)).toEqual(['marta', 'luis'])
+  })
+
+  it('tells the agency people while the CRM has no team of its own', async () => {
+    const { dispatcher, notifications } = setUp({}, { ana: 'agency_admin', amy: 'agency_admin' })
+
+    await dispatcher.dispatch('lead.created', { ...lead, actorId: 'system' })
+
+    expect(notifications.items.map((notification) => notification.userId)).toEqual(['ana', 'amy'])
   })
 
   it('ignores people who are no longer in the CRM', async () => {

@@ -4,9 +4,9 @@ import { personOptions } from '@/modules/workspaces/lib/person-options'
 describe('person options', () => {
   it('labels each person with their name, then their email, then their id', () => {
     const people = [
-      { userId: 'ana', name: 'Ana Ruiz', email: 'ana@example.com' },
-      { userId: 'luis', name: null, email: 'luis@example.com' },
-      { userId: 'sam', name: null, email: null },
+      { userId: 'ana', name: 'Ana Ruiz', email: 'ana@example.com', source: 'direct' as const },
+      { userId: 'luis', name: null, email: 'luis@example.com', source: 'direct' as const },
+      { userId: 'sam', name: null, email: null, source: 'agency' as const },
     ]
 
     expect(personOptions(people)).toEqual([

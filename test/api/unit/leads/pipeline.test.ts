@@ -25,7 +25,7 @@ async function setUp() {
     { crmId: CRM, name: 'Perdido', order: 5, category: 'lost' },
   ])
   const auditLog = new InMemoryAuditLog()
-  const people = new FixedCrmPeople([{ userId: 'sam', name: 'Sam', email: null }])
+  const people = new FixedCrmPeople([{ userId: 'sam', name: 'Sam', email: null, source: 'direct' }])
   const timeline = new InMemoryActivityRepository()
   const history = new LeadHistory(auditLog, timeline, new InMemoryOutbox())
   const leadsService = new LeadsService(leads, stageRepository, people, history, immediateUnitOfWork)

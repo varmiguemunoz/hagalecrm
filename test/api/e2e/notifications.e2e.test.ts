@@ -56,7 +56,7 @@ describe('Notifications', () => {
     await closeTestApp(app)
   })
 
-  it('tells the admins when a lead arrives from a form, in the app and by email', async () => {
+  it('tells the whole CRM team when a lead arrives from a form, in the app and by email', async () => {
     const key = webhookKeySchema.parse((await as('marta').post(`/crms/${crm.id}/integrations/webhook/key`).expect(201)).body).key
     const response = await request(app.getHttpServer())
       .post(`/intake/${key}`)
@@ -68,8 +68,10 @@ describe('Notifications', () => {
     const [notification] = (await notificationsOf('marta')).items
     expect(notification).toMatchObject({ type: 'new_lead', crmId: crm.id, link: `/crm/${crm.id}/leads/${leadId}` })
     expect(notification?.params).toMatchObject({ leadName: 'Valentina', crmName: 'Clínica Sonrisa' })
-    expect(emails.sent.at(-1)).toMatchObject({ to: 'marta@example.com', subject: 'Nuevo lead en Clínica Sonrisa: Valentina' })
-    expect(await unreadOf('pedro')).toBe(0)
+    expect(emails.sent.map((email) => email.to).sort()).toEqual(['luis@example.com', 'marta@example.com', 'pedro@example.com'])
+    expect(emails.sent.at(-1)).toMatchObject({ subject: 'Nuevo lead en Clínica Sonrisa: Valentina' })
+    expect(await unreadOf('pedro')).toBe(1)
+    expect(await unreadOf('luis')).toBe(1)
   })
 
   it('tells the new owner when a lead is assigned to them', async () => {
@@ -89,7 +91,11 @@ describe('Notifications', () => {
     const reminded = await app.get(DueTasksService).notify(new Date())
     const remindedAgain = await app.get(DueTasksService).notify(new Date())
 
-    expect((await notificationsOf('luis')).items.map((notification) => notification.type)).toEqual(['task_due', 'task_assigned'])
+    expect((await notificationsOf('luis')).items.map((notification) => notification.type)).toEqual([
+      'task_due',
+      'task_assigned',
+      'new_lead',
+    ])
     expect(reminded).toBe(1)
     expect(remindedAgain).toBe(0)
   })
@@ -97,29 +103,33 @@ describe('Notifications', () => {
   it('marks notifications as read', async () => {
     const [first] = (await notificationsOf('luis')).items
     await as('luis').post(`/notifications/${first?.id}/read`).expect(204)
-    expect(await unreadOf('luis')).toBe(1)
+    expect(await unreadOf('luis')).toBe(2)
 
     await as('luis').post('/notifications/read-all').expect(204)
     expect(await unreadOf('luis')).toBe(0)
   })
 
-  it('lets admins choose who hears about new leads', async () => {
-    await as('pedro')
-      .put(`/crms/${crm.id}/notification-settings`, { newLeadRecipients: ['pedro'], weeklyReportRecipients: null })
-      .expect(403)
-    const rejected = await as('marta').put(`/crms/${crm.id}/notification-settings`, {
+  it('keeps the CRM team out of the new-lead choice, since they always get it', async () => {
+    await as('pedro').put(`/crms/${crm.id}/notification-settings`, { newLeadRecipients: null, weeklyReportRecipients: null }).expect(403)
+    const stranger = await as('marta').put(`/crms/${crm.id}/notification-settings`, {
       newLeadRecipients: ['stranger'],
       weeklyReportRecipients: null,
     })
-    const saved = await as('marta').put(`/crms/${crm.id}/notification-settings`, {
+    const crmMember = await as('marta').put(`/crms/${crm.id}/notification-settings`, {
       newLeadRecipients: ['luis'],
+      weeklyReportRecipients: null,
+    })
+    const saved = await as('marta').put(`/crms/${crm.id}/notification-settings`, {
+      newLeadRecipients: null,
       weeklyReportRecipients: ['marta', 'pedro'],
     })
 
-    expect(rejected.status).toBe(400)
-    expect(apiErrorSchema.parse(rejected.body).message).toBeTruthy()
+    expect(stranger.status).toBe(400)
+    expect(apiErrorSchema.parse(stranger.body).message).toBeTruthy()
+    expect(crmMember.status).toBe(400)
+    expect(apiErrorSchema.parse(crmMember.body).reason).toBe('not_agency_person')
     expect(notificationSettingsSchema.parse(saved.body)).toEqual({
-      newLeadRecipients: ['luis'],
+      newLeadRecipients: null,
       weeklyReportRecipients: ['marta', 'pedro'],
     })
 

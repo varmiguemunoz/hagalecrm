@@ -4,7 +4,7 @@ import { LuSave } from 'react-icons/lu'
 import { toast } from 'sonner'
 import { RecipientsField } from '@/modules/notifications/components/RecipientsField'
 import { useSaveNotificationSettings } from '@/modules/notifications/hooks/notifications.mutations'
-import { isMissingPeople } from '@/modules/notifications/lib/recipients'
+import { agencyPeopleOf, chosenAgencyPeople, isMissingPeople } from '@/modules/notifications/lib/recipients'
 import { notificationsMessages } from '@/modules/notifications/messages'
 import { Button } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
@@ -18,7 +18,8 @@ interface NotificationSettingsFormProps {
 export function NotificationSettingsForm({ crmId, settings, people }: NotificationSettingsFormProps) {
   const t = useT(notificationsMessages)
   const saveSettings = useSaveNotificationSettings(crmId)
-  const [newLeadRecipients, setNewLeadRecipients] = useState(settings.newLeadRecipients)
+  const agencyPeople = agencyPeopleOf(people)
+  const [newLeadRecipients, setNewLeadRecipients] = useState(chosenAgencyPeople(settings.newLeadRecipients, people))
   const [weeklyReportRecipients, setWeeklyReportRecipients] = useState(settings.weeklyReportRecipients)
   const isIncomplete = isMissingPeople(newLeadRecipients) || isMissingPeople(weeklyReportRecipients)
 
@@ -36,16 +37,29 @@ export function NotificationSettingsForm({ crmId, settings, people }: Notificati
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-6">
-      <RecipientsField
-        legend={t('newLeadLegend')}
-        hint={t('newLeadHint')}
-        value={newLeadRecipients}
-        people={people}
-        onChange={setNewLeadRecipients}
-      />
+      {agencyPeople.length > 0 ? (
+        <RecipientsField
+          legend={t('newLeadLegend')}
+          hint={t('newLeadHint')}
+          defaultLabel={t('newLeadCrmTeam')}
+          defaultHint={t('newLeadCrmTeamHint')}
+          chosenLabel={t('newLeadAgencyPeople')}
+          value={newLeadRecipients}
+          people={agencyPeople}
+          onChange={setNewLeadRecipients}
+        />
+      ) : (
+        <div className="flex flex-col gap-2">
+          <h3 className="text-sm font-semibold">{t('newLeadLegend')}</h3>
+          <p className="text-sm text-muted">{t('newLeadHint')}</p>
+        </div>
+      )}
       <RecipientsField
         legend={t('weeklyReportLegend')}
         hint={t('weeklyReportHint')}
+        defaultLabel={t('defaultRecipients')}
+        defaultHint={t('defaultRecipientsHint')}
+        chosenLabel={t('chosenRecipients')}
         value={weeklyReportRecipients}
         people={people}
         onChange={setWeeklyReportRecipients}

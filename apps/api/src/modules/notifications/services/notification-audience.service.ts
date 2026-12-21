@@ -4,6 +4,7 @@ import { NotificationAudience } from '@/core/notifications/notification-audience
 import type { NotificationEvent, NotificationMessage } from '@/core/notifications/notification.types'
 import type { TaskNotice } from '@/modules/activities'
 import type { LeadNotice, LeadOwnerChange } from '@/modules/leads'
+import { newLeadRecipientIds } from '@/modules/notifications/helpers/new-lead-recipients.helper'
 import { leadLink, tasksLink } from '@/modules/notifications/helpers/notification-link.helper'
 import { NotificationSettingsRepository } from '@/modules/notifications/repositories/notification-settings.repository'
 import { NoticeRecipientsService } from '@/modules/notifications/services/notice-recipients.service'
@@ -46,7 +47,7 @@ class NotificationAudienceService extends NotificationAudience {
 
   private async newLead({ crmId, leadId, leadName, actorId }: LeadNotice) {
     const { newLeadRecipients } = await this.settings.get(crmId)
-    const userIds = newLeadRecipients ?? (await this.directory.defaultRecipientIds(crmId))
+    const userIds = newLeadRecipientIds(await this.directory.crmMembers(crmId), newLeadRecipients)
     const notice: Notice = { crmId, userIds, exceptUserId: actorId, type: 'new_lead', params: { leadName }, link: leadLink(crmId, leadId) }
     return this.notices.withLead(await this.notices.messagesFor(notice), crmId, leadId)
   }

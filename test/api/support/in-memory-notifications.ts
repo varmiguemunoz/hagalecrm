@@ -1,3 +1,4 @@
+import type { WorkspaceMember } from '@/modules/workspaces'
 import { fakeObjectId } from '@test/support/fake-object-id'
 import { NotificationRepository } from '@/modules/notifications/repositories/notification.repository'
 import { NotificationSettingsRepository } from '@/modules/notifications/repositories/notification-settings.repository'
@@ -73,7 +74,7 @@ export class InMemoryNotificationSettings extends NotificationSettingsRepository
 export class FakeNotificationDirectory extends NotificationDirectoryService {
   constructor(
     private readonly crmId: string,
-    private readonly roles: Record<string, 'admin' | 'seller'>,
+    private readonly roles: Record<string, 'admin' | 'seller' | 'agency_admin'>,
   ) {
     super(null as never, null as never, null as never)
   }
@@ -84,6 +85,13 @@ export class FakeNotificationDirectory extends NotificationDirectoryService {
 
   override async defaultRecipientIds() {
     return Object.keys(this.roles).filter((userId) => this.roles[userId] === 'admin')
+  }
+
+  override async crmMembers() {
+    return Object.entries(this.roles).map(([userId, role]): WorkspaceMember => {
+      const source = role === 'agency_admin' ? 'agency' : 'direct'
+      return { userId, organizationId: this.crmId, role, joinedAt: new Date(0), source }
+    })
   }
 
   override async crmMemberIds() {
