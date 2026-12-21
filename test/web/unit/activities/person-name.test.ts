@@ -3,8 +3,8 @@ import { personName } from '@/modules/activities/lib/person-name'
 
 describe('person name', () => {
   const people = [
-    { userId: 'ana', name: 'Ana Ruiz', email: 'ana@example.com' },
-    { userId: 'luis', name: null, email: 'luis@example.com' },
+    { userId: 'ana', name: 'Ana Ruiz', email: 'ana@example.com', source: 'direct' as const, hasPhone: false },
+    { userId: 'luis', name: null, email: 'luis@example.com', source: 'direct' as const, hasPhone: false },
   ]
 
   it('uses the name, then the email, then the fallback', () => {
