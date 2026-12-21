@@ -33,6 +33,10 @@ class NotificationRepository {
     return documents.map(toNotification)
   }
 
+  async deleteAllWithLink(crmId: string, link: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId), link })
+  }
+
   async list(userId: string, { cursor, limit }: NotificationPage) {
     const filter: QueryFilter<NotificationDocument> = { userId }
     if (cursor && isObjectId(cursor)) filter._id = { $lt: toObjectId(cursor) }

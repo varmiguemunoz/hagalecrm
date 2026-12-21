@@ -71,6 +71,22 @@ describe('NotificationDispatcher', () => {
     expect(notifications.items.map((notification) => notification.userId)).toEqual(['marta', 'luis', 'amy'])
   })
 
+  it('tells nobody about a lead, its owner or its tasks once the lead was deleted', async () => {
+    const { dispatcher, notifications, directory, emails } = setUp()
+    directory.deletedLeadIds.add('lead_1')
+
+    await dispatcher.dispatch('lead.created', lead, 'event-1')
+    await dispatcher.dispatch('lead.owner_changed', { ...lead, ownerId: 'luis' }, 'event-2')
+    await dispatcher.dispatch(
+      'task.assigned',
+      { crmId: CRM, leadId: 'lead_1', title: 'Llamar', assigneeId: 'luis', actorId: 'pedro' },
+      'event-3',
+    )
+
+    expect(notifications.items).toEqual([])
+    expect(emails.sent).toEqual([])
+  })
+
   it('keeps the agency people out unless they are chosen', async () => {
     const { dispatcher, notifications } = setUp({ ana: 'agency_admin' })
 

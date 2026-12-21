@@ -1,4 +1,4 @@
-import { apiErrorSchema, crmPeopleSchema, leadPageSchema, leadSchema, stageListSchema } from '@hagalecrm/shared'
+import { apiErrorSchema, crmPeopleSchema, leadPageSchema, leadSchema, stageListSchema, taskPageSchema } from '@hagalecrm/shared'
 import type { INestApplication } from '@nestjs/common'
 import { getModelToken } from '@nestjs/mongoose'
 import type { Model } from 'mongoose'
@@ -118,6 +118,33 @@ describe('Leads', () => {
   it('keeps the leads inside their CRM', async () => {
     await as('tom').get(`/crms/${crm.id}/leads`).expect(403)
     await as('tom').get(`/crms/${otherCrm.id}/leads/${leadId}`).expect(404)
+  })
+
+  it('deletes the tasks of a deleted lead and keeps the tasks of other leads', async () => {
+    const task = (title: string) => ({ type: 'task', title, body: null, dueAt: '2026-12-19T14:00:00.000Z', assigneeId: 'marta' })
+    const kept = leadSchema.parse(
+      (
+        await as('marta')
+          .post(`/crms/${crm.id}/leads`, { ...newLead, phone: '3009998877', email: null })
+          .expect(201)
+      ).body,
+    )
+    const doomed = leadSchema.parse(
+      (
+        await as('marta')
+          .post(`/crms/${crm.id}/leads`, { ...newLead, phone: '3007776655', email: null })
+          .expect(201)
+      ).body,
+    )
+    await as('marta').post(`/crms/${crm.id}/leads/${kept.id}/activities`, task('Llamar')).expect(201)
+    await as('marta').post(`/crms/${crm.id}/leads/${doomed.id}/activities`, task('Revisar contrato')).expect(201)
+    await as('marta').post(`/crms/${crm.id}/leads/${doomed.id}/discard`, { category: 'spam', reason: null }).expect(200)
+
+    await as('marta').delete(`/crms/${crm.id}/leads/${doomed.id}`).expect(204)
+
+    const pending = taskPageSchema.parse((await as('marta').get(`/crms/${crm.id}/tasks?assignee=all`).expect(200)).body)
+    expect(pending.items.map((item) => [item.leadId, item.title])).toEqual([[kept.id, 'Llamar']])
+    expect(pending.total).toBe(1)
   })
 
   it('lets only admins delete, and only discarded leads', async () => {

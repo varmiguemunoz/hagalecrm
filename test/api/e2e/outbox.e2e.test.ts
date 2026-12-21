@@ -1,4 +1,4 @@
-import { notificationPageSchema } from '@hagalecrm/shared'
+import { leadSchema, notificationPageSchema } from '@hagalecrm/shared'
 import type { INestApplication } from '@nestjs/common'
 import { getModelToken } from '@nestjs/mongoose'
 import type { Model } from 'mongoose'
@@ -84,7 +84,10 @@ describe('Outbox', () => {
   })
 
   it('creates each notice once when an event runs twice', async () => {
-    const notice = { crmId: crm.id, leadId: '665f1a2b3c4d5e6f7a8b9c01', leadName: 'Doble', actorId: 'pedro' }
+    const created = await as('pedro')
+      .post(`/crms/${crm.id}/leads`, { ...newLead, name: 'Doble', phone: '3005550101', email: null })
+      .expect(201)
+    const notice = { crmId: crm.id, leadId: leadSchema.parse(created.body).id, leadName: 'Doble', actorId: 'pedro' }
     const handle = app.get(OutboxHandlers).find('lead.created')
     const notifications = app.get<Model<{ sourceId: string }>>(getModelToken(NOTIFICATION_MODEL))
 

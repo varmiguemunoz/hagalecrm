@@ -1,6 +1,7 @@
 const LEAD_EVENTS = {
   created: 'lead.created',
   ownerChanged: 'lead.owner_changed',
+  deleted: 'lead.deleted',
 } as const
 
 interface LeadNotice {
@@ -14,4 +15,9 @@ interface LeadOwnerChange extends LeadNotice {
   ownerId: string
 }
 
-export { LEAD_EVENTS, type LeadNotice, type LeadOwnerChange }
+interface DeletedLead {
+  crmId: string
+  leadId: string
+}
+
+export { LEAD_EVENTS, type DeletedLead, type LeadNotice, type LeadOwnerChange }

@@ -39,6 +39,10 @@ class ActivityRepository {
     await this.model.deleteOne({ crmId: toObjectId(crmId), _id: toObjectId(activityId) })
   }
 
+  async deleteAllOfLead(crmId: string, leadId: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId), leadId: toObjectId(leadId) })
+  }
+
   async timeline(crmId: string, leadIds: string[] | 'all', { cursor, limit }: TimelinePage) {
     const filter: QueryFilter<ActivityDocument> = { crmId: toObjectId(crmId) }
     if (leadIds !== 'all') filter.leadId = { $in: leadIds.map(toObjectId) }

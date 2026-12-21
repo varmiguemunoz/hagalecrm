@@ -33,6 +33,10 @@ export class InMemoryActivityRepository extends ActivityRepository {
     this.activities = this.activities.filter((activity) => !(activity.crmId === crmId && activity.id === activityId))
   }
 
+  override async deleteAllOfLead(crmId: string, leadId: string) {
+    this.activities = this.activities.filter((activity) => !(activity.crmId === crmId && activity.leadId === leadId))
+  }
+
   override async timeline(crmId: string, leadIds: string[] | 'all', { limit }: TimelinePage) {
     const isIncluded = (leadId: string) => leadIds === 'all' || leadIds.includes(leadId)
     const items = this.activities.filter((activity) => activity.crmId === crmId && isIncluded(activity.leadId)).reverse()

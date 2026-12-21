@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { UnitOfWork } from '@/core/database/unit-of-work'
+import { ActivityRepository } from '@/modules/activities'
 import { LeadHistory } from '@/modules/leads/services/lead-history.service'
 import { LeadRepository } from '@/modules/leads/repositories/lead.repository'
 import type { DiscardCategory } from '@/modules/leads/types/lead.types'
@@ -27,6 +28,7 @@ class LeadStatusService {
     private readonly leads: LeadRepository,
     private readonly stages: StageRepository,
     private readonly history: LeadHistory,
+    private readonly activities: ActivityRepository,
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
@@ -69,7 +71,8 @@ class LeadStatusService {
       const lead = await this.leads.getById(crmId, leadId)
       lead.assertCanBeDeleted()
 
-      await this.leads.delete(lead, actorId)
+      await this.leads.delete(lead)
+      await this.activities.deleteAllOfLead(crmId, leadId)
       await this.history.deleted(lead, actorId)
     })
   }

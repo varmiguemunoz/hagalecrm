@@ -12,6 +12,7 @@ import { IntakeLeadsService } from '@/modules/intake/services/intake-leads.servi
 import { LeadImportService } from '@/modules/intake/services/lead-import.service'
 import { LeadIntakeService } from '@/modules/intake/services/lead-intake.service'
 import { WebhookIntegrationService } from '@/modules/intake/services/webhook-integration.service'
+import { IntakeLeadEventsSubscriber } from '@/modules/intake/subscribers/intake-lead-events.subscriber'
 import { LeadsModule } from '@/modules/leads/leads.module'
 import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
 
@@ -34,6 +35,7 @@ import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
     LeadImportService,
     IntakeEventsService,
     WebhookIntegrationService,
+    IntakeLeadEventsSubscriber,
   ],
   exports: [IntakeEventRepository, IntegrationRepository],
 })

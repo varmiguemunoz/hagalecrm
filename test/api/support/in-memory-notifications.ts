@@ -76,7 +76,13 @@ export class FakeNotificationDirectory extends NotificationDirectoryService {
     private readonly crmId: string,
     private readonly roles: Record<string, 'admin' | 'seller' | 'agency_admin'>,
   ) {
-    super(null as never, null as never, null as never)
+    super(null as never, null as never, null as never, null as never)
+  }
+
+  readonly deletedLeadIds = new Set<string>()
+
+  override async leadExists(_crmId: string, leadId: string) {
+    return !this.deletedLeadIds.has(leadId)
   }
 
   override async crmName() {

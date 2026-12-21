@@ -52,6 +52,7 @@ class LeadHistory {
 
   async deleted(lead: Lead, actorId: string) {
     await this.audit(lead, actorId, 'lead.deleted', null)
+    await this.outbox.add(LEAD_EVENTS.deleted, { crmId: lead.crmId, leadId: lead.id })
   }
 
   async duplicateReceived(lead: { crmId: string; id: string }, actorId: string, data: ActivityData) {

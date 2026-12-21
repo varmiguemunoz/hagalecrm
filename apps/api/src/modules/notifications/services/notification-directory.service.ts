@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common'
 import { UserRepository } from '@/modules/auth'
+import { LeadRepository } from '@/modules/leads'
 import { defaultRecipientIds } from '@/modules/notifications/helpers/default-recipients.helper'
 import { OrganizationRepository, WorkspaceMembersRepository } from '@/modules/workspaces'
 
@@ -9,7 +10,12 @@ class NotificationDirectoryService {
     private readonly organizations: OrganizationRepository,
     private readonly members: WorkspaceMembersRepository,
     private readonly users: UserRepository,
+    private readonly leads: LeadRepository,
   ) {}
+
+  async leadExists(crmId: string, leadId: string) {
+    return (await this.leads.findById(crmId, leadId)) !== null
+  }
 
   async crmName(crmId: string) {
     return (await this.organizations.findById(crmId))?.name ?? ''

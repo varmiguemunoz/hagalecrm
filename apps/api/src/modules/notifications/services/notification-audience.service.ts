@@ -27,16 +27,24 @@ class NotificationAudienceService extends NotificationAudience {
       case 'invitation.sent':
         return Promise.resolve(this.invitation(payload as InvitationMessage, sourceId))
       case 'lead.created':
-        return this.newLead(payload as LeadNotice)
+        return this.whileLeadExists(payload as LeadNotice, (notice) => this.newLead(notice))
       case 'lead.owner_changed':
-        return this.leadAssigned(payload as LeadOwnerChange)
+        return this.whileLeadExists(payload as LeadOwnerChange, (change) => this.leadAssigned(change))
       case 'task.assigned':
-        return this.taskAssigned(payload as TaskNotice)
+        return this.whileLeadExists(payload as TaskNotice, (task) => this.taskAssigned(task))
       case 'task.due':
         return this.taskDue(payload as DueTask)
       case 'report.weekly':
         return this.weeklyReport(payload as WeeklyReport)
     }
+  }
+
+  private async whileLeadExists<Payload extends { crmId: string; leadId: string }>(
+    payload: Payload,
+    messagesOf: (payload: Payload) => Promise<NotificationMessage[]>,
+  ) {
+    if (!(await this.directory.leadExists(payload.crmId, payload.leadId))) return []
+    return messagesOf(payload)
   }
 
   private invitation(invitation: InvitationMessage, sourceId?: string): NotificationMessage[] {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { NewActivity } from '@/modules/activities'
 import { LEAD_EVENTS } from '@/modules/leads/events/lead.events'
 import { normalizePhone, phoneKeyOf } from '@/modules/leads/helpers/contact.helper'
 import { LeadHistory } from '@/modules/leads/services/lead-history.service'
@@ -33,8 +34,13 @@ async function setUp() {
     timeline,
     noticesOf: (type: string) => outbox.events.filter((event) => event.type === type).map((event) => event.payload),
     leads: new LeadsService(leadRepository, stages, people, history, immediateUnitOfWork),
-    leadStatus: new LeadStatusService(leadRepository, stages, history, immediateUnitOfWork),
+    leadStatus: new LeadStatusService(leadRepository, stages, history, timeline, immediateUnitOfWork),
   }
+}
+
+function taskOf(leadId: string, title: string): NewActivity {
+  const task = { type: 'task' as const, event: null, title, body: null, data: {}, assigneeId: 'sam', completedAt: null }
+  return { ...task, crmId: CRM, leadId, dueAt: new Date('2026-12-19T14:00:00.000Z'), actorId: 'sam' }
 }
 
 describe('phone normalization', () => {
@@ -139,6 +145,29 @@ describe('Changing a lead', () => {
 
     expect(discarded).toMatchObject({ status: 'discarded', discard: { category: 'spam', reason: 'Bot' } })
     expect(restored).toMatchObject({ status: 'open', discard: null })
+  })
+
+  it('deletes all the activity of the deleted lead only and announces it', async () => {
+    const { leads, leadStatus, timeline, noticesOf } = await setUp()
+    const doomed = await leads.create({ crmId: CRM, actorId: 'sam', origin: 'manual', fields: leadFields() })
+    const kept = await leads.create({
+      crmId: CRM,
+      actorId: 'sam',
+      origin: 'manual',
+      fields: leadFields({ phone: '+573009998877', email: 'kept@example.com' }),
+    })
+    await timeline.create(taskOf(doomed.id, 'Revisar contrato'))
+    await timeline.create(taskOf(kept.id, 'Llamar'))
+    const action = { crmId: CRM, leadId: doomed.id, actorId: 'sam' }
+
+    await leadStatus.discard({ ...action, category: 'spam', reason: null })
+    await leadStatus.delete(action)
+
+    const { items: doomedActivity } = await timeline.timeline(CRM, [doomed.id], { limit: 50 })
+    const { items: tasks } = await timeline.tasks(CRM, { status: 'pending', page: 1, pageSize: 15 })
+    expect(doomedActivity).toEqual([])
+    expect(tasks.map((item) => [item.leadId, item.title])).toEqual([[kept.id, 'Llamar']])
+    expect(noticesOf(LEAD_EVENTS.deleted)).toEqual([{ crmId: CRM, leadId: doomed.id }])
   })
 
   it('only deletes discarded leads', async () => {

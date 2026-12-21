@@ -14,6 +14,10 @@ class IntakeEventRepository {
     await this.model.create({ ...event, crmId: toObjectId(event.crmId), leadId: event.leadId ? toObjectId(event.leadId) : null })
   }
 
+  async deleteAllOfLead(crmId: string, leadId: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId), leadId: toObjectId(leadId) })
+  }
+
   async list(crmId: string, { status, page, pageSize }: IntakeEventFilter) {
     const filter: QueryFilter<IntakeEventDocument> = { crmId: toObjectId(crmId) }
     if (status) filter.status = status

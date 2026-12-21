@@ -114,6 +114,23 @@ describe('Outbox relay', () => {
     expect(queued).toEqual(['event-1', 'event-1'])
   })
 
+  it('runs every handler of the event, even after one of them fails, and retries the event', async () => {
+    const outbox = new InMemoryOutbox()
+    const handlers = new OutboxHandlers()
+    const ran: string[] = []
+    handlers.on('lead.deleted', async () => {
+      ran.push('notifications')
+      throw new Error('down')
+    })
+    handlers.on('lead.deleted', async () => void ran.push('intake'))
+    await outbox.add('lead.deleted', {})
+
+    await new OutboxProcessor(outbox, handlers, () => now).drain()
+
+    expect(ran).toEqual(['notifications', 'intake'])
+    expect(outbox.events[0]).toMatchObject({ status: 'pending', attempts: 1, lastError: 'down' })
+  })
+
   it('hands the event id to the handler so it can avoid repeating work', async () => {
     const outbox = new InMemoryOutbox()
     const handlers = new OutboxHandlers()

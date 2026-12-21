@@ -68,8 +68,8 @@ class LeadRepository {
     return this.findPage({ ...leadFilter(crmId, criteria), status: { $ne: 'discarded' } }, { updatedAt: -1, _id: -1 }, limit)
   }
 
-  async delete(lead: Lead, actorId: string): Promise<void> {
-    await this.model.updateOne(this.byId(lead.crmId, lead.id), { $set: { deletedAt: new Date(), deletedBy: actorId } })
+  async delete(lead: Lead): Promise<void> {
+    await this.model.deleteOne(this.byId(lead.crmId, lead.id))
   }
 
   async moveAllToStage(crmId: string, fromStageIds: string[], toStageId: string): Promise<void> {

@@ -39,7 +39,7 @@ async function setUp() {
     stageRepository,
     stageId,
     timeline,
-    leadStatus: new LeadStatusService(leads, stageRepository, history, immediateUnitOfWork),
+    leadStatus: new LeadStatusService(leads, stageRepository, history, timeline, immediateUnitOfWork),
     pipeline: new PipelineService(stageRepository, leads, auditLog, immediateUnitOfWork),
   }
 }

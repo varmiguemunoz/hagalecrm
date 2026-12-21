@@ -73,7 +73,7 @@ src/
 - `searchText` (name, company, email, phone digits) backs the search; `phoneKey` and `searchText` are recomputed on every update.
 - A lead's `status` follows the category of its stage (`won`, `lost`, otherwise `open`) unless it is discarded. `Lead.moveTo` sets `firstContactedAt` and `qualifiedAt` the first time a lead reaches those categories; `wonAt` and `lostAt` only while it stays there.
 - `PUT /stages` replaces the whole pipeline: leads of removed stages move to the first stage, and statuses are re-synced with the categories.
-- Deleting is soft (`deletedAt`), only for `crm:leads:delete` (admins) and only for discarded leads (`lead_not_discarded`). Discarding keeps the lead with a category and a reason.
+- Deleting is for good, only for `crm:leads:delete` (admins) and only for discarded leads (`lead_not_discarded`). In the same transaction it removes the lead and all its activity (notes, comments, calls, meetings, tasks, events) and publishes `lead.deleted`; on that event notifications deletes the in-app notices that link to the lead and intake deletes its `intake_events`. The audit log keeps `lead.deleted`. `lead.created`, `lead.owner_changed` and `task.assigned` events that run after the delete (a retry, a slow worker) notify nobody, so no notice comes back. Older leads deleted while it was soft still carry `deletedAt`, so reads keep filtering it. Discarding (archiving) keeps everything.
 
 ## Activities
 
@@ -129,7 +129,7 @@ module ──EventOutbox.add('lead.created', data)──▶ outbox ──▶ Not
 ## Outbox and worker
 
 - Side effects (emails, in-app notifications) never run inside a request. Services write an event with `EventOutbox.add(type, payload)` inside the same transaction (`outbox_events`).
-- Each event type has a handler registered with `OutboxHandlers.on(type, handler)` in `onModuleInit`: `NotificationDispatcher` registers every event of the registry; any other reaction goes in a `subscribers/*-events.subscriber.ts` of the module that reacts to it. Handlers must be idempotent: they receive the event id.
+- Handlers are registered with `OutboxHandlers.on(type, handler)` in `onModuleInit`: `NotificationDispatcher` registers every event of the registry; any other reaction goes in a `subscribers/*-events.subscriber.ts` of the module that reacts to it. An event may have several handlers (`lead.deleted` has two): all of them run even if one fails, and then the event fails and is retried whole, so every handler must be idempotent; they receive the event id.
 - The worker (`apps/worker`) relays due events to the BullMQ queue `outbox-events` every second and processes them with concurrency 5. A failed event retries after 30 s, 1, 2 and 4 min and stays `failed` after the 5th attempt with `lastError`. A lost job is queued again after 5 minutes. Done events drop their payload and expire after 30 days.
 - Scheduled jobs are BullMQ job schedulers on the `schedules` queue: due tasks every 5 minutes and the weekly report on Monday 8:00 in `REPORT_TIMEZONE`.
 - To add a side effect that is not a notification: the event in `events/`, a service call to `EventOutbox.add`, a subscriber with the handler, and an e2e that calls `drainOutbox(app)`.
