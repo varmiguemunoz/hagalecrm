@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { OutboxHandlers } from '@/core/events/outbox-handlers'
 import { OutboxProcessor } from '@/core/events/outbox-processor'
 import { OutboxRelay } from '@/core/events/outbox-relay'
-import { failureOf, MAX_OUTBOX_ATTEMPTS, OUTBOX_LEASE_MS, type OutboxEvent } from '@/core/events/event-outbox'
+import { failureOf, MAX_OUTBOX_ATTEMPTS, OUTBOX_LEASE_MS, type OutboxEvent } from '@/core/events/outbox-event'
 import { InMemoryOutbox } from '@test/support/in-memory-outbox'
 
 const now = new Date('2026-12-08T15:00:00Z')

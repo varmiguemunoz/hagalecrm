@@ -4,18 +4,17 @@ import { getModelToken } from '@nestjs/mongoose'
 import type { Model } from 'mongoose'
 import request from 'supertest'
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest'
-import { ACTIVITY_REPOSITORY, type ActivityRepository } from '@/modules/activities/ports/activity.repository'
-import { ActivityLeadTimeline } from '@/modules/leads/adapters/lead-timeline.activities'
-import { LEAD_TIMELINE, type LeadTimelineEntry } from '@/modules/leads/ports/lead-timeline'
-import { LEAD_MODEL } from '@/modules/leads/adapters/lead.schema'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
-import { AUDIT_LOG, type AuditEntry } from '@/core/audit/audit-log'
-import { EMAIL_SENDER } from '@/core/email/email-sender'
+import { ActivityRepository } from '@/modules/activities/repositories/activity.repository'
+import { ACTIVITY_MODEL } from '@/modules/activities/schemas/activity.schema'
+import type { NewActivity } from '@/modules/activities/types/activity.types'
+import { LEAD_MODEL } from '@/modules/leads/schemas/lead.schema'
+import type { Organization } from '@/modules/workspaces'
+import { PipelineSeedService } from '@/modules/pipelines'
+import { AuditLog, type AuditEntry } from '@/core/audit/audit-log'
+import { EmailSender } from '@/core/email/email-sender'
 import { toObjectId } from '@/core/database/object-id'
 import { AUDIT_ENTRY_MODEL } from '@/core/audit/audit-entry.schema'
 import { OUTBOX_EVENT_MODEL } from '@/core/events/outbox-event.schema'
-import { MongoAuditLog } from '@/core/audit/audit-log.mongo'
 import { authHeader } from '@test/support/fake-auth'
 import { Breaker } from '@test/support/breaker'
 import { InMemoryEmailSender } from '@test/support/in-memory-team'
@@ -68,26 +67,26 @@ describe('Rollback when a write fails half way', () => {
   beforeAll(async () => {
     app = await createTestApp((builder) =>
       builder
-        .overrideProvider(EMAIL_SENDER)
+        .overrideProvider(EmailSender)
         .useValue(emails)
-        .overrideProvider(LEAD_TIMELINE)
+        .overrideProvider(ActivityRepository)
         .useFactory({
-          inject: [ACTIVITY_REPOSITORY],
-          factory: (activities: ActivityRepository) => {
-            const timeline = new ActivityLeadTimeline(activities)
-            return {
-              record: async (entry: LeadTimelineEntry) => {
-                timelineBreaker.check()
-                await timeline.record(entry)
-              },
+          inject: [getModelToken(ACTIVITY_MODEL)],
+          factory: (model: ConstructorParameters<typeof ActivityRepository>[0]) => {
+            const activities = new ActivityRepository(model)
+            const create = activities.create.bind(activities)
+            activities.create = async (activity: NewActivity) => {
+              if (activity.type === 'event') timelineBreaker.check()
+              return create(activity)
             }
+            return activities
           },
         })
-        .overrideProvider(AUDIT_LOG)
+        .overrideProvider(AuditLog)
         .useFactory({
           inject: [getModelToken(AUDIT_ENTRY_MODEL)],
-          factory: (model: ConstructorParameters<typeof MongoAuditLog>[0]) => {
-            const auditLog = new MongoAuditLog(model)
+          factory: (model: ConstructorParameters<typeof AuditLog>[0]) => {
+            const auditLog = new AuditLog(model)
             return {
               record: async (entry: AuditEntry) => {
                 auditBreaker.check()
@@ -99,7 +98,7 @@ describe('Rollback when a write fails half way', () => {
     )
     crm = await workspaceFactory(app).crm('Clínica Rollback', null)
     await workspaceFactory(app).member('marta', crm.id, 'admin')
-    await app.get(SeedPipeline).execute({ crmId: crm.id, template: 'generic', language: 'es' })
+    await app.get(PipelineSeedService).seed({ crmId: crm.id, template: 'generic', language: 'es' })
     await as('marta').get('/me').expect(200)
     stages = await loadStages()
     leads = app.get(getModelToken(LEAD_MODEL))

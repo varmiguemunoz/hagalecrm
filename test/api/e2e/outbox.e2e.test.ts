@@ -4,12 +4,12 @@ import { getModelToken } from '@nestjs/mongoose'
 import type { Model } from 'mongoose'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
-import { type Email, EMAIL_SENDER } from '@/core/email/email-sender'
+import type { Organization } from '@/modules/workspaces'
+import { PipelineSeedService } from '@/modules/pipelines'
+import { type Email, EmailSender } from '@/core/email/email-sender'
 import { OutboxHandlers } from '@/core/events/outbox-handlers'
-import { MAX_OUTBOX_ATTEMPTS } from '@/core/events/event-outbox'
-import { NOTIFICATION_MODEL } from '@/modules/notifications/adapters/notification.schemas'
+import { MAX_OUTBOX_ATTEMPTS } from '@/core/events/outbox-event'
+import { NOTIFICATION_MODEL } from '@/modules/notifications/schemas/notification.schema'
 import { OUTBOX_EVENT_MODEL, type OutboxEventDocument } from '@/core/events/outbox-event.schema'
 import { toObjectId } from '@/core/database/object-id'
 import { Breaker } from '@test/support/breaker'
@@ -55,10 +55,10 @@ describe('Outbox', () => {
         await emails.send(email)
       },
     }
-    app = await createTestApp((builder) => builder.overrideProvider(EMAIL_SENDER).useValue(sender))
+    app = await createTestApp((builder) => builder.overrideProvider(EmailSender).useValue(sender))
     const create = workspaceFactory(app)
     crm = await create.crm('Clínica Outbox', null)
-    await app.get(SeedPipeline).execute({ crmId: crm.id, template: 'generic', language: 'es' })
+    await app.get(PipelineSeedService).seed({ crmId: crm.id, template: 'generic', language: 'es' })
     await create.member('marta', crm.id, 'admin')
     await create.member('pedro', crm.id, 'seller')
     for (const user of ['marta', 'pedro']) await as(user).get('/me').expect(200)

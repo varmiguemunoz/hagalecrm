@@ -12,8 +12,8 @@ pnpm dev               # from the repo root: API, worker and web
 - Structure and conventions: `AGENTS.md`.
 - Tests live in `test/web/` at the repo root (`pnpm test`, `pnpm test:browser` from the root).
 
-| Command | What it does |
-|---|---|
+| Command      | What it does                |
+| ------------ | --------------------------- |
 | `pnpm build` | Production build in `dist/` |
 
 In production the build is served by Caddy (`infrastructure/docker/web.Dockerfile`) with the SPA fallback, compression and cache headers.

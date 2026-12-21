@@ -1,12 +1,14 @@
 import { Logger } from '@nestjs/common'
-import type { WhatsappMessage, WhatsappSender } from '@/core/whatsapp/whatsapp-sender'
+import { type WhatsappMessage, WhatsappSender } from '@/core/whatsapp/whatsapp-sender'
 
 const WASENDER_SEND_MESSAGE_URL = 'https://www.wasenderapi.com/api/send-message'
 
-export class WasenderWhatsappSender implements WhatsappSender {
+export class WasenderWhatsappSender extends WhatsappSender {
   private readonly logger = new Logger(WasenderWhatsappSender.name)
 
-  constructor(private readonly apiKey: string) {}
+  constructor(private readonly apiKey: string) {
+    super()
+  }
 
   async send({ to, text }: WhatsappMessage) {
     const response = await fetch(WASENDER_SEND_MESSAGE_URL, {

@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common'
-import { EMAIL_SENDER } from '@/core/email/email-sender'
+import { EmailSender } from '@/core/email/email-sender'
 import { env } from '@/config/env'
 import { LogEmailSender } from '@/core/email/email-sender.log'
 import { ResendEmailSender } from '@/core/email/email-sender.resend'
@@ -11,7 +11,7 @@ function createEmailSender() {
 
 @Global()
 @Module({
-  providers: [{ provide: EMAIL_SENDER, useFactory: createEmailSender }],
-  exports: [EMAIL_SENDER],
+  providers: [{ provide: EmailSender, useFactory: createEmailSender }],
+  exports: [EmailSender],
 })
 export class EmailModule {}

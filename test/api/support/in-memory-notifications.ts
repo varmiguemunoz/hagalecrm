@@ -1,22 +1,30 @@
-import type { NewNotification, Notification, NotificationSettings } from '@/modules/notifications/domain/notification'
 import { fakeObjectId } from '@test/support/fake-object-id'
-import type { NotificationRepository } from '@/modules/notifications/ports/notification.repository'
-import type { NotificationSettingsRepository } from '@/modules/notifications/ports/notification-settings.repository'
-import type { Recipient } from '@/modules/notifications/domain/recipient'
-import type { NotificationDirectory } from '@/modules/notifications/ports/notification-directory'
-import type { NotificationMailer } from '@/modules/notifications/ports/notification-mailer'
-import type { WeeklyReport } from '@/modules/notifications/domain/weekly-report'
-import type { ReportMailer } from '@/modules/notifications/ports/report-mailer'
-import type { NewLeadWhatsapp, NewLeadWhatsappQueue } from '@/modules/notifications/ports/new-lead-whatsapp-queue'
+import { InMemoryOutbox } from '@test/support/in-memory-outbox'
+import { NotificationRepository } from '@/modules/notifications/repositories/notification.repository'
+import { NotificationSettingsRepository } from '@/modules/notifications/repositories/notification-settings.repository'
+import { NotificationDirectoryService } from '@/modules/notifications/services/notification-directory.service'
+import { NotificationMailerService } from '@/modules/notifications/services/notification-mailer.service'
+import { ReportMailerService } from '@/modules/notifications/services/report-mailer.service'
+import type {
+  NewNotification,
+  Notification,
+  NotificationSettings,
+  Recipient,
+  WeeklyReport,
+} from '@/modules/notifications/types/notification.types'
 
 function sameNotice(item: Notification & { sourceId?: string }, notification: NewNotification) {
   return item.userId === notification.userId && item.sourceId === notification.sourceId && item.type === notification.type
 }
 
-export class InMemoryNotificationRepository implements NotificationRepository {
+export class InMemoryNotificationRepository extends NotificationRepository {
   items: Notification[] = []
 
-  async createMany(notifications: NewNotification[]) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async createMany(notifications: NewNotification[]) {
     const fresh = notifications.filter((notification) => !this.alreadyCreated(notification))
     const created = fresh.map((notification) => ({
       ...notification,
@@ -33,91 +41,99 @@ export class InMemoryNotificationRepository implements NotificationRepository {
     return notification.sourceId !== undefined && this.items.some((item) => sameNotice(item, notification))
   }
 
-  async list(userId: string) {
+  override async list(userId: string) {
     return { items: this.items.filter((item) => item.userId === userId), nextCursor: null }
   }
 
-  async unreadCount(userId: string) {
+  override async unreadCount(userId: string) {
     return this.items.filter((item) => item.userId === userId && item.readAt === null).length
   }
 
-  async markRead() {}
+  override async markRead() {}
 
-  async markAllRead() {}
+  override async markAllRead() {}
 
-  async findById(notificationId: string) {
+  override async findById(notificationId: string) {
     return this.items.find((item) => item.id === notificationId) ?? null
   }
 
-  async markWhatsappSent(notificationId: string, sentAt: Date) {
+  override async markWhatsappSent(notificationId: string, sentAt: Date) {
     this.items = this.items.map((item) => (item.id === notificationId ? { ...item, whatsappSentAt: sentAt } : item))
   }
 }
 
-export class InMemoryNotificationSettings implements NotificationSettingsRepository {
+export class InMemoryNotificationSettings extends NotificationSettingsRepository {
   private readonly settings = new Map<string, NotificationSettings>()
 
-  async get(crmId: string) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async get(crmId: string) {
     return this.settings.get(crmId) ?? { crmId, newLeadRecipients: null, weeklyReportRecipients: null }
   }
 
-  async save(settings: NotificationSettings) {
+  override async save(settings: NotificationSettings) {
     this.settings.set(settings.crmId, settings)
     return settings
   }
 }
 
-export class FakeNotificationDirectory implements NotificationDirectory {
+export class FakeNotificationDirectory extends NotificationDirectoryService {
   constructor(
     private readonly crmId: string,
     private readonly roles: Record<string, 'admin' | 'seller'>,
-  ) {}
+  ) {
+    super(null as never, null as never, null as never)
+  }
 
-  async crmName() {
+  override async crmName() {
     return 'Clínica'
   }
 
-  async defaultRecipientIds() {
+  override async defaultRecipientIds() {
     return Object.keys(this.roles).filter((userId) => this.roles[userId] === 'admin')
   }
 
-  async crmMemberIds() {
+  override async crmMemberIds() {
     return Object.keys(this.roles)
   }
 
-  async recipients(userIds: string[]) {
+  override async recipients(userIds: string[]) {
     return userIds.map((userId) => ({ userId, email: `${userId}@example.com`, phone: null, name: userId }))
   }
 
-  async userName(userId: string) {
+  override async userName(userId: string) {
     return userId
   }
 
-  async activeCrmIds() {
+  override async activeCrmIds() {
     return [this.crmId]
   }
 }
 
-export class RecordingNotificationMailer implements NotificationMailer {
+export class RecordingNotificationMailer extends NotificationMailerService {
   readonly sent: { to: string | null; notification: Notification }[] = []
 
-  async send(notification: Notification, recipient: Recipient) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async send(notification: Notification, recipient: Recipient) {
     this.sent.push({ to: recipient.email, notification })
   }
 }
 
-export class RecordingWhatsappQueue implements NewLeadWhatsappQueue {
-  readonly queued: NewLeadWhatsapp[] = []
+export class RecordingWhatsappQueue extends InMemoryOutbox {}
 
-  async add(whatsapp: NewLeadWhatsapp) {
-    this.queued.push(whatsapp)
-  }
-}
-
-export class RecordingReportMailer implements ReportMailer {
+export class RecordingReportMailer extends ReportMailerService {
   readonly reports: { to: string | null; report: WeeklyReport }[] = []
 
-  async sendWeeklyReport(report: WeeklyReport, recipient: Recipient) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async sendWeeklyReport(report: WeeklyReport, recipient: Recipient) {
     this.reports.push({ to: recipient.email, report })
   }
 }

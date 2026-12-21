@@ -2,7 +2,7 @@ import { agencyCrmDetailSchema, agencyCrmPageSchema, type CrmAgreement, meSchema
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { STAGE_REPOSITORY, type StageRepository } from '@/modules/pipelines/ports/stage.repository'
+import { StageRepository } from '@/modules/pipelines'
 import { authHeader } from '@test/support/fake-auth'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 import { workspaceFactory } from '@test/support/workspace-factory'
@@ -36,7 +36,7 @@ describe('Onboarding and client CRMs of an agency', () => {
 
   beforeAll(async () => {
     app = await createTestApp()
-    stages = app.get<StageRepository>(STAGE_REPOSITORY)
+    stages = app.get(StageRepository)
     const otherAgency = await workspaceFactory(app).agency('Other Agency')
     otherAgencyId = otherAgency.id
     await workspaceFactory(app).member('bob', otherAgencyId, 'owner')

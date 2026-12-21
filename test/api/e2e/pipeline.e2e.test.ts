@@ -2,8 +2,8 @@ import { apiErrorSchema, boardSchema, leadSchema, stageListSchema } from '@hagal
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
+import type { Organization } from '@/modules/workspaces'
+import { PipelineSeedService } from '@/modules/pipelines'
 import { authHeader } from '@test/support/fake-auth'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 import { workspaceFactory } from '@test/support/workspace-factory'
@@ -39,7 +39,7 @@ describe('Pipeline', () => {
     app = await createTestApp()
     const create = workspaceFactory(app)
     crm = await create.crm('Clínica Sonrisa', null)
-    await app.get(SeedPipeline).execute({ crmId: crm.id, template: 'generic', language: 'es' })
+    await app.get(PipelineSeedService).seed({ crmId: crm.id, template: 'generic', language: 'es' })
     await create.member('marta', crm.id, 'admin')
     await create.member('pedro', crm.id, 'seller')
     stages = stageListSchema.parse((await as('pedro').get(`/crms/${crm.id}/stages`).expect(200)).body).stages

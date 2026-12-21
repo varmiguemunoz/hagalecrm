@@ -1,21 +1,24 @@
-import type { NewStage, Stage, StageDraft } from '@/modules/pipelines/domain/stage'
-import type { StageRepository } from '@/modules/pipelines/ports/stage.repository'
+import { StageRepository, type NewStage, type Stage, type StageDraft } from '@/modules/pipelines'
 import { fakeObjectId } from '@test/support/fake-object-id'
 
-export class InMemoryStageRepository implements StageRepository {
+export class InMemoryStageRepository extends StageRepository {
   private stages: Stage[] = []
 
-  async listByCrm(crmId: string) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async listByCrm(crmId: string) {
     return this.stages.filter((stage) => stage.crmId === crmId).sort((first, second) => first.order - second.order)
   }
 
-  async createMany(newStages: NewStage[]) {
+  override async createMany(newStages: NewStage[]) {
     const created = newStages.map((stage) => ({ ...stage, id: fakeObjectId() }))
     this.stages.push(...created)
     return created
   }
 
-  async replaceAll(crmId: string, drafts: StageDraft[]) {
+  override async replaceAll(crmId: string, drafts: StageDraft[]) {
     const others = this.stages.filter((stage) => stage.crmId !== crmId)
     const saved = drafts.map((draft, index) => ({
       id: draft.id ?? fakeObjectId(),

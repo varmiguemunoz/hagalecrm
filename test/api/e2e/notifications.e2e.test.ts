@@ -11,19 +11,19 @@ import { getModelToken } from '@nestjs/mongoose'
 import type { Model } from 'mongoose'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { LEAD_STATS, type LeadStats } from '@/modules/leads/ports/lead-stats'
-import { LEAD_MODEL } from '@/modules/leads/adapters/lead.schema'
-import { SendWeeklyReports } from '@/modules/notifications/application/send-weekly-reports'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
-import { EMAIL_SENDER } from '@/core/email/email-sender'
+import { LeadStatsRepository } from '@/modules/leads/repositories/lead-stats.repository'
+import { LEAD_MODEL } from '@/modules/leads/schemas/lead.schema'
+import { WeeklyReportService } from '@/modules/notifications/services/weekly-report.service'
+import type { Organization } from '@/modules/workspaces'
+import { PipelineSeedService } from '@/modules/pipelines'
+import { EmailSender } from '@/core/email/email-sender'
 import { toObjectId } from '@/core/database/object-id'
 import { authHeader } from '@test/support/fake-auth'
 import { InMemoryEmailSender } from '@test/support/in-memory-team'
 import { drainOutbox } from '@test/support/outbox'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 import { workspaceFactory } from '@test/support/workspace-factory'
-import { NotifyDueTasks } from '@/modules/notifications/application/notify-due-tasks'
+import { DueTasksService } from '@/modules/notifications/services/due-tasks.service'
 
 describe('Notifications', () => {
   const emails = new InMemoryEmailSender()
@@ -42,10 +42,10 @@ describe('Notifications', () => {
     unreadCountSchema.parse((await as(userId).get('/notifications/unread-count').expect(200)).body).count
 
   beforeAll(async () => {
-    app = await createTestApp((builder) => builder.overrideProvider(EMAIL_SENDER).useValue(emails))
+    app = await createTestApp((builder) => builder.overrideProvider(EmailSender).useValue(emails))
     const create = workspaceFactory(app)
     crm = await create.crm('Clínica Sonrisa', null)
-    await app.get(SeedPipeline).execute({ crmId: crm.id, template: 'generic', language: 'es' })
+    await app.get(PipelineSeedService).seed({ crmId: crm.id, template: 'generic', language: 'es' })
     await create.member('marta', crm.id, 'admin')
     await create.member('pedro', crm.id, 'seller')
     await create.member('luis', crm.id, 'seller')
@@ -86,8 +86,8 @@ describe('Notifications', () => {
       .expect(201)
     await drainOutbox(app)
 
-    const reminded = await app.get(NotifyDueTasks).execute(new Date())
-    const remindedAgain = await app.get(NotifyDueTasks).execute(new Date())
+    const reminded = await app.get(DueTasksService).notify(new Date())
+    const remindedAgain = await app.get(DueTasksService).notify(new Date())
 
     expect((await notificationsOf('luis')).items.map((notification) => notification.type)).toEqual(['task_due', 'task_assigned'])
     expect(reminded).toBe(1)
@@ -137,8 +137,8 @@ describe('Notifications', () => {
     const leads = app.get<Model<{ crmId: unknown; createdAt: Date; deletedAt: Date | null }>>(getModelToken(LEAD_MODEL))
     const directCount = await leads.countDocuments({ crmId: toObjectId(crm.id), deletedAt: null, createdAt: { $gte: from, $lt: now } })
 
-    const summary = await app.get<LeadStats>(LEAD_STATS).summary(crm.id, from, now)
-    const sent = await app.get(SendWeeklyReports).execute(now)
+    const summary = await app.get(LeadStatsRepository).summary(crm.id, from, now)
+    const sent = await app.get(WeeklyReportService).send(now)
     const reports = emails.sent.filter((email) => email.subject === 'Reporte semanal de Clínica Sonrisa')
 
     expect(summary.received).toBe(directCount)

@@ -1,14 +1,18 @@
-export const AUDIT_LOG = Symbol('AuditLog')
+import { Injectable } from '@nestjs/common'
+import { InjectModel } from '@nestjs/mongoose'
+import type { Model } from 'mongoose'
+import { AUDIT_ENTRY_MODEL, type AuditEntryDocument } from '@/core/audit/audit-entry.schema'
+import { toObjectId } from '@/core/database/object-id'
 
-export interface AuditEntry {
-  organizationId: string
-  actorId: string
-  action: string
-  entityType: string
-  entityId: string
-  changes: Record<string, unknown> | null
+type AuditEntry = Omit<AuditEntryDocument, '_id' | 'organizationId' | 'recordedAt'> & { organizationId: string }
+
+@Injectable()
+class AuditLog {
+  constructor(@InjectModel(AUDIT_ENTRY_MODEL) private readonly model: Model<AuditEntryDocument>) {}
+
+  async record(entry: AuditEntry): Promise<void> {
+    await this.model.create({ ...entry, organizationId: toObjectId(entry.organizationId), recordedAt: new Date() })
+  }
 }
 
-export interface AuditLog {
-  record(entry: AuditEntry): Promise<void>
-}
+export { type AuditEntry, AuditLog }

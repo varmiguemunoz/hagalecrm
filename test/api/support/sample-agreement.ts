@@ -1,4 +1,4 @@
-import type { CrmAgreementTerms } from '@/modules/workspaces/domain/crm-agreement'
+import type { CrmAgreementTerms } from '@/modules/workspaces'
 
 export function sampleAgreement(overrides: Partial<CrmAgreementTerms> = {}): CrmAgreementTerms {
   return {

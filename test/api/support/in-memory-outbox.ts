@@ -1,17 +1,14 @@
-import {
-  type EventOutbox,
-  isWaiting,
-  OUTBOX_LEASE_MS,
-  type OutboxEvent,
-  type OutboxFailure,
-  type OutboxPayload,
-  type OutboxStore,
-} from '@/core/events/event-outbox'
+import { EventOutbox } from '@/core/events/event-outbox'
+import { isWaiting, OUTBOX_LEASE_MS, type OutboxEvent, type OutboxFailure, type OutboxPayload } from '@/core/events/outbox-event'
 
-export class InMemoryOutbox implements EventOutbox, OutboxStore {
+export class InMemoryOutbox extends EventOutbox {
   readonly events: (OutboxEvent & { lastError: string | null; processedAt: Date | null })[] = []
 
-  async add(type: string, payload: object) {
+  constructor() {
+    super(null as never)
+  }
+
+  override async add(type: string, payload: object) {
     this.events.push({
       id: `event-${this.events.length + 1}`,
       type,
@@ -24,21 +21,21 @@ export class InMemoryOutbox implements EventOutbox, OutboxStore {
     })
   }
 
-  async claim(now: Date, limit: number) {
+  override async claim(now: Date, limit: number) {
     const due = this.events.filter((event) => isWaiting(event) && event.availableAt <= now).slice(0, limit)
     for (const event of due) Object.assign(event, { status: 'enqueued', availableAt: new Date(now.getTime() + OUTBOX_LEASE_MS) })
     return due
   }
 
-  async findById(id: string) {
+  override async findById(id: string) {
     return this.events.find((event) => event.id === id) ?? null
   }
 
-  async markDone(id: string, processedAt: Date) {
+  override async markDone(id: string, processedAt: Date) {
     Object.assign(this.eventWith(id), { status: 'done', processedAt, payload: {} })
   }
 
-  async markFailed(id: string, failure: OutboxFailure) {
+  override async markFailed(id: string, failure: OutboxFailure) {
     Object.assign(this.eventWith(id), failure)
   }
 

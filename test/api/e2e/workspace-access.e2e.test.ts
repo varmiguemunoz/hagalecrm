@@ -2,7 +2,7 @@ import { agencyCrmPageSchema, agencyWorkspaceSchema, crmWorkspaceSchema, meSchem
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { Organization } from '@/modules/workspaces/domain/organization'
+import type { Organization } from '@/modules/workspaces'
 import { authHeader } from '@test/support/fake-auth'
 import { fakeObjectId } from '@test/support/fake-object-id'
 import { closeTestApp, createTestApp } from '@test/support/test-app'

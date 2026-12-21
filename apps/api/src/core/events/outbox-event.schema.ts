@@ -1,5 +1,5 @@
 import { Schema, type Types } from 'mongoose'
-import type { OutboxPayload, OutboxStatus } from '@/core/events/event-outbox'
+import type { OutboxPayload, OutboxStatus } from '@/core/events/outbox-event'
 
 export const OUTBOX_EVENT_MODEL = 'OutboxEvent'
 

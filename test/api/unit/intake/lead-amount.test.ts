@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { parseAmountCents, readCurrency } from '@/modules/intake/domain/lead-amount'
-import { chooseOwner } from '@/modules/intake/domain/lead-owner'
+import { parseAmountCents, readCurrency } from '@/modules/intake/helpers/lead-amount.helper'
+import { chooseOwner } from '@/modules/intake/helpers/lead-owner.helper'
 
 describe('parseAmountCents', () => {
   it('reads plain amounts, decimals and thousands separators', () => {

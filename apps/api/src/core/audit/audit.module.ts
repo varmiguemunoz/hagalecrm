@@ -1,13 +1,14 @@
 import { Global, Module } from '@nestjs/common'
 import { MongooseModule } from '@nestjs/mongoose'
-import { AUDIT_LOG } from '@/core/audit/audit-log'
 import { AUDIT_ENTRY_MODEL, AuditEntrySchema } from '@/core/audit/audit-entry.schema'
-import { MongoAuditLog } from '@/core/audit/audit-log.mongo'
+import { AuditLog } from '@/core/audit/audit-log'
 
 @Global()
 @Module({
   imports: [MongooseModule.forFeature([{ name: AUDIT_ENTRY_MODEL, schema: AuditEntrySchema }])],
-  providers: [{ provide: AUDIT_LOG, useClass: MongoAuditLog }],
-  exports: [AUDIT_LOG],
+  providers: [AuditLog],
+  exports: [AuditLog],
 })
-export class AuditModule {}
+class AuditModule {}
+
+export { AuditModule }

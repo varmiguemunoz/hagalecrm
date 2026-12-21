@@ -5,14 +5,10 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
 ## Commands
 
 - From the root: `pnpm --filter @hagalecrm/web <script>`, or `pnpm dev` for everything.
-- `pnpm dev` · `pnpm build` · `pnpm typecheck` · `pnpm lint` · `pnpm format` 
 - Tests live outside the app. Unit tests (Vitest) in `test/web/unit/<module>/*.test.ts`, importing with `@/`. Browser tests (Playwright) in `test/web/browser/`, run against `pnpm stack:up`. From the root: `pnpm test` and `pnpm test:browser`.
 
 ## How to write code here
 
-- Write for a junior developer: short functions, descriptive names, early returns, one idea per component.
-- No comments. If code needs a comment, rename or split it until it explains itself.
-- Imports use the `@/` alias (points to `src`). Never `../`.
 - React Compiler is on: no `useMemo`, `useCallback` or `memo`. `useEffect` only to sync with something outside React.
 
 ## Structure (screaming architecture)

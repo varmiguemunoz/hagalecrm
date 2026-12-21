@@ -4,9 +4,9 @@ import { getModelToken } from '@nestjs/mongoose'
 import type { Model } from 'mongoose'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { LEAD_MODEL } from '@/modules/leads/adapters/lead.schema'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
+import { LEAD_MODEL } from '@/modules/leads/schemas/lead.schema'
+import type { Organization } from '@/modules/workspaces'
+import { PipelineSeedService } from '@/modules/pipelines'
 import { toObjectId } from '@/core/database/object-id'
 import { authHeader } from '@test/support/fake-auth'
 import { sampleAgreement } from '@test/support/sample-agreement'
@@ -50,7 +50,7 @@ describe('Dashboards', () => {
     agency = await create.agency('Agencia Faro')
     crm = await create.crm('Clínica Sonrisa', agency.id)
     otherCrm = await create.crm('Taller Ruiz', agency.id)
-    for (const id of [crm.id, otherCrm.id]) await app.get(SeedPipeline).execute({ crmId: id, template: 'generic', language: 'es' })
+    for (const id of [crm.id, otherCrm.id]) await app.get(PipelineSeedService).seed({ crmId: id, template: 'generic', language: 'es' })
     await create.member('ana', agency.id, 'owner')
     await create.member('pedro', crm.id, 'seller')
     await create.member('marta', crm.id, 'admin')

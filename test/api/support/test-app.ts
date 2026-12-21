@@ -4,18 +4,15 @@ import { Test, type TestingModuleBuilder } from '@nestjs/testing'
 import type { Connection } from 'mongoose'
 import { AppModule } from '@/app.module'
 import { configureApp } from '@/config/configure-app'
-import { IDENTITY_PROVIDER } from '@/modules/auth/ports/identity-provider'
-import { SESSION_VERIFIER } from '@/modules/auth/ports/session-verifier'
-import { fakeIdentityProvider, fakeSessionVerifier } from '@test/support/fake-auth'
+import { ClerkClient } from '@/modules/auth'
+import { FakeClerkClient } from '@test/support/fake-auth'
 
 type CustomizeTestModule = (builder: TestingModuleBuilder) => TestingModuleBuilder
 
 export async function createTestApp(customize: CustomizeTestModule = (builder) => builder) {
   const builder = Test.createTestingModule({ imports: [AppModule] })
-    .overrideProvider(SESSION_VERIFIER)
-    .useValue(fakeSessionVerifier)
-    .overrideProvider(IDENTITY_PROVIDER)
-    .useValue(fakeIdentityProvider)
+    .overrideProvider(ClerkClient)
+    .useValue(new FakeClerkClient())
 
   const moduleRef = await customize(builder).compile()
   const app = moduleRef.createNestApplication({ rawBody: true })

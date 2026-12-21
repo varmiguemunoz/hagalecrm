@@ -2,8 +2,8 @@ import { activitySchema, crmPeopleSchema, leadSchema, taskPageSchema } from '@ha
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { SeedPipeline } from '@/modules/pipelines/application/seed-pipeline'
+import type { Organization } from '@/modules/workspaces'
+import { PipelineSeedService } from '@/modules/pipelines'
 import { authHeader } from '@test/support/fake-auth'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 import { workspaceFactory } from '@test/support/workspace-factory'
@@ -25,7 +25,7 @@ describe('Agency people inside a client CRM', () => {
     const create = workspaceFactory(app)
     const agency = await create.agency('Agencia Faro')
     clientCrm = await create.crm('Clínica Sonrisa', agency.id)
-    await app.get(SeedPipeline).execute({ crmId: clientCrm.id, template: 'generic', language: 'es' })
+    await app.get(PipelineSeedService).seed({ crmId: clientCrm.id, template: 'generic', language: 'es' })
     await create.member('ana', agency.id, 'owner')
     await create.member('amy', agency.id, 'agency_admin')
     await create.member('sam', clientCrm.id, 'seller')

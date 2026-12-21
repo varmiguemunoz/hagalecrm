@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SaveLastContext } from '@/modules/workspaces/application/save-last-context'
+import { MyWorkspacesService } from '@/modules/workspaces/services/my-workspaces.service'
 import {
   InMemoryLastContextRepository,
   InMemoryMembershipRepository,
@@ -14,14 +14,14 @@ async function setUp() {
   const crm = await organizations.create({ type: 'crm', name: 'CRM', status: 'active', parentAgencyId: null })
   await memberships.save({ userId: 'user_1', organizationId: crm.id, role: 'seller' })
 
-  return { saveLastContext: new SaveLastContext(organizations, memberships, lastContexts, immediateUnitOfWork), lastContexts, crm }
+  return { saveLastContext: new MyWorkspacesService(organizations, memberships, lastContexts, immediateUnitOfWork), lastContexts, crm }
 }
 
-describe('SaveLastContext', () => {
+describe('MyWorkspacesService.saveLastContext', () => {
   it('remembers a workspace the user can open', async () => {
     const { saveLastContext, lastContexts, crm } = await setUp()
 
-    await saveLastContext.execute('user_1', { kind: 'crm', id: crm.id })
+    await saveLastContext.saveLastContext('user_1', { kind: 'crm', id: crm.id })
 
     expect(await lastContexts.find('user_1')).toEqual({ kind: 'crm', id: crm.id })
   })
@@ -29,6 +29,6 @@ describe('SaveLastContext', () => {
   it('refuses a workspace the user cannot open', async () => {
     const { saveLastContext, crm } = await setUp()
 
-    await expect(saveLastContext.execute('user_2', { kind: 'crm', id: crm.id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
+    await expect(saveLastContext.saveLastContext('user_2', { kind: 'crm', id: crm.id })).rejects.toMatchObject({ code: 'FORBIDDEN' })
   })
 })

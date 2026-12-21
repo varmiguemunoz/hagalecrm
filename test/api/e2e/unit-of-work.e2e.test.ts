@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common'
 import { getConnectionToken } from '@nestjs/mongoose'
 import { type Connection, type Model, Schema } from 'mongoose'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { UNIT_OF_WORK, type UnitOfWork } from '@/core/database/unit-of-work'
+import { UnitOfWork } from '@/core/database/unit-of-work'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 
 interface Probe {
@@ -19,7 +19,7 @@ describe('Unit of work', () => {
 
   beforeAll(async () => {
     app = await createTestApp()
-    unitOfWork = app.get(UNIT_OF_WORK)
+    unitOfWork = app.get(UnitOfWork)
     connection = app.get(getConnectionToken())
     probes = connection.model<Probe>('UowProbe', new Schema<Probe>({ step: String, group: String }))
     await probes.createCollection()

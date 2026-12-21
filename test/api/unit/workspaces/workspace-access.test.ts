@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Membership } from '@/modules/workspaces/domain/membership'
-import type { Organization } from '@/modules/workspaces/domain/organization'
-import { canOpenWorkspace, resolveAgencyRole, resolveCrmRole } from '@/modules/workspaces/domain/workspace-access'
+import type { Membership, Organization } from '@/modules/workspaces'
+import { canOpenWorkspace, resolveAgencyRole, resolveCrmRole } from '@/modules/workspaces/helpers/workspace-access.helper'
 
 const agency: Organization = {
   id: 'agency_a',

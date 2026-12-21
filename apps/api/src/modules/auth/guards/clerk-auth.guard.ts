@@ -1,0 +1,38 @@
+import { type CanActivate, type ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common'
+import { Reflector } from '@nestjs/core'
+import { type AuthenticatedRequest, IS_PUBLIC_ROUTE } from '@/core/http/auth.decorators'
+import { ClerkClient } from '@/modules/auth/clients/clerk.client'
+
+@Injectable()
+class ClerkAuthGuard implements CanActivate {
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly clerk: ClerkClient,
+  ) {}
+
+  async canActivate(context: ExecutionContext) {
+    if (this.isPublicRoute(context)) return true
+
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>()
+    const token = readBearerToken(request)
+    if (!token) throw new UnauthorizedException()
+
+    const userId = await this.clerk.verifyUserId(token)
+    if (!userId) throw new UnauthorizedException()
+
+    request.userId = userId
+    return true
+  }
+
+  private isPublicRoute(context: ExecutionContext) {
+    return this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_ROUTE, [context.getHandler(), context.getClass()]) === true
+  }
+}
+
+function readBearerToken(request: AuthenticatedRequest) {
+  const header = request.headers.authorization ?? ''
+  const [scheme, token] = header.split(' ')
+  return scheme === 'Bearer' ? token : undefined
+}
+
+export { ClerkAuthGuard }

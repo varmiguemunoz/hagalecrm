@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readLeadPayload } from '@/modules/intake/domain/lead-payload'
+import { readLeadPayload } from '@/modules/intake/helpers/lead-payload.helper'
 
 describe('readLeadPayload', () => {
   it('reads Spanish and English field names and keeps the rest as attributes', () => {
