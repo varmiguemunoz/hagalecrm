@@ -97,6 +97,10 @@ class LeadRepository {
     ])
     return { items: documents.map(toLead), total }
   }
+
+  async deleteAllOfCrm(crmId: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId) })
+  }
 }
 
 export { LeadRepository }

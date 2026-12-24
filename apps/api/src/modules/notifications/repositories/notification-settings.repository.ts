@@ -25,6 +25,10 @@ class NotificationSettingsRepository {
     await this.model.updateOne({ crmId: toObjectId(crmId) }, { $set: { newLeadRecipients, weeklyReportRecipients } }, { upsert: true })
     return { crmId, newLeadRecipients, weeklyReportRecipients }
   }
+
+  async deleteAllOfCrm(crmId: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId) })
+  }
 }
 
 export { NotificationSettingsRepository }

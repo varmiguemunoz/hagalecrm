@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { agreementSummarySchema, crmAgreementSchema, savedCrmAgreementSchema } from './agreement.contract.js'
 import { isoDateSchema } from './date.contract.js'
+import { crmTypeSchema } from './crm-type.contract.js'
 import { agencyRoleSchema, crmRoleSchema } from './membership.contract.js'
 import { createCrmSchema } from './onboarding.contract.js'
 import { organizationNameSchema, organizationStatusSchema } from './organization.contract.js'
@@ -23,6 +24,7 @@ export const crmWorkspaceSchema = z.object({
   name: organizationNameSchema,
   status: organizationStatusSchema,
   parentAgencyId: objectIdSchema.nullable(),
+  crmType: crmTypeSchema,
   myRole: crmRoleSchema,
 })
 
@@ -30,6 +32,7 @@ export const agencyCrmSummarySchema = z.object({
   id: objectIdSchema,
   name: organizationNameSchema,
   status: organizationStatusSchema,
+  crmType: crmTypeSchema,
   agreement: agreementSummarySchema.nullable(),
   createdAt: isoDateSchema,
 })
@@ -38,6 +41,7 @@ export const agencyCrmDetailSchema = z.object({
   id: objectIdSchema,
   name: organizationNameSchema,
   status: organizationStatusSchema,
+  crmType: crmTypeSchema,
   agreement: savedCrmAgreementSchema.nullable(),
   createdAt: isoDateSchema,
 })

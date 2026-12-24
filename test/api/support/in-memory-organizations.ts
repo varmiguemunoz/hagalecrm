@@ -42,7 +42,7 @@ export class InMemoryOrganizationRepository extends OrganizationRepository {
   }
 
   override async create(organization: NewOrganization) {
-    const created = { ...organization, id: fakeObjectId(), createdAt: new Date() }
+    const created = { ...organization, crmType: organization.crmType ?? null, id: fakeObjectId(), createdAt: new Date() }
     this.organizations.push(created)
     return created
   }
@@ -53,6 +53,11 @@ export class InMemoryOrganizationRepository extends OrganizationRepository {
 
     Object.assign(organization, changes)
     return { ...organization }
+  }
+
+  override async delete(id: string) {
+    const index = this.organizations.findIndex((organization) => organization.id === id)
+    if (index >= 0) this.organizations.splice(index, 1)
   }
 }
 
@@ -75,6 +80,10 @@ export class InMemoryCrmAgreementRepository extends CrmAgreementRepository {
     const agreement = { ...terms, crmId, updatedAt: new Date() }
     this.agreements.set(crmId, agreement)
     return agreement
+  }
+
+  override async deleteAllOfCrm(crmId: string) {
+    this.agreements.delete(crmId)
   }
 }
 
@@ -103,6 +112,10 @@ export class InMemoryMembershipRepository extends MembershipRepository {
     this.memberships = this.memberships.filter(
       (membership) => !(membership.userId === userId && membership.organizationId === organizationId),
     )
+  }
+
+  override async removeAllOf(organizationId: string) {
+    this.memberships = this.memberships.filter((membership) => membership.organizationId !== organizationId)
   }
 
   private find(userId: string, organizationId: string) {

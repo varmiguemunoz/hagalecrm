@@ -16,6 +16,7 @@ import { PipelineController } from '@/modules/leads/controllers/pipeline.control
 import { PipelineService } from '@/modules/leads/services/pipeline.service'
 import { PipelinesModule } from '@/modules/pipelines/pipelines.module'
 import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
+import { LeadCrmEventsSubscriber } from '@/modules/leads/subscribers/lead-crm-events.subscriber'
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
   ],
   controllers: [LeadsExportController, LeadsController, PipelineController],
   providers: [
+    LeadCrmEventsSubscriber,
     LeadRepository,
     LeadStatsRepository,
     LeadsService,

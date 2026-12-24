@@ -13,11 +13,13 @@ import { InvitationTokensService } from '@/modules/team/services/invitation-toke
 import { InvitationsService } from '@/modules/team/services/invitations.service'
 import { TeamDirectoryService } from '@/modules/team/services/team-directory.service'
 import { TeamMembersService } from '@/modules/team/services/team-members.service'
+import { TeamCrmEventsSubscriber } from '@/modules/team/subscribers/team-crm-events.subscriber'
 
 @Module({
   imports: [MongooseModule.forFeature([{ name: INVITATION_MODEL, schema: InvitationSchema }]), WorkspacesModule, AuthModule],
   controllers: [AgencyTeamController, CrmTeamController, InvitationsController],
   providers: [
+    TeamCrmEventsSubscriber,
     InvitationRepository,
     InvitationTokensService,
     InvitationFailureReporterService,

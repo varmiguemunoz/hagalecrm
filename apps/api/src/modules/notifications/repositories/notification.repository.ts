@@ -71,6 +71,10 @@ class NotificationRepository {
   async markWhatsappSent(notificationId: string, sentAt: Date) {
     await this.model.updateOne({ _id: toObjectId(notificationId) }, { $set: { whatsappSentAt: sentAt } })
   }
+
+  async deleteAllOfCrm(crmId: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId) })
+  }
 }
 
 export { NotificationRepository }

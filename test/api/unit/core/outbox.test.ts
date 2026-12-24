@@ -4,6 +4,7 @@ import { OutboxProcessor } from '@/core/events/outbox-processor'
 import { OutboxRelay } from '@/core/events/outbox-relay'
 import { failureOf, MAX_OUTBOX_ATTEMPTS, OUTBOX_LEASE_MS, type OutboxEvent } from '@/core/events/outbox-event'
 import { InMemoryOutbox } from '@test/support/in-memory-outbox'
+import { RecordingAlarm } from '@test/support/in-memory-alarm'
 
 const now = new Date('2026-12-08T15:00:00Z')
 
@@ -14,8 +15,9 @@ function pendingEvent(attempts: number): OutboxEvent {
 function setup(handle: (payload: { leadName: string }) => Promise<void>) {
   const outbox = new InMemoryOutbox()
   const handlers = new OutboxHandlers()
+  const alarm = new RecordingAlarm()
   handlers.on('lead.created', handle)
-  return { outbox, processor: new OutboxProcessor(outbox, handlers, () => now) }
+  return { outbox, alarm, processor: new OutboxProcessor(outbox, handlers, () => now, alarm) }
 }
 
 describe('Outbox retries', () => {
@@ -56,6 +58,26 @@ describe('Outbox processor', () => {
 
     expect(outbox.events[0]).toMatchObject({ status: 'pending', attempts: 1, lastError: 'email provider is down' })
     expect(await processor.drain()).toBe(0)
+  })
+
+  it('raises the alarm only when the last attempt fails', async () => {
+    const { outbox, alarm, processor } = setup(async () => {
+      throw new Error('email provider is down')
+    })
+    await outbox.add('lead.created', { crmId: 'crm-1', leadName: 'Valentina' })
+    const event = outbox.events[0]!
+
+    for (let attempt = 1; attempt < MAX_OUTBOX_ATTEMPTS; attempt++) {
+      await processor.process(event.id)
+      Object.assign(event, { status: 'pending' })
+    }
+    expect(alarm.raised).toEqual([])
+
+    await processor.process(event.id)
+
+    expect(event.status).toBe('failed')
+    expect(alarm.raised).toEqual([expect.objectContaining({ kind: 'outbox_failed', crmId: 'crm-1', path: '/crm/crm-1' })])
+    expect(alarm.raised[0]?.detail).toContain('email provider is down')
   })
 
   it('fails an event nobody knows how to handle', async () => {

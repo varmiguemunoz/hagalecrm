@@ -11,7 +11,7 @@ class EmailChannel {
     const template = NOTIFICATION_REGISTRY[event].email
     if (!template || !recipient.email) return false
 
-    const content = template(data as never)
+    const content = await template(data as never)
     await this.sender.send(idempotencyKey ? { to: recipient.email, ...content, idempotencyKey } : { to: recipient.email, ...content })
     return true
   }

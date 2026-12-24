@@ -5,7 +5,7 @@ import { LuCircleAlert } from 'react-icons/lu'
 import { useT } from '@/modules/core/lib/i18n'
 import { pipelinesMessages } from '@/modules/pipelines/messages'
 
-const TEMPLATES: PipelineTemplate[] = ['rentals', 'b2b', 'generic']
+const TEMPLATES: PipelineTemplate[] = ['b2b', 'services', 'products', 'courses', 'rentals', 'generic']
 
 interface PipelineTemplateFieldProps {
   registration: UseFormRegisterReturn

@@ -30,7 +30,7 @@ class NoticeRecipientsService {
   }
 
   async withLead(messages: NotificationMessage[], crmId: string, leadId: string) {
-    if (!messages.some((message) => message.recipient.phone)) return messages
+    if (!messages.some(({ recipient }) => recipient.email || recipient.phone)) return messages
     const lead = await this.leadDetails.find(crmId, leadId)
     return messages.map((message) => ({ ...message, data: { ...message.data, lead } }))
   }

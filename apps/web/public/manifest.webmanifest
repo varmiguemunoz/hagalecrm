@@ -1,0 +1,16 @@
+{
+  "name": "HágaleCRM",
+  "short_name": "HágaleCRM",
+  "description": "Leads, pipeline y actividades de tu equipo comercial.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#110f0e",
+  "background_color": "#171513",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

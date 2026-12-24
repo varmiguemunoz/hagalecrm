@@ -7,7 +7,6 @@ import { useSaveWebhookSettings } from '@/modules/capture/hooks/capture.mutation
 import { captureMessages } from '@/modules/capture/messages'
 import { FormError } from '@/modules/core/components/form/FormError'
 import { SelectField } from '@/modules/core/components/form/SelectField'
-import { TextField } from '@/modules/core/components/form/TextField'
 import { Button } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
 import { crmPeopleQuery, personOptions } from '@/modules/workspaces'
@@ -18,7 +17,7 @@ export function WebhookSettingsForm({ crmId, settings }: { crmId: string; settin
   const t = useT(captureMessages)
   const people = useQuery(crmPeopleQuery(crmId)).data ?? []
   const saveSettings = useSaveWebhookSettings(crmId)
-  const { register, handleSubmit, formState } = useForm<WebhookSettingsInput, unknown, WebhookSettings>({
+  const { register, handleSubmit, formState, reset } = useForm<WebhookSettingsInput, unknown, WebhookSettings>({
     resolver: zodResolver(webhookSettingsSchema),
     defaultValues: settings,
   })
@@ -27,30 +26,27 @@ export function WebhookSettingsForm({ crmId, settings }: { crmId: string; settin
   const ownerField = register('defaultOwnerId', { setValueAs: (value: string) => value || null })
 
   return (
-    <form noValidate onSubmit={handleSubmit((values) => saveSettings.mutate(values))} className="flex flex-col gap-5">
-      <div>
-        <h3 className="font-semibold">{t('webhookSettingsTitle')}</h3>
-        <p className="mt-1 text-sm text-muted">{t('webhookSettingsBody')}</p>
+    <form
+      noValidate
+      onSubmit={handleSubmit((values) => saveSettings.mutate(values, { onSuccess: () => reset(values) }))}
+      className="flex flex-col gap-3"
+    >
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-56 flex-1">
+          <SelectField label={t('defaultOwner')} options={ownerOptions} {...ownerField} />
+        </div>
+        <Button
+          type="submit"
+          variant="secondary"
+          icon={<LuSave aria-hidden />}
+          isLoading={saveSettings.isPending}
+          disabled={!formState.isDirty}
+        >
+          {t('saveSettings')}
+        </Button>
       </div>
-      <div className="grid gap-5 sm:grid-cols-3">
-        <SelectField label={t('defaultOwner')} hint={t('defaultOwnerHint')} options={ownerOptions} {...ownerField} />
-        <TextField
-          label={t('defaultSource')}
-          autoComplete="off"
-          error={formState.errors.defaultSource?.message}
-          {...register('defaultSource')}
-        />
-        <TextField
-          label={t('defaultCampaign')}
-          autoComplete="off"
-          error={formState.errors.defaultCampaign?.message}
-          {...register('defaultCampaign')}
-        />
-      </div>
+      <p className="text-sm text-muted">{t('defaultOwnerHint')}</p>
       <FormError message={saveSettings.isError ? t('settingsFailed') : undefined} />
-      <Button type="submit" variant="secondary" className="self-start" icon={<LuSave aria-hidden />} isLoading={saveSettings.isPending}>
-        {t('saveSettings')}
-      </Button>
     </form>
   )
 }

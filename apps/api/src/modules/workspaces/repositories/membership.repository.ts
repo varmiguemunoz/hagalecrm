@@ -36,6 +36,10 @@ class MembershipRepository {
       { upsert: true },
     )
   }
+
+  async removeAllOf(organizationId: string) {
+    await this.model.deleteMany({ organizationId: toObjectId(organizationId) })
+  }
 }
 
 export { MembershipRepository }

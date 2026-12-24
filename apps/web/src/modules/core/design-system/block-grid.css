@@ -1,0 +1,62 @@
+.block-grid .react-grid-item.react-grid-placeholder {
+  background: var(--app-accent);
+  opacity: 0.15;
+  border-radius: var(--app-radius);
+}
+
+.block-grid .react-grid-item > .react-resizable-handle {
+  opacity: 1;
+  margin: 0;
+  transform: none;
+  width: auto;
+  height: auto;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle::after {
+  display: none;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-s {
+  left: 18px;
+  right: 18px;
+  bottom: -6px;
+  height: 12px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-e,
+.block-grid .react-grid-item > .react-resizable-handle-w {
+  top: 48px;
+  bottom: 18px;
+  width: 12px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-e {
+  right: -6px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-w {
+  left: -6px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-se,
+.block-grid .react-grid-item > .react-resizable-handle-sw {
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
+  z-index: 1;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-se {
+  right: -8px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-sw {
+  left: -8px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle:hover,
+.block-grid .react-grid-item.resizing > .react-resizable-handle {
+  background: var(--app-accent);
+  opacity: 0.35;
+  border-radius: 999px;
+}

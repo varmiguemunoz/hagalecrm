@@ -13,7 +13,14 @@ export function AgencyLayout({ useNavigationItems }: AgencyLayoutProps) {
   const { agencyId = '' } = useParams()
   const { data: agency } = useSuspenseQuery(workspacesQueries.agency(agencyId))
 
-  const workspace: CurrentWorkspace = { kind: 'agency', id: agency.id, name: agency.name, role: agency.myRole, parentAgencyId: null }
+  const workspace: CurrentWorkspace = {
+    kind: 'agency',
+    id: agency.id,
+    name: agency.name,
+    role: agency.myRole,
+    parentAgencyId: null,
+    crmType: null,
+  }
   const navigationItems = useNavigationItems(workspace)
 
   return <WorkspaceShell workspace={workspace} navigationItems={navigationItems} />

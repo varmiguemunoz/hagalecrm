@@ -19,6 +19,12 @@ class Cache {
     await this.redis.set(KEY_PREFIX + key, JSON.stringify(value), 'EX', ttlSeconds)
   }
 
+  async claim(key: string, ttlSeconds: number) {
+    assertValidTtl(ttlSeconds)
+    const result = await this.redis.set(KEY_PREFIX + key, '1', 'EX', ttlSeconds, 'NX')
+    return result === 'OK'
+  }
+
   async remember<Value>(key: string, ttlSeconds: number, load: () => Promise<Value>) {
     const cachedValue = await this.get<Value>(key)
     if (cachedValue !== null) return cachedValue

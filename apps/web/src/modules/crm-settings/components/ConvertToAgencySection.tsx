@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { ConfirmDialog } from '@/modules/core/components/ConfirmDialog'
 import { FormError } from '@/modules/core/components/form/FormError'
 import { TextField } from '@/modules/core/components/form/TextField'
+import { SettingsSection } from '@/modules/core/components/SettingsSection'
 import { Button } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
 import { crmSettingsMessages } from '@/modules/crm-settings/messages'
@@ -40,13 +41,7 @@ export function ConvertToAgencySection() {
   }
 
   return (
-    <section aria-labelledby="convert-title" className="flex max-w-2xl flex-col gap-4 rounded-ui border border-line p-6">
-      <div className="flex flex-col gap-2">
-        <h2 id="convert-title" className="title-display text-section-title">
-          {t('convertTitle')}
-        </h2>
-        <p className="text-sm text-muted">{t('convertBody')}</p>
-      </div>
+    <SettingsSection title={t('convertTitle')} description={t('convertBody')}>
       <form noValidate onSubmit={handleSubmit(setPendingAgency)} className="flex flex-col gap-4">
         <div className="max-w-md">
           <TextField
@@ -58,11 +53,9 @@ export function ConvertToAgencySection() {
           />
         </div>
         <FormError message={convert.isError ? t('convertFailed') : undefined} />
-        <div>
-          <Button type="submit" variant="secondary" icon={<LuBriefcase aria-hidden />} isLoading={convert.isPending}>
-            {t('convert')}
-          </Button>
-        </div>
+        <Button type="submit" variant="secondary" className="self-start" icon={<LuBriefcase aria-hidden />} isLoading={convert.isPending}>
+          {t('convert')}
+        </Button>
       </form>
       <ConfirmDialog
         isOpen={pendingAgency !== null}
@@ -72,6 +65,6 @@ export function ConvertToAgencySection() {
         onConfirm={confirm}
         onClose={() => setPendingAgency(null)}
       />
-    </section>
+    </SettingsSection>
   )
 }

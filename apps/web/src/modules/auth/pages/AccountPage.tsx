@@ -1,5 +1,6 @@
 import { UserProfile } from '@clerk/react'
 import { ClerkCard } from '@/modules/auth/components/ClerkCard'
+import { InstallAppPanel } from '@/modules/auth/components/InstallAppPanel'
 import { WhatsappAlertsPanel } from '@/modules/auth/components/WhatsappAlertsPanel'
 import { authMessages } from '@/modules/auth/messages'
 import { PageHeader } from '@/modules/core/components/PageHeader'
@@ -17,6 +18,7 @@ export function AccountPage() {
     <>
       <PageHeader title={t('account')} description={t('accountDescription')} />
       <WhatsappAlertsPanel />
+      <InstallAppPanel />
       <ClerkCard>
         <UserProfile path="/account" routing="path" appearance={{ elements: FULL_WIDTH_PROFILE }} />
       </ClerkCard>

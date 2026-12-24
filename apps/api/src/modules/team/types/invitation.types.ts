@@ -22,6 +22,7 @@ interface Invitation {
 type NewInvitation = Pick<Invitation, 'organizationId' | 'email' | 'role' | 'tokenHash' | 'invitedBy' | 'language' | 'expiresAt'>
 
 interface InvitationMessage {
+  organizationId?: string
   email: string
   token: string
   organizationName: string

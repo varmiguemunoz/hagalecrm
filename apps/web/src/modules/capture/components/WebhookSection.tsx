@@ -32,22 +32,22 @@ export function WebhookSection({ crmId }: { crmId: string }) {
     })
 
   return (
-    <section aria-labelledby={titleId} className="flex max-w-3xl flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="max-w-2xl">
-          <h2 id={titleId} className="title-display text-section-title">
+    <div role="group" aria-labelledby={titleId} className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+        <div className="flex max-w-xl flex-col gap-1">
+          <h3 id={titleId} className="font-semibold">
             {t('webhookTitle')}
-          </h2>
-          <p className="mt-2 text-muted">{t('webhookBody')}</p>
+          </h3>
+          <p className="text-sm text-muted">{t('webhookBody')}</p>
         </div>
-        <Button variant="ghost" icon={<LuBookOpen aria-hidden />} onClick={() => setIsGuideOpen(true)}>
+        <Button variant="ghost" size="sm" icon={<LuBookOpen aria-hidden />} onClick={() => setIsGuideOpen(true)}>
           {t('webhookGuide')}
         </Button>
       </div>
       {!integration ? (
         <Skeleton className="h-24 w-full" />
       ) : integration.isConfigured ? (
-        <div className="flex flex-col gap-8 rounded-ui border border-line bg-surface p-5">
+        <div className="flex flex-col gap-6 rounded-ui border border-line bg-surface p-5">
           <WebhookAddress integration={integration} freshKey={freshKey} />
           <Button
             variant="secondary"
@@ -77,6 +77,6 @@ export function WebhookSection({ crmId }: { crmId: string }) {
         onClose={() => setIsConfirming(false)}
       />
       <WebhookGuideDrawer isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
-    </section>
+    </div>
   )
 }

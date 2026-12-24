@@ -8,18 +8,26 @@ import { CrmAgreementRepository } from '@/modules/workspaces/repositories/crm-ag
 import { MembershipRepository } from '@/modules/workspaces/repositories/membership.repository'
 import { OrganizationRepository } from '@/modules/workspaces/repositories/organization.repository'
 import type { CrmAgreementTerms, CrmWithAgreement } from '@/modules/workspaces/types/crm-agreement.types'
-import type { CrmSearch, OrganizationStatus } from '@/modules/workspaces/types/organization.types'
+import type { CrmSearch, CrmType, Organization, OrganizationStatus } from '@/modules/workspaces/types/organization.types'
 
 interface CreateStandaloneCrmCommand {
   userId: string
   name: string
+  crmType: CrmType
 }
 
 interface CreateAgencyCrmCommand {
   actorId: string
   agencyId: string
   name: string
+  crmType: CrmType
   agreement: CrmAgreementTerms | null
+}
+
+interface ChangeCrmTypeCommand {
+  actorId: string
+  crm: Organization
+  crmType: CrmType
 }
 
 interface UpdateAgencyCrmCommand {
@@ -39,11 +47,11 @@ class CrmsService {
     private readonly unitOfWork: UnitOfWork,
   ) {}
 
-  async createStandalone({ userId, name }: CreateStandaloneCrmCommand) {
+  async createStandalone({ userId, name, crmType }: CreateStandaloneCrmCommand) {
     return this.unitOfWork.run(async () => {
       assertCanOnboard(await this.memberships.listByUser(userId))
 
-      const crm = await this.organizations.create({ type: 'crm', name, status: 'active', parentAgencyId: null })
+      const crm = await this.organizations.create({ type: 'crm', name, status: 'active', parentAgencyId: null, crmType })
       await this.memberships.save({ userId, organizationId: crm.id, role: 'admin' })
       await this.auditLog.record({
         organizationId: crm.id,
@@ -51,18 +59,18 @@ class CrmsService {
         action: 'crm.created',
         entityType: 'organization',
         entityId: crm.id,
-        changes: { name },
+        changes: { name, crmType },
       })
 
       return crm
     })
   }
 
-  async createForAgency({ actorId, agencyId, name, agreement }: CreateAgencyCrmCommand) {
+  async createForAgency({ actorId, agencyId, name, crmType, agreement }: CreateAgencyCrmCommand) {
     return this.unitOfWork.run(async () => {
       if (agreement) assertValidAgreement(agreement)
 
-      const crm = await this.organizations.create({ type: 'crm', name, status: 'active', parentAgencyId: agencyId })
+      const crm = await this.organizations.create({ type: 'crm', name, status: 'active', parentAgencyId: agencyId, crmType })
       const savedAgreement = agreement ? await this.agreements.save(crm.id, agreement) : null
       await this.auditLog.record({
         organizationId: agencyId,
@@ -70,10 +78,26 @@ class CrmsService {
         action: 'agency.crm_created',
         entityType: 'organization',
         entityId: crm.id,
-        changes: { name, agreement },
+        changes: { name, crmType, agreement },
       })
 
       return { crm, agreement: savedAgreement }
+    })
+  }
+
+  async changeType({ actorId, crm, crmType }: ChangeCrmTypeCommand) {
+    const previousType = crm.crmType
+    return this.unitOfWork.run(async () => {
+      const updated = await this.organizations.update(crm.id, { crmType })
+      await this.auditLog.record({
+        organizationId: crm.id,
+        actorId,
+        action: 'crm.type_changed',
+        entityType: 'organization',
+        entityId: crm.id,
+        changes: { from: previousType, to: crmType },
+      })
+      return updated
     })
   }
 
@@ -115,4 +139,4 @@ class CrmsService {
   }
 }
 
-export { CrmsService, type CreateAgencyCrmCommand, type CreateStandaloneCrmCommand, type UpdateAgencyCrmCommand }
+export { type ChangeCrmTypeCommand, CrmsService, type CreateAgencyCrmCommand, type CreateStandaloneCrmCommand, type UpdateAgencyCrmCommand }

@@ -1,5 +1,6 @@
 import { stageCategorySchema } from '@hagalecrm/shared'
 import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { LuGripVertical, LuTrash2 } from 'react-icons/lu'
 import { Button } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
@@ -25,7 +26,7 @@ export function SortableStageRow({ row, position, canRemove, onChange, onRemove 
   return (
     <li
       ref={setNodeRef}
-      style={{ transform: transform ? `translate3d(${transform.x}px, ${transform.y}px, 0)` : undefined, transition }}
+      style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
         'flex flex-wrap items-center gap-2 bg-surface px-2 py-2.5 sm:flex-nowrap',
         isDragging && 'relative z-10 rounded-ui shadow-lg ring-1 ring-accent',

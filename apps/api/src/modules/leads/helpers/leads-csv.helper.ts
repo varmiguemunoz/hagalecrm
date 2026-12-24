@@ -19,6 +19,14 @@ const BASE_COLUMNS = [
   'currency',
   'origin',
   'created_at',
+  'updated_at',
+  'first_contacted_at',
+  'qualified_at',
+  'won_at',
+  'lost_at',
+  'discarded_at',
+  'discard_category',
+  'discard_reason',
 ]
 
 function cell(value: string | number | null) {
@@ -26,6 +34,10 @@ function cell(value: string | number | null) {
   const text = String(value)
   const safe = FORMULA_START.test(text) ? `'${text}` : text
   return NEEDS_QUOTES.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
+}
+
+function isoOrNull(date: Date | null | undefined) {
+  return date ? date.toISOString() : null
 }
 
 function attributeKeysOf(rows: ExportedLead[]) {
@@ -49,6 +61,14 @@ function rowOf({ lead, stageName, ownerName }: ExportedLead, attributeKeys: stri
     lead.currency,
     lead.origin,
     lead.createdAt.toISOString(),
+    lead.updatedAt.toISOString(),
+    isoOrNull(lead.milestones.firstContactedAt),
+    isoOrNull(lead.milestones.qualifiedAt),
+    isoOrNull(lead.milestones.wonAt),
+    isoOrNull(lead.milestones.lostAt),
+    isoOrNull(lead.discard?.discardedAt),
+    lead.discard?.category ?? null,
+    lead.discard?.reason ?? null,
   ]
   return [...base, ...attributeKeys.map((key) => lead.attributes[key] ?? null)]
 }

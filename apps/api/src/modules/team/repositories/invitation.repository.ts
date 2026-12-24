@@ -50,6 +50,10 @@ class InvitationRepository {
   async revoke(id: string): Promise<void> {
     await this.model.updateOne({ _id: toObjectId(id) }, { $set: { status: 'revoked' } })
   }
+
+  async deleteAllOfOrganization(organizationId: string): Promise<void> {
+    await this.model.deleteMany({ organizationId: toObjectId(organizationId) })
+  }
 }
 
 export { InvitationRepository }

@@ -8,3 +8,5 @@ dist
 **/.claude/settings.local.json
 docs/
 Claude outputs/
+.atl/
+.claude/

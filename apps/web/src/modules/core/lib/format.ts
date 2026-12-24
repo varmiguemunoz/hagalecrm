@@ -1,3 +1,4 @@
+import type { MoneyByCurrency } from '@hagalecrm/shared'
 import type { Locale } from '@/modules/core/types/i18n.types'
 
 const INTL_LOCALE: Record<Locale, string> = { es: 'es', en: 'en-US' }
@@ -11,6 +12,11 @@ export function formatMoney(amountInCents: number, currency: string, locale: Loc
   const code = currency.toUpperCase()
   const amount = amountInCents / 10 ** currencyDecimals(code)
   return new Intl.NumberFormat(INTL_LOCALE[locale], { style: 'currency', currency: code }).format(amount)
+}
+
+export function formatMoneyList(amounts: MoneyByCurrency[], locale: Locale, empty: string) {
+  if (amounts.length === 0) return empty
+  return amounts.map(({ currency, amountCents }) => formatMoney(amountCents, currency, locale)).join(' · ')
 }
 
 export function formatNumber(value: number, locale: Locale) {

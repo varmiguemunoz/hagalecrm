@@ -1,7 +1,7 @@
 import { UserButton } from '@clerk/react'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { LuMessageCircle } from 'react-icons/lu'
+import { LuDownload, LuMessageCircle } from 'react-icons/lu'
 import { WhatsappAlertsModal } from '@/modules/auth/components/WhatsappAlertsModal'
 import { authQueries } from '@/modules/auth/hooks/auth.queries'
 import { authMessages } from '@/modules/auth/messages'
@@ -28,6 +28,7 @@ export function UserMenu() {
             labelIcon={<LuMessageCircle aria-hidden />}
             onClick={() => setIsWhatsappOpen(true)}
           />
+          <UserButton.Link label={t('installApp')} labelIcon={<LuDownload aria-hidden />} href="/account#install-app" />
         </UserButton.MenuItems>
       </UserButton>
       <WhatsappAlertsModal isOpen={isWhatsappOpen} phone={me?.user.phone ?? null} onClose={() => setIsWhatsappOpen(false)} />

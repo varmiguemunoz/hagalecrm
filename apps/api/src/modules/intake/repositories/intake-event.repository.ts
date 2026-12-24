@@ -36,6 +36,10 @@ class IntakeEventRepository {
   countErrors(crmId: string, since: Date) {
     return this.model.countDocuments({ crmId: toObjectId(crmId), status: 'error', receivedAt: { $gte: since } })
   }
+
+  async deleteAllOfCrm(crmId: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId) })
+  }
 }
 
 export { IntakeEventRepository }

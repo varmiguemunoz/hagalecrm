@@ -50,6 +50,7 @@ class OrganizationRepository {
   async create(organization: NewOrganization) {
     const document = await this.model.create({
       ...organization,
+      crmType: organization.crmType ?? null,
       parentAgencyId: organization.parentAgencyId ? toObjectId(organization.parentAgencyId) : null,
       createdAt: new Date(),
     })
@@ -65,6 +66,10 @@ class OrganizationRepository {
     if (!document) throw new DomainError('NOT_FOUND', 'Organization not found')
 
     return toOrganization(document)
+  }
+
+  async delete(id: string) {
+    await this.model.deleteOne({ _id: toObjectId(id) })
   }
 }
 

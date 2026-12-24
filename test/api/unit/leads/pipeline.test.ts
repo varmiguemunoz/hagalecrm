@@ -28,7 +28,7 @@ async function setUp() {
   const people = new FixedCrmPeople([{ userId: 'sam', name: 'Sam', email: null, source: 'direct', hasPhone: false }])
   const timeline = new InMemoryActivityRepository()
   const history = new LeadHistory(auditLog, timeline, new InMemoryOutbox())
-  const leadsService = new LeadsService(leads, stageRepository, people, history, immediateUnitOfWork)
+  const leadsService = new LeadsService(leads, stageRepository, people, history, immediateUnitOfWork, () => NOW)
   const stageList = await stageRepository.listByCrm(CRM)
   const stageId = (name: string) => stageList.find((stage) => stage.name === name)?.id ?? ''
   const lead = await leadsService.create({ crmId: CRM, actorId: 'sam', origin: 'manual', fields: leadFields() })

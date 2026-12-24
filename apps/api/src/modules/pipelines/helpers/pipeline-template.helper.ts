@@ -1,6 +1,6 @@
 import type { StageCategory } from '@/modules/pipelines/types/stage.types'
 
-export type PipelineTemplate = 'rentals' | 'b2b' | 'generic'
+export type PipelineTemplate = 'rentals' | 'b2b' | 'generic' | 'services' | 'products' | 'courses'
 export type ContentLanguage = 'es' | 'en'
 
 interface TemplateStage {
@@ -37,6 +37,31 @@ const TEMPLATES: Record<PipelineTemplate, TemplateStage[]> = {
     stage('in_progress', 'Negociación', 'Negotiation'),
     stage('won', 'Ganado', 'Won'),
     stage('lost', 'Perdido', 'Lost'),
+  ],
+  services: [
+    stage('new', 'Solicitud', 'Request'),
+    stage('contacted', 'Contactado', 'Contacted'),
+    stage('qualified', 'Diagnóstico', 'Discovery'),
+    stage('in_progress', 'Cotización enviada', 'Quote sent'),
+    stage('in_progress', 'Negociación', 'Negotiation'),
+    stage('won', 'Contratado', 'Hired'),
+    stage('lost', 'Perdido', 'Lost'),
+  ],
+  products: [
+    stage('new', 'Interesado', 'Interested'),
+    stage('contacted', 'Contactado', 'Contacted'),
+    stage('qualified', 'Visita agendada', 'Visit booked'),
+    stage('in_progress', 'Cotización', 'Quote'),
+    stage('won', 'Vendido', 'Sold'),
+    stage('lost', 'Perdido', 'Lost'),
+  ],
+  courses: [
+    stage('new', 'Interesado', 'Interested'),
+    stage('contacted', 'Contactado', 'Contacted'),
+    stage('qualified', 'Información enviada', 'Info sent'),
+    stage('in_progress', 'Pago pendiente', 'Payment pending'),
+    stage('won', 'Inscrito', 'Enrolled'),
+    stage('lost', 'No se inscribió', 'Did not enroll'),
   ],
 }
 

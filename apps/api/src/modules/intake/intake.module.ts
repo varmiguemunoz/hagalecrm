@@ -10,11 +10,13 @@ import { INTEGRATION_MODEL, IntegrationSchema } from '@/modules/intake/schemas/i
 import { IntakeEventsService } from '@/modules/intake/services/intake-events.service'
 import { IntakeLeadsService } from '@/modules/intake/services/intake-leads.service'
 import { LeadImportService } from '@/modules/intake/services/lead-import.service'
+import { IntakeAlarmService } from '@/modules/intake/services/intake-alarm.service'
 import { LeadIntakeService } from '@/modules/intake/services/lead-intake.service'
 import { WebhookIntegrationService } from '@/modules/intake/services/webhook-integration.service'
 import { IntakeLeadEventsSubscriber } from '@/modules/intake/subscribers/intake-lead-events.subscriber'
 import { LeadsModule } from '@/modules/leads/leads.module'
 import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
+import { IntakeCrmEventsSubscriber } from '@/modules/intake/subscribers/intake-crm-events.subscriber'
 
 @Module({
   imports: [
@@ -28,10 +30,12 @@ import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
   ],
   controllers: [IntakeController, IntegrationsController],
   providers: [
+    IntakeCrmEventsSubscriber,
     IntakeEventRepository,
     IntegrationRepository,
     IntakeLeadsService,
     LeadIntakeService,
+    IntakeAlarmService,
     LeadImportService,
     IntakeEventsService,
     WebhookIntegrationService,

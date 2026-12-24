@@ -30,9 +30,15 @@ interface CountByKey {
   count: number
 }
 
+interface MoneyTotal {
+  currency: string
+  amountCents: number
+  count: number
+}
+
 interface Period {
   from: Date
   to: Date
 }
 
-export type { CountByKey, CountField, Granularity, Period, PeriodSummary, PeriodTotals, SeriesPoint }
+export type { CountByKey, CountField, Granularity, MoneyTotal, Period, PeriodSummary, PeriodTotals, SeriesPoint }

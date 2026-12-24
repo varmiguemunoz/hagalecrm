@@ -1,5 +1,6 @@
 import type { PERIOD_PRESETS } from '@/modules/dashboards/lib/period'
 import type { Granularity, SeriesPoint } from '@hagalecrm/shared'
+import type { useDashboardEditor } from '@/modules/dashboards/hooks/useDashboardEditor'
 
 export interface BarItem {
   key: string
@@ -16,3 +17,5 @@ export interface SeriesChartProps {
   granularity: Granularity
   timeZone: string
 }
+
+export type DashboardEditor = ReturnType<typeof useDashboardEditor>

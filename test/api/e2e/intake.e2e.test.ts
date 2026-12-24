@@ -13,8 +13,10 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Organization } from '@/modules/workspaces'
+import { EmailSender } from '@/core/email/email-sender'
 import { PipelineSeedService } from '@/modules/pipelines'
 import { authHeader } from '@test/support/fake-auth'
+import { InMemoryEmailSender } from '@test/support/in-memory-team'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 import { workspaceFactory } from '@test/support/workspace-factory'
 
@@ -23,6 +25,7 @@ describe('Lead capture', () => {
   let crm: Organization
   let otherCrm: Organization
   let key: string
+  const emails = new InMemoryEmailSender()
 
   const as = (userId: string) => ({
     get: (path: string) => request(app.getHttpServer()).get(path).set(authHeader(userId)),
@@ -37,7 +40,7 @@ describe('Lead capture', () => {
     leadPageSchema.parse((await as(userId).get(`/crms/${crmId}/leads`).expect(200)).body)
 
   beforeAll(async () => {
-    app = await createTestApp()
+    app = await createTestApp((builder) => builder.overrideProvider(EmailSender).useValue(emails))
     const create = workspaceFactory(app)
     crm = await create.crm('Clínica Sonrisa', null)
     otherCrm = await create.crm('Taller Ruiz', null)
@@ -97,6 +100,15 @@ describe('Lead capture', () => {
     expect(events.items[0]?.payload).toContain('Sin contacto')
   })
 
+  it('emails an alarm when a webhook lead cannot get in', async () => {
+    const alarm = emails.sent.find((email) => email.to === 'alerts@hagale.test')
+
+    expect(alarm?.subject).toBe('Alarma: Un lead del webhook no entró en Clínica Sonrisa')
+    expect(alarm?.text).toContain('missing_contact')
+    expect(alarm?.text).toContain(`/crm/${crm.id}`)
+    expect(alarm?.text).toContain('Recepciones')
+  })
+
   it('rejects unknown keys and allows posts from any website', async () => {
     await request(app.getHttpServer()).post('/intake/hk_unknown').send({ email: 'ana@example.com' }).expect(404)
     const preflight = await request(app.getHttpServer())
@@ -139,6 +151,9 @@ describe('Lead capture', () => {
     expect(response.headers['content-type']).toContain('text/csv')
     expect(response.text.split('\r\n')).toHaveLength(2)
     expect(response.text).toContain('Valentina')
+    expect(response.text.split('\r\n')[0]).toContain(
+      'first_contacted_at,qualified_at,won_at,lost_at,discarded_at,discard_category,discard_reason',
+    )
   })
 
   describe('leads sent inside objects', () => {
@@ -182,29 +197,23 @@ describe('Lead capture', () => {
       leadSchema.parse((await as('marta').get(`/crms/${crm.id}/leads/${leadId}`).expect(200)).body)
 
     it('needs a key before saving settings and only accepts people of the CRM', async () => {
-      await as('tom')
-        .put(`/crms/${otherCrm.id}/integrations/webhook/settings`, { defaultOwnerId: null, defaultSource: null, defaultCampaign: null })
-        .expect(409)
-      const unknown = await as('marta')
-        .put(settingsPath(), { defaultOwnerId: 'tom', defaultSource: null, defaultCampaign: null })
-        .expect(400)
+      await as('tom').put(`/crms/${otherCrm.id}/integrations/webhook/settings`, { defaultOwnerId: null }).expect(409)
+      const unknown = await as('marta').put(settingsPath(), { defaultOwnerId: 'tom' }).expect(400)
       expect(apiErrorSchema.parse(unknown.body).reason).toBe('unknown_owner')
-      await as('pedro').put(settingsPath(), { defaultOwnerId: null, defaultSource: null, defaultCampaign: null }).expect(403)
+      await as('pedro').put(settingsPath(), { defaultOwnerId: null }).expect(403)
     })
 
-    it('fills owner, source and campaign from the settings', async () => {
-      const saved = await as('marta')
-        .put(settingsPath(), { defaultOwnerId: 'pedro', defaultSource: 'dForms', defaultCampaign: ' Enero ' })
-        .expect(200)
-      expect(webhookIntegrationSchema.parse(saved.body).settings).toEqual({
-        defaultOwnerId: 'pedro',
-        defaultSource: 'dForms',
-        defaultCampaign: 'Enero',
-      })
+    it('fills the owner from the settings and takes source and campaign only from the form', async () => {
+      const saved = await as('marta').put(settingsPath(), { defaultOwnerId: 'pedro' }).expect(200)
+      expect(webhookIntegrationSchema.parse(saved.body).settings).toEqual({ defaultOwnerId: 'pedro' })
 
-      const result = intakeResultSchema.parse((await intake({ nombre: 'Rosa', telefono: '3017770001' }).expect(201)).body)
+      const sent = intakeResultSchema.parse(
+        (await intake({ nombre: 'Rosa', telefono: '3017770001', utm_source: 'meta', utm_campaign: 'Enero' }).expect(201)).body,
+      )
+      const bare = intakeResultSchema.parse((await intake({ nombre: 'Inés', telefono: '3017770002' }).expect(201)).body)
 
-      expect(await leadById(result.leadId)).toMatchObject({ ownerId: 'pedro', source: 'dForms', campaign: 'Enero' })
+      expect(await leadById(sent.leadId)).toMatchObject({ ownerId: 'pedro', source: 'meta', campaign: 'Enero' })
+      expect(await leadById(bare.leadId)).toMatchObject({ ownerId: 'pedro', source: null, campaign: null })
     })
 
     it('assigns the person named in the form, with value, message and additional data', async () => {

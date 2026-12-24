@@ -21,6 +21,7 @@ import { DomainErrorFilter } from '@/core/errors/domain-error.filter'
 import { OutboxModule } from '@/core/events/outbox.module'
 import { PersistenceModule } from '@/core/database/persistence.module'
 import { RedisModule } from '@/core/cache/redis.module'
+import { AlertsModule } from '@/core/alerts/alerts.module'
 import { RedisThrottlerStorage } from '@/core/cache/throttler-storage.redis'
 
 const ONE_MINUTE = 60_000
@@ -34,6 +35,7 @@ const REQUESTS_PER_MINUTE = 120
     RedisModule,
     AuditModule,
     EmailModule,
+    AlertsModule,
     WhatsappModule,
     TimeModule,
     ThrottlerModule.forRootAsync({

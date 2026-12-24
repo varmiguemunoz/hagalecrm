@@ -32,13 +32,14 @@ export const leadFormSchema = z
     value: optionalAmountText,
     currency: currencySchema,
     ownerId: z.string(),
+    stageId: z.string(),
     attributes: z.array(attributeRowSchema).max(50),
   })
   .refine(({ phone, email }) => Boolean(phone || email), { path: ['phone'], params: { reason: 'phoneOrEmail' } })
 
 const textOrNull = (text: string) => text.trim() || null
 
-export function leadFormDefaults(lead: Lead | null): LeadFormInput {
+export function leadFormDefaults(lead: Lead | null, stageId = ''): LeadFormInput {
   return {
     name: lead?.name ?? '',
     company: lead?.company ?? '',
@@ -50,6 +51,7 @@ export function leadFormDefaults(lead: Lead | null): LeadFormInput {
     value: centsToText(lead?.valueCents ?? null),
     currency: lead?.currency ?? 'USD',
     ownerId: lead?.ownerId ?? '',
+    stageId,
     attributes: Object.entries(lead?.attributes ?? {}).map(([key, value]) => ({ key, value })),
   }
 }
@@ -72,5 +74,6 @@ export function toLeadFields(values: LeadFormValues): CreateLead {
     currency: values.currency,
     ownerId: values.ownerId || null,
     attributes: toAttributes(values.attributes),
+    ...(values.stageId && { stageId: values.stageId }),
   }
 }

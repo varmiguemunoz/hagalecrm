@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { crmTypeSchema } from './crm-type.contract.js'
 import { isoDateSchema } from './date.contract.js'
 import { objectIdSchema } from './pagination.contract.js'
 
@@ -14,6 +15,7 @@ export const organizationSchema = z.object({
   name: organizationNameSchema,
   status: organizationStatusSchema,
   parentAgencyId: objectIdSchema.nullable(),
+  crmType: crmTypeSchema.nullable(),
   createdAt: isoDateSchema,
 })
 

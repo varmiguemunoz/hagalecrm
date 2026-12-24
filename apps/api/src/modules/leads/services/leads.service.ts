@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common'
+import { Inject, Injectable } from '@nestjs/common'
 import { UnitOfWork } from '@/core/database/unit-of-work'
+import { CLOCK, type Clock } from '@/core/time/clock'
 import { CrmPeopleService } from '@/modules/leads/services/crm-people.service'
 import { normalizeContact } from '@/modules/leads/helpers/contact.helper'
 import { LeadHistory } from '@/modules/leads/services/lead-history.service'
 import { Lead } from '@/modules/leads/entities/lead.entity'
-import { duplicateLead } from '@/modules/leads/errors/lead.errors'
+import { duplicateLead, unknownStage } from '@/modules/leads/errors/lead.errors'
 import type { LeadFilter } from '@/modules/leads/helpers/lead-filter.helper'
 import { LeadRepository } from '@/modules/leads/repositories/lead.repository'
 import type { LeadFields, LeadOrigin } from '@/modules/leads/types/lead.types'
@@ -17,6 +18,7 @@ interface CreateLead {
   actorId: string
   origin: LeadOrigin
   fields: LeadFields
+  stageId?: string
 }
 
 interface UpdateLead {
@@ -34,6 +36,7 @@ class LeadsService {
     private readonly people: CrmPeopleService,
     private readonly history: LeadHistory,
     private readonly unitOfWork: UnitOfWork,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   list(crmId: string, filter: LeadFilter) {
@@ -48,10 +51,10 @@ class LeadsService {
     return this.leads.findDuplicate(crmId, normalizeContact(contact))
   }
 
-  create({ crmId, actorId, origin, fields }: CreateLead) {
+  create({ crmId, actorId, origin, fields, stageId }: CreateLead) {
     return this.unitOfWork.run(async () => {
-      const stageId = await this.firstStageId(crmId)
-      const newLead = Lead.createNew({ crmId, actorId, origin, stageId, fields })
+      const stage = await this.stageFor(crmId, stageId)
+      const newLead = Lead.createNew({ crmId, actorId, origin, stage, fields, now: this.clock() })
       await this.assertNotDuplicate(crmId, newLead)
       await this.people.assertCanOwnLeads(crmId, newLead.ownerId)
 
@@ -81,10 +84,13 @@ class LeadsService {
     if (existing) throw duplicateLead(existing.id)
   }
 
-  private async firstStageId(crmId: string) {
+  private async stageFor(crmId: string, stageId: string | undefined) {
     const stages = await this.stages.listByCrm(crmId)
-    const sorted = [...stages].sort((first, second) => first.order - second.order)
-    return sorted[0]?.id ?? null
+    if (!stageId) return [...stages].sort((first, second) => first.order - second.order)[0] ?? null
+
+    const stage = stages.find((candidate) => candidate.id === stageId)
+    if (!stage) throw unknownStage()
+    return stage
   }
 }
 

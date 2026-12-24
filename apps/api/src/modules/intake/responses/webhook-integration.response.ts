@@ -1,7 +1,7 @@
 import type { WebhookIntegration as WebhookIntegrationResponse } from '@hagalecrm/shared'
 import type { WebhookIntegration, WebhookSettings } from '@/modules/intake/types/integration.types'
 
-const EMPTY_WEBHOOK_SETTINGS: WebhookSettings = { defaultOwnerId: null, defaultSource: null, defaultCampaign: null }
+const EMPTY_WEBHOOK_SETTINGS: WebhookSettings = { defaultOwnerId: null }
 
 const isoOrNull = (date: Date | null | undefined) => date?.toISOString() ?? null
 

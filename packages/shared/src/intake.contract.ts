@@ -1,6 +1,5 @@
 import { z } from 'zod'
 import { isoDateSchema } from './date.contract.js'
-import { optionalText } from './lead.contract.js'
 import { objectIdSchema, pageQuerySchema, pageSchema } from './pagination.contract.js'
 
 export const intakeStatusSchema = z.enum(['created', 'duplicate', 'error'])
@@ -12,8 +11,6 @@ export const intakeResultSchema = z.object({
 
 export const webhookSettingsSchema = z.object({
   defaultOwnerId: z.string().min(1).max(64).nullable(),
-  defaultSource: optionalText(80),
-  defaultCampaign: optionalText(120),
 })
 
 export const webhookIntegrationSchema = z.object({

@@ -50,9 +50,9 @@ class LeadsController {
   async create(
     @CurrentUserId() actorId: string,
     @CurrentCrmAccess() access: CrmRequestAccess,
-    @Body({ schema: createLeadSchema }) fields: CreateLead,
+    @Body({ schema: createLeadSchema }) { stageId, ...fields }: CreateLead,
   ): Promise<Lead> {
-    return toLeadResponse(await this.leads.create({ crmId: access.organization.id, actorId, origin: 'manual', fields }))
+    return toLeadResponse(await this.leads.create({ crmId: access.organization.id, actorId, origin: 'manual', fields, stageId }))
   }
 
   @ApiContract({ summary: 'Get a lead', response: leadSchema })

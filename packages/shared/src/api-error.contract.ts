@@ -21,6 +21,7 @@ export const apiErrorReasonSchema = z.enum([
   'not_author',
   'not_allowed',
   'invalid_payload',
+  'agency_only',
 ])
 
 export const apiErrorSchema = z.object({

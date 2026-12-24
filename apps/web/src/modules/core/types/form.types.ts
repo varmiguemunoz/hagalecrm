@@ -11,3 +11,9 @@ export interface FieldTexts {
 }
 
 export type FieldIds = ReturnType<typeof useFieldIds>
+
+export interface RichOption<Value extends string = string> {
+  value: Value
+  title: string
+  description?: string
+}

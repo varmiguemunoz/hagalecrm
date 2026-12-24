@@ -192,6 +192,9 @@ progress.spinner::-moz-progress-bar {
       flip-inline,
       flip-block flip-inline;
   }
+  [popover].anchored-popover.anchor-width {
+    width: anchor-size(width);
+  }
 }
 
 @supports not (position-area: block-end) {
@@ -199,5 +202,9 @@ progress.spinner::-moz-progress-bar {
     position: fixed;
     inset: 4rem 1rem auto;
     margin: 0 auto;
+  }
+
+  [popover].anchored-popover.anchor-width {
+    width: min(32rem, calc(100vw - 2rem));
   }
 }

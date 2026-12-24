@@ -1,5 +1,6 @@
 type OrganizationType = 'agency' | 'crm'
 type OrganizationStatus = 'active' | 'inactive'
+type CrmType = 'lead_generation' | 'services' | 'in_person_products' | 'courses' | 'generic'
 
 interface Organization {
   id: string
@@ -7,12 +8,13 @@ interface Organization {
   name: string
   status: OrganizationStatus
   parentAgencyId: string | null
+  crmType: CrmType | null
   createdAt: Date
 }
 
-type NewOrganization = Omit<Organization, 'id' | 'createdAt'>
+type NewOrganization = Omit<Organization, 'id' | 'createdAt' | 'crmType'> & { crmType?: CrmType | null }
 
-type OrganizationChanges = Partial<Pick<Organization, 'name' | 'status' | 'parentAgencyId'>>
+type OrganizationChanges = Partial<Pick<Organization, 'name' | 'status' | 'parentAgencyId' | 'crmType'>>
 
 interface CrmSearch {
   search?: string
@@ -25,4 +27,13 @@ interface CrmSearchResult {
   total: number
 }
 
-export type { CrmSearch, CrmSearchResult, NewOrganization, Organization, OrganizationChanges, OrganizationStatus, OrganizationType }
+export type {
+  CrmSearch,
+  CrmType,
+  CrmSearchResult,
+  NewOrganization,
+  Organization,
+  OrganizationChanges,
+  OrganizationStatus,
+  OrganizationType,
+}

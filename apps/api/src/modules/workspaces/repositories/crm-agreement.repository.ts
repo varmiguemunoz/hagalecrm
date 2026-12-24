@@ -36,6 +36,10 @@ class CrmAgreementRepository {
 
     return toAgreement(document)
   }
+
+  async deleteAllOfCrm(crmId: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId) })
+  }
 }
 
 export { CrmAgreementRepository }
