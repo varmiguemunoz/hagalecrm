@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { agencyCrmsKeys } from '@/modules/agency-crms/hooks/agency-crms.queries'
-import { agencyCrmAgreementPath, agencyCrmPath } from '@/modules/agency-crms/lib/agency-crm-paths'
+import { agencyCrmPath } from '@/modules/agency-crms/lib/agency-crm-paths'
 import { agencyCrmsMessages } from '@/modules/agency-crms/messages'
 import { agencyCrmsService } from '@/modules/agency-crms/services/agency-crms.service'
 import { useT } from '@/modules/core/lib/i18n'
@@ -23,15 +23,13 @@ function useRefreshAgencyCrms(agencyId: string) {
 
 export function useCreateAgencyCrm(agencyId: string) {
   const t = useT(agencyCrmsMessages)
-  const navigate = useNavigate()
   const refresh = useRefreshAgencyCrms(agencyId)
 
   return useMutation({
     mutationFn: (crm: CreateAgencyCrm) => agencyCrmsService.create(agencyId, crm),
     onSuccess: async (crm) => {
       await refresh()
-      toast.success(t('crmCreated'))
-      await navigate(agencyCrmAgreementPath(agencyId, crm.id))
+      toast.success(t('crmCreated', { name: crm.name }))
     },
   })
 }

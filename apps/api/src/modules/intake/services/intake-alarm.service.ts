@@ -27,8 +27,8 @@ class IntakeAlarmService {
       kind: 'intake_failed',
       crmId,
       summary: `Un lead del webhook no entró en ${crmName}`,
-      detail: `${detail}. Revisa el payload en Captura de leads.`,
-      path: `/crm/${crmId}/capture`,
+      detail: `${detail}. Revisa el payload en Recepciones, dentro del panel de avisos del CRM.`,
+      path: `/crm/${crmId}`,
     })
   }
 

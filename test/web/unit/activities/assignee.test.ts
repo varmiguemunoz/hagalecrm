@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { knownAssignee } from '@/modules/activities/lib/assignee'
 
-const people = [{ userId: 'ana', name: 'Ana', email: 'ana@example.com' }]
+const people = [{ userId: 'ana', name: 'Ana', email: 'ana@example.com', source: 'direct' as const, hasPhone: false }]
 
 describe('knownAssignee', () => {
   it('keeps people of the CRM and leaves anyone else unassigned', () => {

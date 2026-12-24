@@ -71,8 +71,6 @@ class LeadIntakeService {
     return {
       ...fields,
       ownerId: chooseOwner(members, extras.ownerEmail, settings.defaultOwnerId),
-      source: fields.source ?? settings.defaultSource,
-      campaign: fields.campaign ?? settings.defaultCampaign,
     }
   }
 }

@@ -1,7 +1,5 @@
 interface WebhookSettings {
   defaultOwnerId: string | null
-  defaultSource: string | null
-  defaultCampaign: string | null
 }
 
 interface WebhookIntegration {

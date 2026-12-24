@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { type ComponentType, useState } from 'react'
 import { LuBell } from 'react-icons/lu'
 import { Drawer } from '@/modules/core/components/Drawer'
 import { useT } from '@/modules/core/lib/i18n'
@@ -9,7 +9,11 @@ import { notificationsMessages } from '@/modules/notifications/messages'
 
 const MAX_BADGE = 9
 
-export function NotificationsButton() {
+interface NotificationsButtonProps {
+  Footer?: ComponentType<{ onNavigate: () => void }>
+}
+
+export function NotificationsButton({ Footer }: NotificationsButtonProps) {
   const t = useT(notificationsMessages)
   const [isOpen, setIsOpen] = useState(false)
   const unread = useQuery(notificationsQueries.unreadCount()).data ?? 0
@@ -38,7 +42,7 @@ export function NotificationsButton() {
         {t('open')}
       </button>
       <Drawer isOpen={isOpen} onClose={() => setIsOpen(false)} label={t('title')} size="wide">
-        {isOpen && <NotificationsPanel onClose={() => setIsOpen(false)} />}
+        {isOpen && <NotificationsPanel onClose={() => setIsOpen(false)} Footer={Footer} />}
       </Drawer>
     </>
   )

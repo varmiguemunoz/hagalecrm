@@ -1,5 +1,6 @@
+import { CRM_TYPES, DEFAULT_CRM_TYPE } from '@hagalecrm/shared'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { LuArrowLeft } from 'react-icons/lu'
 import { FormError } from '@/modules/core/components/form/FormError'
 import { TextField } from '@/modules/core/components/form/TextField'
@@ -9,7 +10,7 @@ import { useLocale, useT } from '@/modules/core/lib/i18n'
 import { useCreateFailureMessage, useCreateWorkspace } from '@/modules/onboarding/hooks/useCreateWorkspace'
 import { onboardingMessages } from '@/modules/onboarding/messages'
 import { onboardingService } from '@/modules/onboarding/services/onboarding.service'
-import { PipelineTemplateField } from '@/modules/pipelines'
+import { CrmTypeField, PipelineTemplateField } from '@/modules/pipelines'
 import { crmFormSchema } from '@/modules/onboarding/lib/crm-form'
 import type { CrmForm } from '@/modules/onboarding/types/onboarding.types'
 
@@ -18,7 +19,10 @@ export function CrmOnboardingForm({ onBack }: { onBack: () => void }) {
   const { locale } = useLocale()
   const createCrm = useCreateWorkspace(onboardingService.createCrm, t('crmCreated'))
   const failureMessage = useCreateFailureMessage(createCrm.error)
-  const { register, handleSubmit, formState } = useForm<CrmForm>({ resolver: zodResolver(crmFormSchema), defaultValues: { name: '' } })
+  const { register, handleSubmit, formState, setValue, control } = useForm<CrmForm>({
+    resolver: zodResolver(crmFormSchema),
+    defaultValues: { name: '', crmType: DEFAULT_CRM_TYPE, pipelineTemplate: CRM_TYPES[DEFAULT_CRM_TYPE].pipelineTemplate },
+  })
 
   const submit = (crm: CrmForm) => createCrm.mutate({ ...crm, language: locale })
 
@@ -36,6 +40,20 @@ export function CrmOnboardingForm({ onBack }: { onBack: () => void }) {
             {...register('name')}
           />
         </div>
+        <Controller
+          control={control}
+          name="crmType"
+          render={({ field }) => (
+            <CrmTypeField
+              value={field.value}
+              onChange={(crmType) => {
+                field.onChange(crmType)
+                setValue('pipelineTemplate', CRM_TYPES[crmType].pipelineTemplate)
+              }}
+              error={formState.errors.crmType?.message}
+            />
+          )}
+        />
         <PipelineTemplateField registration={register('pipelineTemplate')} error={formState.errors.pipelineTemplate?.message} />
         <FormError message={failureMessage} />
         <div className="flex flex-wrap gap-3">

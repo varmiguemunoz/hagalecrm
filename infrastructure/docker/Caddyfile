@@ -21,6 +21,9 @@
 	@everythingElse not path /assets/*
 	header @everythingElse Cache-Control "no-cache"
 
+	@manifest path /manifest.webmanifest
+	header @manifest Content-Type "application/manifest+json"
+
 	try_files {path} /index.html
 	file_server
 }

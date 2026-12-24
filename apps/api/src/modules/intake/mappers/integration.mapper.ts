@@ -11,8 +11,6 @@ function toIntegration(document: IntegrationDocument): WebhookIntegration {
     lastReceivedAt: document.lastReceivedAt ?? null,
     settings: {
       defaultOwnerId: document.defaultOwnerId ?? null,
-      defaultSource: document.defaultSource ?? null,
-      defaultCampaign: document.defaultCampaign ?? null,
     },
   }
 }

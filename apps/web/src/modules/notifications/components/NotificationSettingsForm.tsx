@@ -38,7 +38,7 @@ export function NotificationSettingsForm({ crmId, settings, people }: Notificati
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-6">
+    <form onSubmit={submit} className="flex flex-col gap-8">
       {agencyPeople.length > 0 ? (
         <RecipientsField
           legend={t('newLeadLegend')}
@@ -46,6 +46,7 @@ export function NotificationSettingsForm({ crmId, settings, people }: Notificati
           defaultLabel={t('newLeadCrmTeam')}
           defaultHint={t('newLeadCrmTeamHint')}
           chosenLabel={t('newLeadAgencyPeople')}
+          chosenHint={t('newLeadAgencyPeopleHint')}
           value={newLeadRecipients}
           people={agencyPeople}
           onChange={setNewLeadRecipients}
@@ -65,6 +66,7 @@ export function NotificationSettingsForm({ crmId, settings, people }: Notificati
         defaultLabel={t('defaultRecipients')}
         defaultHint={t('defaultRecipientsHint')}
         chosenLabel={t('chosenRecipients')}
+        chosenHint={t('chosenRecipientsHint')}
         value={weeklyReportRecipients}
         people={people}
         onChange={setWeeklyReportRecipients}

@@ -1,5 +1,6 @@
 import type { Notification } from '@hagalecrm/shared'
 import { useInfiniteQuery } from '@tanstack/react-query'
+import type { ComponentType } from 'react'
 import { LuCheckCheck, LuRotateCcw, LuX } from 'react-icons/lu'
 import { useNavigate } from 'react-router'
 import { Button } from '@/modules/core/design-system/Button'
@@ -10,7 +11,12 @@ import { notificationsQueries } from '@/modules/notifications/hooks/notification
 import { notificationsMessages } from '@/modules/notifications/messages'
 import { NotificationItem } from '@/modules/notifications/components/NotificationItem'
 
-export function NotificationsPanel({ onClose }: { onClose: () => void }) {
+interface NotificationsPanelProps {
+  onClose: () => void
+  Footer?: ComponentType<{ onNavigate: () => void }>
+}
+
+export function NotificationsPanel({ onClose, Footer }: NotificationsPanelProps) {
   const t = useT(notificationsMessages)
   const navigate = useNavigate()
   const notifications = useInfiniteQuery(notificationsQueries.list())
@@ -75,6 +81,11 @@ export function NotificationsPanel({ onClose }: { onClose: () => void }) {
           </div>
         )}
       </div>
+      {Footer && (
+        <div className="flex max-h-[45%] min-h-0 flex-col border-t border-line-strong bg-paper">
+          <Footer onNavigate={onClose} />
+        </div>
+      )}
     </div>
   )
 }

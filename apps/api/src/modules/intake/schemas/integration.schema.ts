@@ -11,8 +11,6 @@ interface IntegrationDocument {
   rotatedAt: Date
   lastReceivedAt: Date | null
   defaultOwnerId: string | null
-  defaultSource: string | null
-  defaultCampaign: string | null
 }
 
 const IntegrationSchema = new Schema<IntegrationDocument>(
@@ -24,8 +22,6 @@ const IntegrationSchema = new Schema<IntegrationDocument>(
     rotatedAt: { type: Date, required: true },
     lastReceivedAt: { type: Date, default: null },
     defaultOwnerId: { type: String, default: null },
-    defaultSource: { type: String, default: null },
-    defaultCampaign: { type: String, default: null },
   },
   { collection: 'integrations', versionKey: false },
 )

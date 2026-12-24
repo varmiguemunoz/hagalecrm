@@ -1,4 +1,4 @@
-import type { Role, Me } from '@hagalecrm/shared'
+import type { CrmType, Me, Role } from '@hagalecrm/shared'
 
 export interface CurrentWorkspace {
   kind: 'agency' | 'crm'
@@ -6,6 +6,7 @@ export interface CurrentWorkspace {
   name: string
   role: Role
   parentAgencyId: string | null
+  crmType: CrmType | null
 }
 
 export type Memberships = Me['memberships']

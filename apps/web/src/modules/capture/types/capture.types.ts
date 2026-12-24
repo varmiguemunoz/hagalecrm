@@ -21,8 +21,10 @@ export interface LoadedFile {
   table: CsvTable
 }
 
+export type IntakeStatusFilter = IntakeStatus | ''
+
 export interface IntakeEventFilter {
-  status: IntakeStatus | ''
+  status: IntakeStatusFilter
   page: number
   pageSize: number
 }

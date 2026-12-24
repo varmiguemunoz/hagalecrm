@@ -1,7 +1,9 @@
+import { LeadCaptureSection } from '@/modules/capture'
 import { Forbidden } from '@/modules/core/components/Forbidden'
 import { PageHeader } from '@/modules/core/components/PageHeader'
 import { useT } from '@/modules/core/lib/i18n'
 import { ConvertToAgencySection } from '@/modules/crm-settings/components/ConvertToAgencySection'
+import { CrmTypeSection } from '@/modules/crm-settings/components/CrmTypeSection'
 import { canConvertToAgency } from '@/modules/crm-settings/lib/can-convert'
 import { crmSettingsMessages } from '@/modules/crm-settings/messages'
 import { NotificationSettingsSection } from '@/modules/notifications'
@@ -17,7 +19,9 @@ export function CrmSettingsPage() {
   return (
     <>
       <PageHeader title={t('title')} description={t('description')} />
-      <div className="flex flex-col gap-8">
+      <div className="flex max-w-5xl flex-col">
+        <CrmTypeSection />
+        <LeadCaptureSection />
         <NotificationSettingsSection />
         {canConvertToAgency(crm) && <ConvertToAgencySection />}
       </div>

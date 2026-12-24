@@ -165,7 +165,7 @@ module ──EventOutbox.add('lead.created', data)──▶ outbox ──▶ Not
 
 - `readLeadPayload` maps known names (Spanish and English) and keeps every other field, nested objects included, as lead attributes. It also reads `responsable`/`owner_email` (assigned only if that email belongs to someone in the CRM), `valor` + `moneda` (thousand separators allowed) and `mensaje`/`comentario` (saved as a note in the history, also on duplicates).
 - A payload may wrap the lead in objects. The contact object is the least nested object that holds a phone or an email: the name (`name`, or first + last name) is read only from it, so a `form.name` or `company.name` never becomes the contact's name. Other known fields are read from the contact object first, then from the rest of the payload, least nested first. A name field outside the contact object is kept as additional data under its path (`form_name`). MongoDB maps reject `.` and a leading `$` in keys, so attribute keys replace `.` with `_` and drop a leading `$`.
-- Webhook settings (default owner, source and campaign) apply only when the form doesn't send them. The key is stored as a hash and shown once.
+- The webhook setting (default owner) applies only when the form doesn't name one. Source and campaign come only from the form's own fields (`source`/`fuente`/`utm_source`, `campaign`/`utm_campaign`…). The key is stored as a hash and shown once.
 
 ## Dashboards
 

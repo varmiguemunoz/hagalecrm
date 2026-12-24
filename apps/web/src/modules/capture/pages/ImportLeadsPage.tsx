@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { ColumnMappingStep } from '@/modules/capture/components/ColumnMappingStep'
 import { ImportResult } from '@/modules/capture/components/ImportResult'
 import { useLeadImport } from '@/modules/capture/hooks/capture.mutations'
-import { capturePath } from '@/modules/capture/lib/capture-paths'
+import { leadCapturePath } from '@/modules/capture/lib/capture-paths'
 import { buildImportRows, guessTargets, MAX_IMPORT_ROWS } from '@/modules/capture/lib/column-mapping'
 import { parseCsv } from '@/modules/capture/lib/csv'
 import { captureMessages } from '@/modules/capture/messages'
@@ -65,9 +65,9 @@ export function ImportLeadsPage() {
 
   return (
     <>
-      <Link to={capturePath(crm.id)} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
+      <Link to={leadCapturePath(crm.id)} className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
         <LuArrowLeft aria-hidden className="size-4" />
-        {t('backToCapture')}
+        {t('backToSettings')}
       </Link>
       <PageHeader title={t('wizardTitle')} description={t('wizardDescription')} />
       <ImportSteps current={step} />

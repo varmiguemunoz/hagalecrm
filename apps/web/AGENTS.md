@@ -10,6 +10,7 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
 ## How to write code here
 
 - React Compiler is on: no `useMemo`, `useCallback` or `memo`. `useEffect` only to sync with something outside React.
+- Drag and drop goes through `@dnd-kit` (`core`, `sortable`, `utilities`): `useSortable` plus `CSS.Translate.toString(transform)` for the style, `arrayMove` for the new order. Never compute positions or transforms by hand.
 
 ## Structure (screaming architecture)
 
@@ -41,6 +42,13 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
 - Filters: a `FiltersButton` next to the search opens a `FiltersDrawer`; values stay in the URL and apply only on "Aplicar" (`useFiltersPanel`).
 - Side panels with header, body and footer use `DrawerPanel`; multi-row forms in a modal use `Modal size="wide"`.
 - Dashboards (`modules/dashboards`): the period lives in the URL (`?period=7d|90d|month`, 30 days by default) and ends at the start of tomorrow, so the query key is stable all day. Charts are plain SVG/CSS; every chart shows its numbers or has a "Ver los datos" table.
+- The CRM dashboard draws the blocks the API answers (`dashboard.blocks`) in a 6-column grid; `components/blocks/DashboardBlockContent.tsx` maps each block kind to its component and `lib/dashboard-editor.ts` holds the editing rules (reorder, remove, add, which blocks are left, grid span by size). Admins (`crm:dashboard:manage`) edit it in place, dragging blocks by their grip with `@dnd-kit` (mouse, touch and keyboard; `components/blocks/BlockGrid.tsx`) and save or restore the template of the business type. A new block needs its kind in `BLOCKS` (`@hagalecrm/shared`), a case in `DashboardBlockContent` and its `block_`/`blockHint_` copy.
+- PWA: `public/manifest.webmanifest` and a hand-written `public/sw.js` (no plugin). The worker caches only the app shell and hashed `/assets/*`; it never touches other origins (API, Clerk) or non-GET requests, so no user data is ever cached. Bump `CACHE` in `sw.js` when the shell files change. `main.tsx` registers it in production builds only, and a new version takes over on its own (pages always come from the network first). The browser offers the install only once, at page load, so `core/lib/pwa-install.ts` keeps that offer from startup; `InstallAppPanel` (`/account`) shows the install button, the iPhone steps or "Instalada".
+- The business type of a CRM (`CrmTypeField`, in `pipelines`) is chosen when creating it, preselects its pipeline template, and can be changed in the CRM settings.
+- Choices that need a title and a description use `OptionSelect` (`core/components/form/`): a button plus a `popover` listbox with keyboard support (`core/lib/option-navigation.ts`). Wire it to react-hook-form with `Controller`.
+- CRM settings is one page (`crm-settings`) made of `SettingsSection` rows: business type, lead capture (webhook and CSV import, from `capture`), notices and convert to agency. There is no capture page; the CSV import lives at `settings/import`.
+- Recepciones (intake events) is shown at the bottom of the notifications drawer, only inside a CRM and only for `crm:settings:manage`. `layouts` passes `CrmNotificationsFooter` down through `CrmLayout` and `WorkspaceShell`, so `workspaces` and `notifications` never import `capture`.
+- Creating a client CRM doesn't require an agreement: after it is created, a dialog offers to add one now or go to the CRM without it.
 
 ## Design rules
 
