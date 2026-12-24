@@ -53,4 +53,20 @@ describe('PipelineSeedService', () => {
 
     expect(await stages.listByCrm('crm_1')).toHaveLength(6)
   })
+
+  it('has stages for every business type, closing with won and lost', async () => {
+    const { pipelineSeed } = setUp()
+
+    const services = await pipelineSeed.seed({ crmId: 'crm_services', template: 'services', language: 'es' })
+    const products = await pipelineSeed.seed({ crmId: 'crm_products', template: 'products', language: 'en' })
+    const courses = await pipelineSeed.seed({ crmId: 'crm_courses', template: 'courses', language: 'es' })
+
+    expect(services.map((stage) => stage.name)).toContain('Contratado')
+    expect(products.map((stage) => stage.name)).toContain('Sold')
+    expect(courses.map((stage) => stage.name)).toContain('Inscrito')
+    for (const stages of [services, products, courses]) {
+      expect(stages.at(0)?.category).toBe('new')
+      expect(stages.slice(-2).map((stage) => stage.category)).toEqual(['won', 'lost'])
+    }
+  })
 })

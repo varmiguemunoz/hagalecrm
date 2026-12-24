@@ -70,6 +70,7 @@ describe('Notifications', () => {
     expect(notification?.params).toMatchObject({ leadName: 'Valentina', crmName: 'Clínica Sonrisa' })
     expect(emails.sent.map((email) => email.to).sort()).toEqual(['luis@example.com', 'marta@example.com', 'pedro@example.com'])
     expect(emails.sent.at(-1)).toMatchObject({ subject: 'Nuevo lead en Clínica Sonrisa: Valentina' })
+    expect(emails.sent.at(-1)?.text).toContain('Teléfono: 3001234567')
     expect(await unreadOf('pedro')).toBe(1)
     expect(await unreadOf('luis')).toBe(1)
   })

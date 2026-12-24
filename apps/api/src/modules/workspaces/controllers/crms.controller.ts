@@ -1,4 +1,6 @@
 import {
+  type ChangeCrmType,
+  changeCrmTypeSchema,
   type ConvertToAgency,
   convertToAgencySchema,
   type CrmWorkspace,
@@ -6,7 +8,7 @@ import {
   crmWorkspaceSchema,
   workspaceRefSchema,
 } from '@hagalecrm/shared'
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common'
+import { Body, Controller, Get, HttpCode, Patch, Post } from '@nestjs/common'
 import { ApiTags } from '@nestjs/swagger'
 import { ApiContract } from '@/core/http/api-contract.decorator'
 import { CurrentUserId } from '@/core/http/auth.decorators'
@@ -15,18 +17,34 @@ import { RequirePermission } from '@/modules/workspaces/decorators/require-permi
 import { CrmRoute } from '@/modules/workspaces/decorators/workspace-routes.decorator'
 import { toCrmWorkspace } from '@/modules/workspaces/responses/workspace.response'
 import { AgenciesService } from '@/modules/workspaces/services/agencies.service'
+import { CrmsService } from '@/modules/workspaces/services/crms.service'
 import type { CrmRequestAccess } from '@/modules/workspaces/types/workspace-request.types'
 
 @CrmRoute()
 @ApiTags('CRMs')
 @Controller('crms/:crmId')
 class CrmsController {
-  constructor(private readonly agencies: AgenciesService) {}
+  constructor(
+    private readonly agencies: AgenciesService,
+    private readonly crms: CrmsService,
+  ) {}
 
   @ApiContract({ summary: 'Get a CRM workspace', response: crmWorkspaceSchema })
   @Get()
   detail(@CurrentCrmAccess() access: CrmRequestAccess): CrmWorkspace {
     return toCrmWorkspace(access)
+  }
+
+  @ApiContract({ summary: 'Change the business type of a CRM', response: crmWorkspaceSchema })
+  @Patch('type')
+  @RequirePermission('crm:settings:manage')
+  async changeType(
+    @CurrentUserId() actorId: string,
+    @CurrentCrmAccess() access: CrmRequestAccess,
+    @Body({ schema: changeCrmTypeSchema }) body: ChangeCrmType,
+  ): Promise<CrmWorkspace> {
+    const crm = await this.crms.changeType({ actorId, crm: access.organization, crmType: body.crmType })
+    return toCrmWorkspace({ ...access, organization: crm })
   }
 
   @ApiContract({ summary: 'Turn a CRM into an agency', response: workspaceRefSchema })

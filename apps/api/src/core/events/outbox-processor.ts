@@ -1,9 +1,15 @@
+import type { SystemAlarm } from '@/core/alerts/system-alarm'
 import type { OutboxHandlers } from '@/core/events/outbox-handlers'
 import type { EventOutbox } from '@/core/events/event-outbox'
-import { failureOf, isWaiting, type OutboxEvent } from '@/core/events/outbox-event'
+import { failureOf, isWaiting, type OutboxEvent, type OutboxFailure } from '@/core/events/outbox-event'
 
 function messageOf(error: unknown) {
   return error instanceof Error ? error.message : String(error)
+}
+
+function crmIdOf(event: OutboxEvent) {
+  const crmId = event.payload.crmId
+  return typeof crmId === 'string' ? crmId : null
 }
 
 const DRAIN_BATCH_SIZE = 50
@@ -13,6 +19,7 @@ export class OutboxProcessor {
     private readonly outbox: EventOutbox,
     private readonly handlers: OutboxHandlers,
     private readonly clock: () => Date = () => new Date(),
+    private readonly alarm: SystemAlarm | null = null,
   ) {}
 
   async process(eventId: string) {
@@ -23,7 +30,9 @@ export class OutboxProcessor {
       await this.handle(event)
       await this.outbox.markDone(event.id, this.clock())
     } catch (error) {
-      await this.outbox.markFailed(event.id, failureOf(event, messageOf(error), this.clock()))
+      const failure = failureOf(event, messageOf(error), this.clock())
+      await this.outbox.markFailed(event.id, failure)
+      if (failure.status === 'failed') await this.raiseGaveUp(event, failure)
     }
   }
 
@@ -37,5 +46,16 @@ export class OutboxProcessor {
     const handler = this.handlers.find(event.type)
     if (!handler) throw new Error(`No handler for ${event.type}`)
     await handler(event.payload, event.id)
+  }
+
+  private async raiseGaveUp(event: OutboxEvent, failure: OutboxFailure) {
+    const crmId = crmIdOf(event)
+    await this.alarm?.raise({
+      kind: 'outbox_failed',
+      crmId,
+      summary: `El evento ${event.type} falló ${failure.attempts} veces y no se volverá a intentar`,
+      detail: `Evento ${event.id}${crmId ? ` del CRM ${crmId}` : ''}. Último error: ${failure.lastError}`,
+      path: crmId ? `/crm/${crmId}` : '/',
+    })
   }
 }

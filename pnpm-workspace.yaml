@@ -6,6 +6,7 @@ packages:
 allowBuilds:
   '@railway/cli': true
   '@swc/core': true
+  esbuild: false
   mongodb-memory-server: false
   redis-memory-server: false
   '@scarf/scarf': false

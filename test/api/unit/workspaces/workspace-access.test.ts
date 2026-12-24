@@ -8,9 +8,18 @@ const agency: Organization = {
   name: 'Agency A',
   status: 'active',
   parentAgencyId: null,
+  crmType: null,
   createdAt: new Date(),
 }
-const crm: Organization = { id: 'crm_a1', type: 'crm', name: 'CRM A1', status: 'active', parentAgencyId: 'agency_a', createdAt: new Date() }
+const crm: Organization = {
+  id: 'crm_a1',
+  type: 'crm',
+  name: 'CRM A1',
+  status: 'active',
+  parentAgencyId: 'agency_a',
+  crmType: null,
+  createdAt: new Date(),
+}
 const standaloneCrm: Organization = { ...crm, id: 'crm_solo', parentAgencyId: null }
 
 function membership(organizationId: string, role: Membership['role']): Membership {

@@ -15,6 +15,7 @@ const envFields = z.object({
   EMAIL_FROM: z.string().min(3).default('HágaleCRM <noreply@alimunozadvisory.com>'),
   WASENDER_API_KEY: z.preprocess(emptyAsMissing, z.string().min(1).optional()),
   REPORT_TIMEZONE: z.string().min(1).default('America/Bogota'),
+  ALERT_EMAILS: z.preprocess(emptyAsMissing, z.string().min(3).optional()),
   DOCS_USER: z.preprocess(emptyAsMissing, z.string().min(1).optional()),
   DOCS_PASSWORD: z.preprocess(emptyAsMissing, z.string().min(12).optional()),
 })

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { objectIdSchema } from './pagination.contract.js'
 
-export const pipelineTemplateSchema = z.enum(['rentals', 'b2b', 'generic'])
+export const pipelineTemplateSchema = z.enum(['rentals', 'b2b', 'generic', 'services', 'products', 'courses'])
 
 export const stageCategorySchema = z.enum(['new', 'contacted', 'qualified', 'in_progress', 'won', 'lost'])
 

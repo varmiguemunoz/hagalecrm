@@ -1,5 +1,6 @@
 import type { AgencyCrmDetail, AgencyCrmSummary, AgencyWorkspace, CrmWorkspace, Me, Membership, SavedCrmAgreement } from '@hagalecrm/shared'
 import { isAgencyRole } from '@/modules/workspaces/helpers/membership.helper'
+import { crmTypeOf } from '@/modules/workspaces/helpers/organization.helper'
 import type { CrmAgreement, CrmWithAgreement } from '@/modules/workspaces/types/crm-agreement.types'
 import type { MembershipWithOrganization, MyWorkspaces } from '@/modules/workspaces/types/my-workspaces.types'
 import type { AgencyRequestAccess, CrmRequestAccess } from '@/modules/workspaces/types/workspace-request.types'
@@ -14,6 +15,7 @@ function toCrmWorkspace({ organization, role }: CrmRequestAccess): CrmWorkspace 
     name: organization.name,
     status: organization.status,
     parentAgencyId: organization.parentAgencyId,
+    crmType: crmTypeOf(organization),
     myRole: role,
   }
 }
@@ -23,6 +25,7 @@ function toAgencyCrmSummary({ crm, agreement }: CrmWithAgreement): AgencyCrmSumm
     id: crm.id,
     name: crm.name,
     status: crm.status,
+    crmType: crmTypeOf(crm),
     agreement: agreement ? toAgreementSummary(agreement) : null,
     createdAt: crm.createdAt.toISOString(),
   }
@@ -33,6 +36,7 @@ function toAgencyCrmDetail({ crm, agreement }: CrmWithAgreement): AgencyCrmDetai
     id: crm.id,
     name: crm.name,
     status: crm.status,
+    crmType: crmTypeOf(crm),
     agreement: agreement ? toSavedAgreement(agreement) : null,
     createdAt: crm.createdAt.toISOString(),
   }

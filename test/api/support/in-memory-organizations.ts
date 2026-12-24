@@ -42,7 +42,7 @@ export class InMemoryOrganizationRepository extends OrganizationRepository {
   }
 
   override async create(organization: NewOrganization) {
-    const created = { ...organization, id: fakeObjectId(), createdAt: new Date() }
+    const created = { ...organization, crmType: organization.crmType ?? null, id: fakeObjectId(), createdAt: new Date() }
     this.organizations.push(created)
     return created
   }

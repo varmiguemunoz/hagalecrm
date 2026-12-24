@@ -10,6 +10,7 @@ import { INTEGRATION_MODEL, IntegrationSchema } from '@/modules/intake/schemas/i
 import { IntakeEventsService } from '@/modules/intake/services/intake-events.service'
 import { IntakeLeadsService } from '@/modules/intake/services/intake-leads.service'
 import { LeadImportService } from '@/modules/intake/services/lead-import.service'
+import { IntakeAlarmService } from '@/modules/intake/services/intake-alarm.service'
 import { LeadIntakeService } from '@/modules/intake/services/lead-intake.service'
 import { WebhookIntegrationService } from '@/modules/intake/services/webhook-integration.service'
 import { IntakeLeadEventsSubscriber } from '@/modules/intake/subscribers/intake-lead-events.subscriber'
@@ -32,6 +33,7 @@ import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
     IntegrationRepository,
     IntakeLeadsService,
     LeadIntakeService,
+    IntakeAlarmService,
     LeadImportService,
     IntakeEventsService,
     WebhookIntegrationService,

@@ -1,4 +1,5 @@
 import {
+  CRM_TYPES,
   type CreateAgency as CreateAgencyBody,
   type CreateCrm,
   createAgencySchema,
@@ -32,8 +33,9 @@ class OnboardingController {
   @ApiContract({ summary: 'Create my own CRM', response: workspaceRefSchema })
   @Post('crm')
   async crm(@CurrentUserId() userId: string, @Body({ schema: createCrmSchema }) body: CreateCrm): Promise<WorkspaceRef> {
-    const crm = await this.crms.createStandalone({ userId, name: body.name })
-    await this.pipelineSeed.seed({ crmId: crm.id, template: body.pipelineTemplate, language: body.language })
+    const crm = await this.crms.createStandalone({ userId, name: body.name, crmType: body.crmType })
+    const template = body.pipelineTemplate ?? CRM_TYPES[body.crmType].pipelineTemplate
+    await this.pipelineSeed.seed({ crmId: crm.id, template, language: body.language })
     return { kind: 'crm', id: crm.id }
   }
 }

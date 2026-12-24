@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { currencySchema } from './agreement.contract.js'
+import { dashboardBlockSchema } from './dashboard-block.contract.js'
 import { isoDateSchema } from './date.contract.js'
 import { discardCategorySchema, leadStatusSchema } from './lead.contract.js'
 import { objectIdSchema } from './pagination.contract.js'
@@ -76,7 +77,24 @@ export const seriesPointSchema = z.object({
 
 export const countByKeySchema = z.object({ key: z.string(), count: z.number().int() })
 
+export const moneyByCurrencySchema = z.object({ currency: currencySchema, amountCents: z.number().int() })
+
+export const salesSummarySchema = z.object({
+  wonValue: z.array(moneyByCurrencySchema),
+  pipelineValue: z.array(moneyByCurrencySchema),
+  averageTicket: z.array(moneyByCurrencySchema),
+  winRate: z.number().nullable(),
+  wonByOwner: z.array(z.object({ ownerId: z.string().nullable(), name: z.string().nullable(), count: z.number().int() })),
+})
+
+export const activitySummarySchema = z.object({
+  calls: z.number().int(),
+  meetings: z.number().int(),
+  overdueTasks: z.number().int(),
+})
+
 export const crmDashboardSchema = z.object({
+  blocks: z.array(dashboardBlockSchema),
   from: isoDateSchema,
   to: isoDateSchema,
   timeZone: z.string(),
@@ -93,9 +111,9 @@ export const crmDashboardSchema = z.object({
   lastLeadAt: isoDateSchema.nullable(),
   intakeErrors: z.number().int(),
   alerts: z.array(dashboardAlertSchema),
+  sales: salesSummarySchema.nullable(),
+  activity: activitySummarySchema.nullable(),
 })
-
-export const moneyByCurrencySchema = z.object({ currency: currencySchema, amountCents: z.number().int() })
 
 export const agencyCrmRowSchema = z.object({
   crmId: objectIdSchema,
@@ -136,6 +154,9 @@ export type AlertKind = z.infer<typeof alertKindSchema>
 export type DashboardAlert = z.infer<typeof dashboardAlertSchema>
 export type SeriesPoint = z.infer<typeof seriesPointSchema>
 export type CountByKey = z.infer<typeof countByKeySchema>
+export type MoneyByCurrency = z.infer<typeof moneyByCurrencySchema>
+export type SalesSummary = z.infer<typeof salesSummarySchema>
+export type ActivitySummary = z.infer<typeof activitySummarySchema>
 export type CrmDashboard = z.infer<typeof crmDashboardSchema>
 export type AgencyCrmRow = z.infer<typeof agencyCrmRowSchema>
 export type AgencyDashboard = z.infer<typeof agencyDashboardSchema>

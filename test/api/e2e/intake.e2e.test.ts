@@ -13,8 +13,10 @@ import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Organization } from '@/modules/workspaces'
+import { EmailSender } from '@/core/email/email-sender'
 import { PipelineSeedService } from '@/modules/pipelines'
 import { authHeader } from '@test/support/fake-auth'
+import { InMemoryEmailSender } from '@test/support/in-memory-team'
 import { closeTestApp, createTestApp } from '@test/support/test-app'
 import { workspaceFactory } from '@test/support/workspace-factory'
 
@@ -23,6 +25,7 @@ describe('Lead capture', () => {
   let crm: Organization
   let otherCrm: Organization
   let key: string
+  const emails = new InMemoryEmailSender()
 
   const as = (userId: string) => ({
     get: (path: string) => request(app.getHttpServer()).get(path).set(authHeader(userId)),
@@ -37,7 +40,7 @@ describe('Lead capture', () => {
     leadPageSchema.parse((await as(userId).get(`/crms/${crmId}/leads`).expect(200)).body)
 
   beforeAll(async () => {
-    app = await createTestApp()
+    app = await createTestApp((builder) => builder.overrideProvider(EmailSender).useValue(emails))
     const create = workspaceFactory(app)
     crm = await create.crm('Clínica Sonrisa', null)
     otherCrm = await create.crm('Taller Ruiz', null)
@@ -95,6 +98,14 @@ describe('Lead capture', () => {
     expect(events.items.map((event) => event.status)).toEqual(['error', 'duplicate', 'created'])
     expect(events.items[0]).toMatchObject({ error: 'missing_contact' })
     expect(events.items[0]?.payload).toContain('Sin contacto')
+  })
+
+  it('emails an alarm when a webhook lead cannot get in', async () => {
+    const alarm = emails.sent.find((email) => email.to === 'alerts@hagale.test')
+
+    expect(alarm?.subject).toBe('Alarma: Un lead del webhook no entró en Clínica Sonrisa')
+    expect(alarm?.text).toContain('missing_contact')
+    expect(alarm?.text).toContain(`/crm/${crm.id}/capture`)
   })
 
   it('rejects unknown keys and allows posts from any website', async () => {

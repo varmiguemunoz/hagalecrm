@@ -7,6 +7,7 @@ import type {
   CountByKey,
   CountField,
   Granularity,
+  MoneyTotal,
   Period,
   PeriodSummary,
   PeriodTotals,
@@ -85,6 +86,18 @@ class LeadStatsRepository {
     return this.groupCount({ ...this.base(crmId), status: 'open' }, '$stageId', Number.MAX_SAFE_INTEGER)
   }
 
+  async wonValue(crmId: string, { from, to }: Period) {
+    return this.moneyBy({ ...this.base(crmId), status: 'won', 'milestones.wonAt': { $gte: from, $lt: to } })
+  }
+
+  async openValue(crmId: string) {
+    return this.moneyBy({ ...this.base(crmId), status: 'open' })
+  }
+
+  async wonByOwner(crmId: string, { from, to }: Period) {
+    return this.groupCount({ ...this.base(crmId), status: 'won', 'milestones.wonAt': { $gte: from, $lt: to } }, '$ownerId')
+  }
+
   async lastLeadAt(crmId: string) {
     const latest = await this.model.findOne(this.base(crmId), { createdAt: 1 }).sort({ createdAt: -1 }).lean()
     return latest?.createdAt ?? null
@@ -92,6 +105,15 @@ class LeadStatsRepository {
 
   private base(crmId: string) {
     return { crmId: toObjectId(crmId), deletedAt: null }
+  }
+
+  private async moneyBy(match: Record<string, unknown>): Promise<MoneyTotal[]> {
+    const rows = await this.model.aggregate<{ _id: string; amountCents: number; count: number }>([
+      { $match: { ...match, valueCents: { $ne: null } } },
+      { $group: { _id: '$currency', amountCents: { $sum: '$valueCents' }, count: { $sum: 1 } } },
+      { $sort: { amountCents: -1, _id: 1 } },
+    ])
+    return rows.map(({ _id, amountCents, count }) => ({ currency: _id, amountCents, count }))
   }
 
   private async groupCount(match: Record<string, unknown>, field: string, limit = MAX_KEYS): Promise<CountByKey[]> {

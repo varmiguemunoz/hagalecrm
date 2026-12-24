@@ -8,6 +8,7 @@ function toOrganization(document: OrganizationDocument): Organization {
     name: document.name,
     status: document.status,
     parentAgencyId: document.parentAgencyId?.toString() ?? null,
+    crmType: document.crmType ?? null,
     createdAt: document.createdAt,
   }
 }

@@ -8,7 +8,7 @@ import { weeklyReportEmail } from '@/core/email/templates/weekly-report.template
 import type { NotificationEvent } from '@/core/notifications/notification.types'
 import { newLeadWhatsapp } from '@/core/whatsapp/templates/new-lead.template'
 
-type EmailTemplate = (data: never) => EmailContent
+type EmailTemplate = (data: never) => Promise<EmailContent>
 type WhatsappTemplate = (data: never) => string | null
 
 interface NotificationRoute {

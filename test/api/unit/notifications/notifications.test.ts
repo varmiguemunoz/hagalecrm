@@ -7,6 +7,7 @@ import { NotificationDispatcher } from '@/core/notifications/notification.dispat
 import type { LeadStatsRepository } from '@/modules/leads'
 import type { CrmGuaranteesService } from '@/modules/notifications/services/crm-guarantees.service'
 import { DueTasksService } from '@/modules/notifications/services/due-tasks.service'
+import { LeadDetailsService } from '@/modules/notifications/services/lead-details.service'
 import { NoticeRecipientsService } from '@/modules/notifications/services/notice-recipients.service'
 import { NotificationAudienceService } from '@/modules/notifications/services/notification-audience.service'
 import { NotificationInboxService } from '@/modules/notifications/services/notification-inbox.service'
@@ -25,12 +26,35 @@ const CRM = 'crm_1'
 type Roles = ConstructorParameters<typeof FakeNotificationDirectory>[1]
 const CRM_TEAM: Roles = { marta: 'admin', pedro: 'seller', luis: 'seller' }
 
+class FakeLeadDetails extends LeadDetailsService {
+  constructor() {
+    super(null as never, null as never, null as never)
+  }
+
+  override async find() {
+    return {
+      name: 'Valentina',
+      phone: '+573001234567',
+      email: 'valentina@example.com',
+      company: null,
+      city: 'Medellín',
+      source: 'meta',
+      campaign: null,
+      valueCents: 250_000_000,
+      currency: 'COP' as const,
+      attributes: { servicio: 'Ortodoncia' },
+      ownerName: null,
+      message: 'Quiero una <b>cita</b>',
+    }
+  }
+}
+
 function setUp(agencyPeople: Roles = {}, crmTeam: Roles = CRM_TEAM) {
   const notifications = new InMemoryNotificationRepository()
   const settings = new InMemoryNotificationSettings()
   const directory = new FakeNotificationDirectory(CRM, { ...crmTeam, ...agencyPeople })
   const emails = new InMemoryEmailSender()
-  const audience = new NotificationAudienceService(new NoticeRecipientsService(directory, null as never), settings, directory)
+  const audience = new NotificationAudienceService(new NoticeRecipientsService(directory, new FakeLeadDetails()), settings, directory)
   const inbox = new NotificationInboxService(notifications)
   const whatsapp = new WhatsappChannel(new InMemoryWhatsappSender(), inbox, () => new Date())
   const dispatcher = new NotificationDispatcher(new OutboxHandlers(), audience, new InAppChannel(inbox), new EmailChannel(emails), whatsapp)
@@ -51,6 +75,28 @@ describe('NotificationDispatcher', () => {
       { userId: 'luis', type: 'new_lead' },
     ])
     expect(emails.sent.map((email) => email.to)).toEqual(['marta@example.com', 'pedro@example.com', 'luis@example.com'])
+  })
+
+  it('emails every detail of the lead even when nobody saved a phone', async () => {
+    const { dispatcher, emails } = setUp()
+
+    await dispatcher.dispatch('lead.created', { ...lead, actorId: 'system' })
+
+    const [email] = emails.sent
+    for (const detail of [
+      'Teléfono: +573001234567',
+      'Email: valentina@example.com',
+      'Ciudad: Medellín',
+      'Fuente: meta',
+      'Valor: 2.500.000 COP',
+      'servicio: Ortodoncia',
+      'Mensaje: Quiero una <b>cita</b>',
+    ]) {
+      expect(email?.text).toContain(detail)
+    }
+    expect(email?.text).not.toContain('Empresa')
+    expect(email?.html).toContain('href="tel:+573001234567"')
+    expect(email?.html).toContain('Quiero una &lt;b&gt;cita&lt;/b&gt;')
   })
 
   it('creates the notice only once when the same event runs again', async () => {

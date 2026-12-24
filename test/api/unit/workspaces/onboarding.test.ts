@@ -45,9 +45,9 @@ describe('CreateStandaloneCrm', () => {
   it('creates a CRM without agency with the user as admin', async () => {
     const { crms, memberships } = setUp()
 
-    const crm = await crms.createStandalone({ userId: 'luis', name: 'Panadería La Espiga' })
+    const crm = await crms.createStandalone({ userId: 'luis', name: 'Panadería La Espiga', crmType: 'in_person_products' })
 
-    expect(crm).toMatchObject({ type: 'crm', parentAgencyId: null })
+    expect(crm).toMatchObject({ type: 'crm', parentAgencyId: null, crmType: 'in_person_products' })
     expect(await memberships.listByUser('luis')).toEqual([{ userId: 'luis', organizationId: crm.id, role: 'admin' }])
   })
 
@@ -55,7 +55,7 @@ describe('CreateStandaloneCrm', () => {
     const { agencies, crms } = setUp()
     await agencies.create({ userId: 'ana', name: 'Agencia Faro' })
 
-    await expect(crms.createStandalone({ userId: 'ana', name: 'Mi CRM' })).rejects.toMatchObject({ code: 'CONFLICT' })
+    await expect(crms.createStandalone({ userId: 'ana', name: 'Mi CRM', crmType: 'generic' })).rejects.toMatchObject({ code: 'CONFLICT' })
   })
 })
 

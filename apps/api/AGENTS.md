@@ -54,7 +54,8 @@ src/
 - Every collection that holds CRM data stores `crmId` and applies `crmScopedPlugin`: a query, update, delete or aggregation without `crmId` throws.
 - Important changes are recorded through the `AuditLog` class (`core/audit/audit-log.ts`).
 - A client CRM reached under an agency route (`agencies/:agencyId/crms/:crmId`) must belong to that agency: services call `assertCrmOfAgency`, which answers 403 like any other missing access.
-- Onboarding (`/onboarding/agency`, `/onboarding/crm`) only works for a user with no workspace yet (409 otherwise). New CRMs get their pipeline stages from a template (`pipelines/helpers/pipeline-template.helper.ts`: rentals, b2b, generic, in es or en).
+- Onboarding (`/onboarding/agency`, `/onboarding/crm`) only works for a user with no workspace yet (409 otherwise). New CRMs get their pipeline stages from a template (`pipelines/helpers/pipeline-template.helper.ts`: rentals, b2b, generic, services, products, courses, in es or en); without `pipelineTemplate` they get the one of their CRM type.
+- Every CRM has a business type (`crmType`: lead_generation, services, in_person_products, courses, generic), chosen at creation and changed with `PATCH /crms/:crmId/type`. CRMs created before types existed have `null` and read as `lead_generation` (`crmTypeOf`). The catalog of types (their pipeline and dashboard template) is `CRM_TYPES` in `@hagalecrm/shared`.
 - The commercial agreement of a CRM lives in `crm_agreements` (money in cents). Only the agency reads and edits it; the client CRM never gets it. The client admin only sees the guarantee progress on the dashboard (`crm:guarantee:read`).
 
 ## Rules
@@ -102,7 +103,7 @@ module ──EventOutbox.add('lead.created', data)──▶ outbox ──▶ Not
 
 - A module never sends anything. It publishes an event with `EventOutbox.add(type, payload)` and stops there. Only `core/notifications` uses `EmailSender` and `WhatsappSender`; the lint fails if a module imports `core/email` or `core/whatsapp`.
 - `core/notifications/notification.registry.ts` is the one table to read: per event, whether it has an in-app notice, its email template and its WhatsApp template. The channels of an event are the templates it has.
-- Templates: emails in `core/email/templates/*.template.ts` (plus the `layout.html`, `email.css` and partials), WhatsApp texts in `core/whatsapp/templates/*.template.ts`. Each one is a pure function of its data.
+- Templates: emails in `core/email/templates/*.template.tsx`, WhatsApp texts in `core/whatsapp/templates/*.template.ts`. Each one is a pure function of its data.
 - `core` cannot read modules, so it declares two abstract classes that `NotificationsModule` implements: `NotificationAudience` (`NotificationAudienceService`: recipients and template data per event) and `NotificationInbox` (`NotificationInboxService`: saves the in-app notice).
 - To add a notification: the module publishes its event; add the event to `NotificationEvent`, its templates in `core/email/templates` or `core/whatsapp/templates`, one line in the registry, one case in `NotificationAudienceService`, and an e2e that calls `drainOutbox(app)`.
 - `newLeadRecipients` in the notification settings only accepts agency people (`not_agency_person`): the CRM team is not optional. The rule lives in `notifications/helpers/new-lead-recipients.helper.ts`.
@@ -111,6 +112,12 @@ module ──EventOutbox.add('lead.created', data)──▶ outbox ──▶ Not
 - Notifications created from an outbox event carry its id as `sourceId` (unique per user); emails send `Idempotency-Key` (`notification-<id>`, `invitation-<event id>`); a WhatsApp sets `whatsappSentAt`. So running an event twice repeats nothing.
 - If any email or WhatsApp of an event fails, the others still go out and the event fails, so the outbox retries it; what already went out is not repeated.
 - Notifications belong to a user, not to a CRM, so the bell shows all of them; the collection is not CRM-scoped.
+
+## Alarms
+
+- `SystemAlarm` (`core/alerts/`) emails the addresses in `ALERT_EMAILS` (comma separated) when something breaks for good: an outbox event fails its last attempt (`OutboxProcessor`), or a webhook lead can't get in (`invalid_payload` or an unexpected error, through `IntakeAlarmService`). An unexpected intake error is recorded in `intake_events` as `unexpected_error` and the request still fails.
+- It sends straight through `EmailSender`, not the outbox, so it still works when the outbox is the thing that broke. It never throws, it always logs, and it sends one email per kind and CRM every 15 minutes (`Cache.claim`, Redis `SET NX`).
+- Without `ALERT_EMAILS` it only logs. Modules use it through `SystemAlarm`; they still never import `core/email`.
 
 ## WhatsApp
 
@@ -136,8 +143,12 @@ module ──EventOutbox.add('lead.created', data)──▶ outbox ──▶ Not
 
 ## Emails
 
-- Templates live in `core/email/templates/`: `layout.html`, `email.css` and one partial per shape (`message`, `weekly-report`, `stat-row`). `{{value}}` is escaped, `{{{html}}}` is inserted as is and only for parts already rendered. A missing value throws.
-- `renderEmailHtml` fills the layout and inlines the CSS with juice. Each `*.template.ts` returns the subject, html and plain text; `EmailChannel` adds the address and the idempotency key and sends it.
+- Emails use React Email (`react-email`). Every email has the same two files, with the same name: `core/email/data/<email>.data.ts` and `core/email/templates/<email>.template.tsx`.
+- `data/` holds the input type (`LeadAssignedData`) and a pure function (`leadAssignedContent`) that returns the texts ready to show. No React here. Texts used by several emails live in `shared.data.ts`.
+- `templates/` only arranges components with that content and calls `renderEmail(subject, <EmailLayout>...</EmailLayout>)`, which returns `{ subject, html, text }`; the plain text comes from the html, never written by hand. No texts, styles or formatting here, and a template never imports another template (the lint enforces it).
+- `components/` holds every shared piece: `EmailLayout`, `Paragraph`, `DetailList`, `DetailRow`, `Callout`, `ActionButton`, `MultilineText`, and the palette in `email-colors.ts`. Each component keeps its own styles. React escapes every value.
+- To add an email: its data file, its template, and a new component only if none of these fits.
+- React stays inside `core/email`. `EmailChannel` awaits the template, adds the address and the idempotency key and sends it.
 
 ## API docs
 
@@ -162,6 +173,9 @@ module ──EventOutbox.add('lead.created', data)──▶ outbox ──▶ Not
 - Leads count in the period by `createdAt`. Delivered = not invalid or duplicate. Unattended = open, no first contact, older than 24 h. The guarantee always uses the current month, whatever the period.
 - Series buckets follow the `timeZone` query (the browser's) or `REPORT_TIMEZONE`; `fillSeries` adds the empty buckets so every chart has a continuous axis.
 - Sellers don't see the guarantee or the "below pace" alert (`crm:guarantee:read`). Cost per lead = ad spend / leads delivered this month.
+- The CRM dashboard is made of blocks. The catalog is `BLOCKS` in `@hagalecrm/shared` (size, group, data section, permission); a type's template is `CRM_TYPES[type].blocks`. Adding a block or a type is one entry there, plus its copy and component in the web, plus its numbers if it needs new ones.
+- `dashboard_layouts` keeps the blocks a CRM chose (one per CRM). Without one, `DashboardLayoutService` answers the template of the CRM type, so nothing is seeded at creation. `GET/PUT/DELETE /crms/:crmId/dashboard-layout`: reading needs `crm:read`, saving and going back to the template need `crm:dashboard:manage` (admins).
+- `GET /dashboard` answers the blocks too and computes `sales` (won value, open pipeline, win rate, average ticket, won by owner) and `activity` (calls, meetings, overdue tasks) only when a block needs them; otherwise they are `null`. Blocks with a permission the viewer lacks (the guarantee for sellers) are left out of every answer and can't be saved by them.
 
 ## Endpoints
 

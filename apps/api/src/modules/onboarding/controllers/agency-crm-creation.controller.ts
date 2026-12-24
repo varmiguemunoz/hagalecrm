@@ -1,4 +1,5 @@
 import {
+  CRM_TYPES,
   type AgencyCrmDetail,
   type CreateAgencyCrm as CreateAgencyCrmBody,
   createAgencyCrmSchema,
@@ -39,9 +40,11 @@ class AgencyCrmCreationController {
       actorId,
       agencyId: access.organization.id,
       name: body.name,
+      crmType: body.crmType,
       agreement: body.agreement,
     })
-    await this.pipelineSeed.seed({ crmId: created.crm.id, template: body.pipelineTemplate, language: body.language })
+    const template = body.pipelineTemplate ?? CRM_TYPES[body.crmType].pipelineTemplate
+    await this.pipelineSeed.seed({ crmId: created.crm.id, template, language: body.language })
     return toAgencyCrmDetail(created)
   }
 }

@@ -27,6 +27,28 @@ async function setUp() {
   }
 }
 
+describe('ChangeCrmType', () => {
+  it('changes the business type of a CRM and records it', async () => {
+    const { crms, agency, auditLog } = await setUp()
+    const { crm } = await crms.createForAgency({
+      actorId: 'ana',
+      agencyId: agency.id,
+      name: 'Clínica',
+      crmType: 'lead_generation',
+      agreement: null,
+    })
+
+    const updated = await crms.changeType({ actorId: 'ana', crm, crmType: 'courses' })
+
+    expect(updated.crmType).toBe('courses')
+    expect(auditLog.entries.at(-1)).toMatchObject({
+      organizationId: crm.id,
+      action: 'crm.type_changed',
+      changes: { from: 'lead_generation', to: 'courses' },
+    })
+  })
+})
+
 describe('CreateAgencyCrm', () => {
   it('creates a client CRM under the agency with its agreement', async () => {
     const { crms, agency, auditLog } = await setUp()
@@ -35,10 +57,11 @@ describe('CreateAgencyCrm', () => {
       actorId: 'ana',
       agencyId: agency.id,
       name: 'Clínica Sonrisa',
+      crmType: 'services',
       agreement: sampleAgreement(),
     })
 
-    expect(crm).toMatchObject({ type: 'crm', parentAgencyId: agency.id, status: 'active' })
+    expect(crm).toMatchObject({ type: 'crm', parentAgencyId: agency.id, status: 'active', crmType: 'services' })
     expect(agreement).toMatchObject({ crmId: crm.id, guaranteedLeadsPerMonth: 25 })
     expect(auditLog.entries[0]).toMatchObject({ organizationId: agency.id, action: 'agency.crm_created', entityId: crm.id })
   })
@@ -46,7 +69,13 @@ describe('CreateAgencyCrm', () => {
   it('creates a CRM without agreement', async () => {
     const { crms, agency } = await setUp()
 
-    const { agreement } = await crms.createForAgency({ actorId: 'ana', agencyId: agency.id, name: 'Clínica Sonrisa', agreement: null })
+    const { agreement } = await crms.createForAgency({
+      actorId: 'ana',
+      agencyId: agency.id,
+      name: 'Clínica Sonrisa',
+      crmType: 'lead_generation',
+      agreement: null,
+    })
 
     expect(agreement).toBeNull()
   })
@@ -55,7 +84,9 @@ describe('CreateAgencyCrm', () => {
     const { crms, agency } = await setUp()
     const agreement = sampleAgreement({ estimatedLeadsMin: 40, estimatedLeadsMax: 20 })
 
-    await expect(crms.createForAgency({ actorId: 'ana', agencyId: agency.id, name: 'Clínica', agreement })).rejects.toMatchObject({
+    await expect(
+      crms.createForAgency({ actorId: 'ana', agencyId: agency.id, name: 'Clínica', crmType: 'lead_generation', agreement }),
+    ).rejects.toMatchObject({
       code: 'INVALID',
     })
   })
@@ -64,8 +95,14 @@ describe('CreateAgencyCrm', () => {
 describe('Managing a client CRM', () => {
   it('lists the CRMs of the agency with their agreements', async () => {
     const { crms, agency } = await setUp()
-    const { crm } = await crms.createForAgency({ actorId: 'ana', agencyId: agency.id, name: 'Clínica', agreement: sampleAgreement() })
-    await crms.createForAgency({ actorId: 'ana', agencyId: agency.id, name: 'Taller', agreement: null })
+    const { crm } = await crms.createForAgency({
+      actorId: 'ana',
+      agencyId: agency.id,
+      name: 'Clínica',
+      crmType: 'lead_generation',
+      agreement: sampleAgreement(),
+    })
+    await crms.createForAgency({ actorId: 'ana', agencyId: agency.id, name: 'Taller', crmType: 'lead_generation', agreement: null })
 
     const { items, total } = await crms.listForAgency(agency.id, { page: 1, pageSize: 20 })
 
@@ -76,7 +113,13 @@ describe('Managing a client CRM', () => {
 
   it('pauses a CRM of the agency', async () => {
     const { crms, agency } = await setUp()
-    const { crm } = await crms.createForAgency({ actorId: 'ana', agencyId: agency.id, name: 'Clínica', agreement: null })
+    const { crm } = await crms.createForAgency({
+      actorId: 'ana',
+      agencyId: agency.id,
+      name: 'Clínica',
+      crmType: 'lead_generation',
+      agreement: null,
+    })
 
     const updated = await crms.updateForAgency({ actorId: 'ana', agencyId: agency.id, crmId: crm.id, changes: { status: 'inactive' } })
 
@@ -85,7 +128,13 @@ describe('Managing a client CRM', () => {
 
   it('saves a new agreement for a CRM of the agency', async () => {
     const { crms, agreementsService, agency } = await setUp()
-    const { crm } = await crms.createForAgency({ actorId: 'ana', agencyId: agency.id, name: 'Clínica', agreement: null })
+    const { crm } = await crms.createForAgency({
+      actorId: 'ana',
+      agencyId: agency.id,
+      name: 'Clínica',
+      crmType: 'lead_generation',
+      agreement: null,
+    })
 
     await agreementsService.save({
       actorId: 'ana',
@@ -99,7 +148,13 @@ describe('Managing a client CRM', () => {
 
   it('forbids another agency from reading, changing or pricing the CRM', async () => {
     const { crms, agreementsService, agency, otherAgency } = await setUp()
-    const { crm } = await crms.createForAgency({ actorId: 'ana', agencyId: agency.id, name: 'Clínica', agreement: null })
+    const { crm } = await crms.createForAgency({
+      actorId: 'ana',
+      agencyId: agency.id,
+      name: 'Clínica',
+      crmType: 'lead_generation',
+      agreement: null,
+    })
     const intruder = { actorId: 'bob', agencyId: otherAgency.id, crmId: crm.id }
 
     await expect(crms.findForAgency(otherAgency.id, crm.id)).rejects.toMatchObject({ code: 'FORBIDDEN' })

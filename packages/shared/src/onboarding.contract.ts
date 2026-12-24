@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { organizationNameSchema } from './organization.contract.js'
+import { crmTypeSchema, DEFAULT_CRM_TYPE } from './crm-type.contract.js'
 import { contentLanguageSchema, pipelineTemplateSchema } from './pipeline.contract.js'
 
 export const createAgencySchema = z.object({
@@ -8,7 +9,8 @@ export const createAgencySchema = z.object({
 
 export const createCrmSchema = z.object({
   name: organizationNameSchema,
-  pipelineTemplate: pipelineTemplateSchema,
+  crmType: crmTypeSchema.default(DEFAULT_CRM_TYPE),
+  pipelineTemplate: pipelineTemplateSchema.optional(),
   language: contentLanguageSchema,
 })
 

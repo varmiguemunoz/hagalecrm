@@ -39,7 +39,7 @@ const importRulesFor = (module) => [
 module.exports = tseslint.config(
   { ignores: ['dist', 'eslint.config.js', '.agents', '.claude', '.opencode'] },
   {
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: { globals: globals.node },
     plugins: { boundaries },
@@ -95,4 +95,20 @@ module.exports = tseslint.config(
     },
   },
   ...MODULES.flatMap(importRulesFor),
+  {
+    files: ['src/core/email/templates/*.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/core/*/templates/**'],
+              message: 'Templates never import each other: share components in core/email/components and texts in core/email/data',
+            },
+          ],
+        },
+      ],
+    },
+  },
 )

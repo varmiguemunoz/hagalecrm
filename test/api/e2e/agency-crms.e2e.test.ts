@@ -1,4 +1,11 @@
-import { agencyCrmDetailSchema, agencyCrmPageSchema, type CrmAgreement, meSchema, workspaceRefSchema } from '@hagalecrm/shared'
+import {
+  agencyCrmDetailSchema,
+  agencyCrmPageSchema,
+  type CrmAgreement,
+  crmWorkspaceSchema,
+  meSchema,
+  workspaceRefSchema,
+} from '@hagalecrm/shared'
 import type { INestApplication } from '@nestjs/common'
 import request from 'supertest'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -74,8 +81,17 @@ describe('Onboarding and client CRMs of an agency', () => {
       expect(crmStages.map((stage) => stage.name)).toEqual(['Nuevo', 'Contactado', 'Calificado', 'Negociación', 'Ganado', 'Perdido'])
     })
 
-    it('rejects a CRM without a pipeline template', async () => {
-      await as('nora').post('/onboarding/crm', { name: 'Sin plantilla', language: 'es' }).expect(400)
+    it('uses the pipeline of the CRM type when no template is sent', async () => {
+      const response = await as('nora').post('/onboarding/crm', { name: 'Academia Nora', crmType: 'courses', language: 'es' }).expect(201)
+      const workspace = workspaceRefSchema.parse(response.body)
+      const crm = crmWorkspaceSchema.parse((await as('nora').get(`/crms/${workspace.id}`).expect(200)).body)
+
+      expect(crm.crmType).toBe('courses')
+      expect((await stages.listByCrm(workspace.id)).map((stage) => stage.name)).toContain('Inscrito')
+    })
+
+    it('rejects an unknown CRM type', async () => {
+      await as('olga').post('/onboarding/crm', { name: 'Raro', crmType: 'casino', language: 'es' }).expect(400)
     })
   })
 
@@ -95,10 +111,13 @@ describe('Onboarding and client CRMs of an agency', () => {
       await workspaceFactory(app).member('amy', agencyId, 'agency_admin')
 
       const response = await as('amy')
-        .post(`/agencies/${agencyId}/crms`, { name: 'Riverside Homes', pipelineTemplate: 'b2b', language: 'es', agreement: null })
+        .post(`/agencies/${agencyId}/crms`, { name: 'Riverside Homes', crmType: 'services', language: 'es', agreement: null })
         .expect(201)
+      const detail = agencyCrmDetailSchema.parse(response.body)
 
-      expect(agencyCrmDetailSchema.parse(response.body).agreement).toBeNull()
+      expect(detail.agreement).toBeNull()
+      expect(detail.crmType).toBe('services')
+      expect((await stages.listByCrm(detail.id)).map((stage) => stage.name)).toContain('Contratado')
     })
 
     it('lists the CRMs with the summary of each agreement', async () => {

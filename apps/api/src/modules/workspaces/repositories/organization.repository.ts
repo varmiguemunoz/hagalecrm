@@ -50,6 +50,7 @@ class OrganizationRepository {
   async create(organization: NewOrganization) {
     const document = await this.model.create({
       ...organization,
+      crmType: organization.crmType ?? null,
       parentAgencyId: organization.parentAgencyId ? toObjectId(organization.parentAgencyId) : null,
       createdAt: new Date(),
     })
