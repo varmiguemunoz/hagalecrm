@@ -11,7 +11,7 @@ import {
   type Role,
   sizeRuleOf,
 } from '@hagalecrm/shared'
-import type { Layout, LayoutItem } from 'react-grid-layout'
+import { type Layout, type LayoutItem, verticalCompactor } from 'react-grid-layout'
 
 export const BLOCK_GROUPS: readonly BlockGroup[] = ['leads', 'sales', 'activity', 'marketing']
 
@@ -28,12 +28,18 @@ export function arrangeBlocks(blocks: DashboardBlock[], layout: Layout) {
   })
 }
 
+export const BLOCK_COMPACTOR = verticalCompactor
+
+export function compactBlocks(blocks: DashboardBlock[]) {
+  return arrangeBlocks(blocks, BLOCK_COMPACTOR.compact(blocks.map(gridItemOf), GRID_COLUMNS))
+}
+
 export function readingOrder(blocks: DashboardBlock[]) {
   return [...blocks].sort((first, second) => first.y - second.y || first.x - second.x)
 }
 
 export function removeBlock(blocks: DashboardBlock[], id: string) {
-  return blocks.filter((block) => block.id !== id)
+  return compactBlocks(blocks.filter((block) => block.id !== id))
 }
 
 export function canAddBlock(blocks: DashboardBlock[]) {

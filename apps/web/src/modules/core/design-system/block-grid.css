@@ -16,63 +16,42 @@
   display: none;
 }
 
-.block-grid .react-grid-item > .react-resizable-handle-n,
 .block-grid .react-grid-item > .react-resizable-handle-s {
-  left: 12px;
-  right: 12px;
-  height: 10px;
-}
-
-.block-grid .react-grid-item > .react-resizable-handle-n {
-  top: -5px;
-}
-
-.block-grid .react-grid-item > .react-resizable-handle-s {
-  bottom: -5px;
+  left: 18px;
+  right: 18px;
+  bottom: -6px;
+  height: 12px;
 }
 
 .block-grid .react-grid-item > .react-resizable-handle-e,
 .block-grid .react-grid-item > .react-resizable-handle-w {
-  top: 12px;
-  bottom: 12px;
-  width: 10px;
+  top: 48px;
+  bottom: 18px;
+  width: 12px;
 }
 
 .block-grid .react-grid-item > .react-resizable-handle-e {
-  right: -5px;
+  right: -6px;
 }
 
 .block-grid .react-grid-item > .react-resizable-handle-w {
-  left: -5px;
+  left: -6px;
 }
 
-.block-grid .react-grid-item > .react-resizable-handle-ne,
-.block-grid .react-grid-item > .react-resizable-handle-nw,
 .block-grid .react-grid-item > .react-resizable-handle-se,
 .block-grid .react-grid-item > .react-resizable-handle-sw {
-  width: 16px;
-  height: 16px;
+  bottom: -8px;
+  width: 18px;
+  height: 18px;
   z-index: 1;
 }
 
-.block-grid .react-grid-item > .react-resizable-handle-ne {
-  top: -6px;
-  right: -6px;
-}
-
-.block-grid .react-grid-item > .react-resizable-handle-nw {
-  top: -6px;
-  left: -6px;
-}
-
 .block-grid .react-grid-item > .react-resizable-handle-se {
-  bottom: -6px;
-  right: -6px;
+  right: -8px;
 }
 
 .block-grid .react-grid-item > .react-resizable-handle-sw {
-  bottom: -6px;
-  left: -6px;
+  left: -8px;
 }
 
 .block-grid .react-grid-item > .react-resizable-handle:hover,
@@ -80,9 +59,4 @@
   background: var(--app-accent);
   opacity: 0.35;
   border-radius: 999px;
-}
-
-.block-grid .react-grid-item.react-draggable-dragging,
-.block-grid .react-grid-item.resizing {
-  user-select: none;
 }

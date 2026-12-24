@@ -1,9 +1,9 @@
 import { type CrmDashboard, GRID_COLUMNS } from '@hagalecrm/shared'
-import { GridLayout, noCompactor, useContainerWidth } from 'react-grid-layout'
+import { GridLayout, useContainerWidth } from 'react-grid-layout'
 import { cn } from '@/modules/core/lib/cn'
 import { DashboardBlockContent } from '@/modules/dashboards/components/blocks/DashboardBlockContent'
 import { GridBlock } from '@/modules/dashboards/components/blocks/GridBlock'
-import { gridItemOf, readingOrder } from '@/modules/dashboards/lib/dashboard-editor'
+import { BLOCK_COMPACTOR, gridItemOf, readingOrder } from '@/modules/dashboards/lib/dashboard-editor'
 import type { DashboardEditor } from '@/modules/dashboards/types/dashboards.types'
 
 interface BlockGridProps {
@@ -16,7 +16,8 @@ interface BlockGridProps {
 const GRID_MIN_WIDTH = 768
 const ROW_HEIGHT = 40
 const GAP = 16
-const RESIZE_HANDLES = ['n', 'e', 's', 'w', 'ne', 'nw', 'se', 'sw'] as const
+const DRAG_THRESHOLD = 8
+const RESIZE_HANDLES = ['e', 'w', 's', 'se', 'sw'] as const
 
 export function BlockGrid({ crmId, dashboard, editor, isRefreshing }: BlockGridProps) {
   const { width, containerRef, mounted } = useContainerWidth()
@@ -39,9 +40,15 @@ export function BlockGrid({ crmId, dashboard, editor, isRefreshing }: BlockGridP
           width={width}
           layout={blocks.map(gridItemOf)}
           gridConfig={{ cols: GRID_COLUMNS, rowHeight: ROW_HEIGHT, margin: [GAP, GAP], containerPadding: [0, 0] }}
-          dragConfig={{ enabled: canEdit, handle: '.block-drag-handle', cancel: '.block-no-drag', enableUserSelectHack: false }}
-          resizeConfig={{ enabled: canEdit, handles: [...RESIZE_HANDLES], enableUserSelectHack: false }}
-          compactor={noCompactor}
+          dragConfig={{
+            enabled: canEdit,
+            bounded: true,
+            threshold: DRAG_THRESHOLD,
+            handle: '.block-drag-handle',
+            cancel: '.block-no-drag',
+          }}
+          resizeConfig={{ enabled: canEdit, handles: [...RESIZE_HANDLES] }}
+          compactor={BLOCK_COMPACTOR}
           onLayoutChange={(layout) => canEdit && editor.arrange(layout)}
         >
           {blocks.map(blockOf)}

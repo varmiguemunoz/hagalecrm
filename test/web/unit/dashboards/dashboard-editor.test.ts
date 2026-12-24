@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import type { DashboardBlock } from '@hagalecrm/shared'
+import { type DashboardBlock, dashboardBlocksSchema } from '@hagalecrm/shared'
 import {
   addBlock,
   arrangeBlocks,
   availableBlocks,
   canAddBlock,
+  compactBlocks,
   gridItemOf,
   readingOrder,
   removeBlock,
@@ -33,6 +34,15 @@ describe('dashboard editor', () => {
       { id: 'funnel', kind: 'funnel', x: 0, y: 0, w: 6, h: 6 },
       tasks,
     ])
+  })
+
+  it('lifts every block into the gap above it without stacking two blocks', () => {
+    const scattered = [won, { ...funnel, y: 9 }, { ...tasks, y: 14 }]
+
+    const compacted = compactBlocks(scattered)
+
+    expect(compacted).toEqual([won, { ...funnel, y: 0 }, { ...tasks, y: 3 }])
+    expect(dashboardBlocksSchema.safeParse(compacted).success).toBe(true)
   })
 
   it('reads the blocks row by row, left to right', () => {

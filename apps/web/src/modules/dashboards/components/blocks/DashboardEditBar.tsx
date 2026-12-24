@@ -1,6 +1,7 @@
 import { MAX_DASHBOARD_BLOCKS } from '@hagalecrm/shared'
-import { LuCheck, LuLayoutGrid, LuPlus, LuRotateCcw } from 'react-icons/lu'
+import { LuCheck, LuLayoutGrid, LuPlus, LuRotateCcw, LuX } from 'react-icons/lu'
 import { Button } from '@/modules/core/design-system/Button'
+import { cn } from '@/modules/core/lib/cn'
 import { useT } from '@/modules/core/lib/i18n'
 import { dashboardsMessages } from '@/modules/dashboards/messages'
 import type { DashboardEditor } from '@/modules/dashboards/types/dashboards.types'
@@ -11,8 +12,11 @@ interface DashboardEditBarProps {
   onAddClick: () => void
 }
 
+const ICON_BUTTON_CLASS = 'size-10 justify-center px-0'
+
 export function DashboardEditBar({ editor, canAdd, onAddClick }: DashboardEditBarProps) {
   const t = useT(dashboardsMessages)
+  const count = editor.blocks.length
 
   if (!editor.isEditing) {
     return (
@@ -25,30 +29,49 @@ export function DashboardEditBar({ editor, canAdd, onAddClick }: DashboardEditBa
   }
 
   return (
-    <div className="hidden flex-wrap items-center justify-between gap-3 rounded-ui border border-line-strong bg-surface px-4 py-3 md:flex">
-      <div className="flex flex-col gap-0.5">
-        <p className="text-sm text-muted">{t('editingHint')}</p>
-        <p className="label-text text-muted">{t('blockLimit', { count: editor.blocks.length, max: MAX_DASHBOARD_BLOCKS })}</p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="secondary" size="sm" icon={<LuPlus aria-hidden />} onClick={onAddClick} disabled={!canAdd}>
-          {t('addBlock')}
-        </Button>
-        <Button variant="ghost" size="sm" icon={<LuRotateCcw aria-hidden />} onClick={editor.reset} isLoading={editor.isResetting}>
-          {t('restoreTemplate')}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={editor.cancel}>
-          {t('cancelEdit')}
-        </Button>
+    <div className="hidden items-center justify-between gap-6 rounded-ui border border-line-strong bg-surface px-5 py-3 md:flex">
+      <p className="flex items-baseline gap-2" aria-live="polite">
+        <span className={cn('text-numeral-lg', count < MAX_DASHBOARD_BLOCKS ? 'text-accent' : 'text-muted')}>{count}</span>
+        <span className="text-numeral-sm text-muted">/{MAX_DASHBOARD_BLOCKS}</span>
+        <span className="label-text text-muted">{t('blocksLabel')}</span>
+      </p>
+      <div className="flex items-center gap-3">
         <Button
-          size="sm"
-          icon={<LuCheck aria-hidden />}
+          variant="secondary"
+          className={ICON_BUTTON_CLASS}
+          icon={<LuPlus aria-hidden className="size-5" />}
+          onClick={onAddClick}
+          disabled={!canAdd}
+          aria-label={t('addBlock')}
+          title={t('addBlock')}
+        />
+        <Button
+          variant="ghost"
+          className={ICON_BUTTON_CLASS}
+          icon={<LuRotateCcw aria-hidden className="size-5" />}
+          onClick={editor.reset}
+          isLoading={editor.isResetting}
+          aria-label={t('restoreTemplate')}
+          title={t('restoreTemplate')}
+        />
+        <span aria-hidden className="mx-1 h-6 w-px bg-line-strong" />
+        <Button
+          variant="ghost"
+          className={ICON_BUTTON_CLASS}
+          icon={<LuX aria-hidden className="size-5" />}
+          onClick={editor.cancel}
+          aria-label={t('cancelEdit')}
+          title={t('cancelEdit')}
+        />
+        <Button
+          className={ICON_BUTTON_CLASS}
+          icon={<LuCheck aria-hidden className="size-5" />}
           onClick={editor.save}
           isLoading={editor.isSaving}
-          disabled={editor.blocks.length === 0}
-        >
-          {t('saveDashboard')}
-        </Button>
+          disabled={count === 0}
+          aria-label={t('saveDashboard')}
+          title={t('saveDashboard')}
+        />
       </div>
     </div>
   )
