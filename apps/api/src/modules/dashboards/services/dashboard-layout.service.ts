@@ -3,7 +3,7 @@ import { AuditLog } from '@/core/audit/audit-log'
 import { UnitOfWork } from '@/core/database/unit-of-work'
 import { CLOCK, type Clock } from '@/core/time/clock'
 import { blockNotAllowed } from '@/modules/dashboards/errors/dashboard.errors'
-import { canSeeBlock, templateLayoutOf } from '@/modules/dashboards/helpers/dashboard-blocks.helper'
+import { canSeeBlock, placedLayoutOf, templateLayoutOf } from '@/modules/dashboards/helpers/dashboard-blocks.helper'
 import { DashboardLayoutRepository } from '@/modules/dashboards/repositories/dashboard-layout.repository'
 import type { DashboardLayout, LayoutBlock } from '@/modules/dashboards/types/dashboard-layout.types'
 import { crmTypeOf, type Organization, type Role } from '@/modules/workspaces'
@@ -31,7 +31,7 @@ class DashboardLayoutService {
 
   async get(crm: Organization): Promise<DashboardLayout> {
     const saved = await this.layouts.findBlocks(crm.id)
-    if (saved) return { blocks: saved, isCustom: true }
+    if (saved) return { blocks: placedLayoutOf(saved), isCustom: true }
     return { blocks: templateLayoutOf(crmTypeOf(crm)), isCustom: false }
   }
 

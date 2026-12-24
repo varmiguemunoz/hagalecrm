@@ -17,6 +17,10 @@ class NotificationDirectoryService {
     return (await this.leads.findById(crmId, leadId)) !== null
   }
 
+  async organizationExists(organizationId: string) {
+    return (await this.organizations.findById(organizationId)) !== null
+  }
+
   async crmName(crmId: string) {
     return (await this.organizations.findById(crmId))?.name ?? ''
   }

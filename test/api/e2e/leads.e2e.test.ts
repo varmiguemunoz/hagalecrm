@@ -157,6 +157,18 @@ describe('Leads', () => {
     await as('marta').get(`/crms/${crm.id}/leads/${leadId}`).expect(404)
   })
 
+  it('creates a lead in the stage chosen for it, and only in a stage of its own CRM', async () => {
+    const { stages } = stageListSchema.parse((await as('pedro').get(`/crms/${crm.id}/stages`).expect(200)).body)
+    const wonStage = stages.find((stage) => stage.category === 'won')
+    const body = { ...newLead, phone: '3015550000', email: null, stageId: wonStage?.id }
+
+    const lead = leadSchema.parse((await as('pedro').post(`/crms/${crm.id}/leads`, body).expect(201)).body)
+    const refused = apiErrorSchema.parse((await as('tom').post(`/crms/${otherCrm.id}/leads`, body).expect(400)).body)
+
+    expect(lead).toMatchObject({ stageId: wonStage?.id, status: 'won' })
+    expect(refused.reason).toBe('unknown_stage')
+  })
+
   it('searches 10.000 leads in less than 300 ms', async () => {
     const leads = app.get<Model<unknown>>(getModelToken(LEAD_MODEL))
     const documents = Array.from({ length: 10_000 }, (_, index) => ({

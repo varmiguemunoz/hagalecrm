@@ -1,33 +1,35 @@
-import { arrayMove } from '@dnd-kit/sortable'
 import {
   BLOCKS,
   type BlockGroup,
   type BlockKind,
   blockKindSchema,
-  type BlockSize,
   can,
   type DashboardBlock,
+  GRID_COLUMNS,
+  MAX_BLOCK_HEIGHT,
   MAX_DASHBOARD_BLOCKS,
   type Role,
+  sizeRuleOf,
 } from '@hagalecrm/shared'
-
-const SPAN_CLASSES: Record<BlockSize, string> = {
-  sm: 'lg:col-span-2',
-  md: 'sm:col-span-2 lg:col-span-3',
-  lg: 'sm:col-span-2 lg:col-span-6',
-}
+import type { Layout, LayoutItem } from 'react-grid-layout'
 
 export const BLOCK_GROUPS: readonly BlockGroup[] = ['leads', 'sales', 'activity', 'marketing']
 
-export function spanClassOf(kind: BlockKind) {
-  return SPAN_CLASSES[BLOCKS[kind].size]
+export function gridItemOf({ id, kind, x, y, w, h }: DashboardBlock): LayoutItem {
+  const { minW, minH } = sizeRuleOf(kind)
+  return { i: id, x, y, w, h, minW, minH, maxW: GRID_COLUMNS, maxH: MAX_BLOCK_HEIGHT }
 }
 
-export function reorderBlocks(blocks: DashboardBlock[], activeId: string, overId: string) {
-  const from = blocks.findIndex((block) => block.id === activeId)
-  const to = blocks.findIndex((block) => block.id === overId)
-  if (from < 0 || to < 0 || from === to) return blocks
-  return arrayMove(blocks, from, to)
+export function arrangeBlocks(blocks: DashboardBlock[], layout: Layout) {
+  const itemOf = new Map(layout.map((item) => [item.i, item]))
+  return blocks.map((block) => {
+    const item = itemOf.get(block.id)
+    return item ? { ...block, x: item.x, y: item.y, w: item.w, h: item.h } : block
+  })
+}
+
+export function readingOrder(blocks: DashboardBlock[]) {
+  return [...blocks].sort((first, second) => first.y - second.y || first.x - second.x)
 }
 
 export function removeBlock(blocks: DashboardBlock[], id: string) {
@@ -38,9 +40,14 @@ export function canAddBlock(blocks: DashboardBlock[]) {
   return blocks.length < MAX_DASHBOARD_BLOCKS
 }
 
+function bottomOf(blocks: DashboardBlock[]) {
+  return Math.max(0, ...blocks.map((block) => block.y + block.h))
+}
+
 export function addBlock(blocks: DashboardBlock[], kind: BlockKind) {
   if (!canAddBlock(blocks) || blocks.some((block) => block.kind === kind)) return blocks
-  return [...blocks, { id: kind, kind }]
+  const { w, h } = sizeRuleOf(kind)
+  return [...blocks, { id: kind, kind, x: 0, y: bottomOf(blocks), w, h }]
 }
 
 export function availableBlocks(blocks: DashboardBlock[], role: Role, group: BlockGroup) {

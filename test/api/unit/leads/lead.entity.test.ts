@@ -12,7 +12,7 @@ const stages: Stage[] = [
 ]
 
 function openLead() {
-  const newLead = Lead.createNew({ crmId: CRM, actorId: 'sam', origin: 'manual', stageId: 'new', fields: leadFields() })
+  const newLead = Lead.createNew({ crmId: CRM, actorId: 'sam', origin: 'manual', stage: stages[0] ?? null, fields: leadFields(), now: NOW })
   return new Lead({ ...newLead, id: 'lead_1', createdAt: NOW, updatedAt: NOW })
 }
 

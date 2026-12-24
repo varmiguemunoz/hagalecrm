@@ -18,6 +18,7 @@ import { MEMBERSHIP_MODEL, MembershipSchema } from '@/modules/workspaces/schemas
 import { ORGANIZATION_MODEL, OrganizationSchema } from '@/modules/workspaces/schemas/organization.schema'
 import { AgenciesService } from '@/modules/workspaces/services/agencies.service'
 import { CrmAgreementsService } from '@/modules/workspaces/services/crm-agreements.service'
+import { CrmDeletionService } from '@/modules/workspaces/services/crm-deletion.service'
 import { CrmsService } from '@/modules/workspaces/services/crms.service'
 import { MyWorkspacesService } from '@/modules/workspaces/services/my-workspaces.service'
 import { WorkspaceAccessService } from '@/modules/workspaces/services/workspace-access.service'
@@ -36,6 +37,7 @@ import { WorkspaceAccessService } from '@/modules/workspaces/services/workspace-
     AgenciesService,
     CrmAgreementsService,
     CrmsService,
+    CrmDeletionService,
     MyWorkspacesService,
     WorkspaceAccessService,
     CrmAgreementRepository,

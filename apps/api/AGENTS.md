@@ -74,7 +74,16 @@ src/
 - `searchText` (name, company, email, phone digits) backs the search; `phoneKey` and `searchText` are recomputed on every update.
 - A lead's `status` follows the category of its stage (`won`, `lost`, otherwise `open`) unless it is discarded. `Lead.moveTo` sets `firstContactedAt` and `qualifiedAt` the first time a lead reaches those categories; `wonAt` and `lostAt` only while it stays there.
 - `PUT /stages` replaces the whole pipeline: leads of removed stages move to the first stage, and statuses are re-synced with the categories.
+- `POST /leads` takes an optional `stageId` (a stage of the CRM, otherwise `unknown_stage`); without it the lead starts in the first stage. Its status and milestones follow that stage, as if it had moved there.
 - Deleting is for good, only for `crm:leads:delete` (admins) and only for discarded leads (`lead_not_discarded`). In the same transaction it removes the lead and all its activity (notes, comments, calls, meetings, tasks, events) and publishes `lead.deleted`; on that event notifications deletes the in-app notices that link to the lead and intake deletes its `intake_events`. The audit log keeps `lead.deleted`. `lead.created`, `lead.owner_changed` and `task.assigned` events that run after the delete (a retry, a slow worker) notify nobody, so no notice comes back. Older leads deleted while it was soft still carry `deletedAt`, so reads keep filtering it. Discarding (archiving) keeps everything.
+
+## Deleting a CRM
+
+- `DELETE /crms/:crmId` needs `crm:delete` (admins). A client CRM can only be deleted by its agency (owner or agency admin), never by the client's admin (`agency_only`), even though agency people act as admins inside it.
+- `CrmDeletionService` (workspaces) removes the agreement, every membership and the organization in one transaction, records `crm.deleted` in the audit log (of the agency for a client CRM) and publishes `crm.deleted`. Each later module deletes its own data in a `*-crm-events.subscriber.ts`: leads (leads and activities), pipelines (stages), intake (integration and receptions), dashboards (layout), notifications (notices and settings) and team (invitations). The handlers are idempotent `deleteMany` by `crmId`.
+- People keep their accounts; they only lose access to that CRM.
+- `invitation.sent` carries the `organizationId`; if that organization no longer exists when the event runs, no email goes out. Older events without it are still sent.
+- The webhook answers 404 for a deleted CRM from the moment of the delete, before its integration is cleaned, so no lead lands after it. Deploy the worker no later than the api: an old worker has no `crm.deleted` handler.
 
 ## Activities
 
@@ -89,7 +98,7 @@ src/
 - `POST /intake/:key`: the key alone decides the CRM; `crmId` or similar fields in the payload are dropped. `readLeadPayload` maps common Spanish and English field names (also nested ones) and keeps the rest as `attributes`.
 - 201 created, 200 duplicate (adds a `duplicate_received` activity to the existing lead), 400 `invalid_payload` (recorded with the payload), 404 unknown key. Every reception lands in `intake_events` (kept 90 days).
 - Only the key hash is stored; the key is returned once when it's created or rotated.
-- Import and export need `crm:leads:transfer` (admins). Imports arrive in batches of 500 rows and answer one result per row; exports are CSV with a BOM and formula-safe cells.
+- Import and export need `crm:leads:transfer` (admins). Imports arrive in batches of 500 rows and answer one result per row; exports are CSV with a BOM and formula-safe cells, with every lead (discarded ones too), its dates (created, updated, first contact, qualified, won, lost, discarded), the discard category and reason, and one column per attribute.
 - `configureApp` (helmet, CORS, shutdown hooks) runs in `main.ts` and in the e2e app, so tests cover the same setup as production.
 
 ## Notifications: modules publish, core/notifications sends
@@ -174,6 +183,7 @@ module ──EventOutbox.add('lead.created', data)──▶ outbox ──▶ Not
 - Series buckets follow the `timeZone` query (the browser's) or `REPORT_TIMEZONE`; `fillSeries` adds the empty buckets so every chart has a continuous axis.
 - Sellers don't see the guarantee or the "below pace" alert (`crm:guarantee:read`). Cost per lead = ad spend / leads delivered this month.
 - The CRM dashboard is made of blocks. The catalog is `BLOCKS` in `@hagalecrm/shared` (size, group, data section, permission); a type's template is `CRM_TYPES[type].blocks`. Adding a block or a type is one entry there, plus its copy and component in the web, plus its numbers if it needs new ones.
+- Every block has a place in a 12-column grid (`x`, `y`, `w`, `h`). The contract rejects a block smaller than its kind's minimum (`BLOCK_SIZES`), wider than the grid, taller than 12 rows, overlapping another, or more than 16 blocks. Layouts saved before positions existed are placed with `placeBlocks` when read.
 - `dashboard_layouts` keeps the blocks a CRM chose (one per CRM). Without one, `DashboardLayoutService` answers the template of the CRM type, so nothing is seeded at creation. `GET/PUT/DELETE /crms/:crmId/dashboard-layout`: reading needs `crm:read`, saving and going back to the template need `crm:dashboard:manage` (admins).
 - `GET /dashboard` answers the blocks too and computes `sales` (won value, open pipeline, win rate, average ticket, won by owner) and `activity` (calls, meetings, overdue tasks) only when a block needs them; otherwise they are `null`. Blocks with a permission the viewer lacks (the guarantee for sellers) are left out of every answer and can't be saved by them.
 

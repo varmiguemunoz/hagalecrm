@@ -13,6 +13,7 @@ import { IntakeAlarmService } from '@/modules/intake/services/intake-alarm.servi
 import { IntakeLeadsService } from '@/modules/intake/services/intake-leads.service'
 import type { WebhookIntegration } from '@/modules/intake/types/integration.types'
 import type { LeadFields } from '@/modules/leads'
+import { OrganizationRepository } from '@/modules/workspaces'
 
 const UNEXPECTED_ERROR = 'unexpected_error'
 
@@ -26,11 +27,13 @@ class LeadIntakeService {
     private readonly leads: IntakeLeadsService,
     private readonly unitOfWork: UnitOfWork,
     private readonly alarms: IntakeAlarmService,
+    private readonly organizations: OrganizationRepository,
   ) {}
 
   async receive(key: string, payload: unknown) {
     const integration = await this.integrations.findByKeyHash(hashIntakeKey(key))
     if (!integration) throw unknownIntakeKey()
+    if (!(await this.organizations.findById(integration.crmId))) throw unknownIntakeKey()
 
     const crmId = integration.crmId
     const receivedAt = new Date()

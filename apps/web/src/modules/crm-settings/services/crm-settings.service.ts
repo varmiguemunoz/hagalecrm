@@ -11,4 +11,8 @@ export const crmSettingsService = {
     const response = await http.patch(`/crms/${crmId}/type`, { crmType })
     return crmWorkspaceSchema.parse(response.data)
   },
+
+  deleteCrm: async (crmId: string) => {
+    await http.delete(`/crms/${crmId}`)
+  },
 }

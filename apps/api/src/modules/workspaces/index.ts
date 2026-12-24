@@ -1,4 +1,5 @@
 export { CurrentAgencyAccess, CurrentCrmAccess } from '@/modules/workspaces/decorators/current-access.decorator'
+export { CRM_EVENTS, type DeletedCrm } from '@/modules/workspaces/events/crm.events'
 export { RequirePermission } from '@/modules/workspaces/decorators/require-permission.decorator'
 export { AgencyRoute, CrmRoute } from '@/modules/workspaces/decorators/workspace-routes.decorator'
 export { isAgencyRole } from '@/modules/workspaces/helpers/membership.helper'

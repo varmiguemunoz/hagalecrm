@@ -67,6 +67,10 @@ class OrganizationRepository {
 
     return toOrganization(document)
   }
+
+  async delete(id: string) {
+    await this.model.deleteOne({ _id: toObjectId(id) })
+  }
 }
 
 function crmsOfAgencyFilter(agencyId: string, search: string | undefined) {

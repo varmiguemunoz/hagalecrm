@@ -54,6 +54,7 @@ class InvitationsService {
 
       const [inviter] = await this.directory.findPeople([actorId])
       const message: InvitationMessage = {
+        organizationId: organization.id,
         email,
         token,
         organizationName: organization.name,

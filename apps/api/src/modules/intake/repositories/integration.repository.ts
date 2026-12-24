@@ -37,6 +37,10 @@ class IntegrationRepository {
       .lean()
     return document ? toIntegration(document) : null
   }
+
+  async deleteAllOfCrm(crmId: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId) })
+  }
 }
 
 export { IntegrationRepository }

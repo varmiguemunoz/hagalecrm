@@ -7,6 +7,7 @@ export const PERMISSIONS = [
   'agency:team:manage',
   'crm:read',
   'crm:settings:manage',
+  'crm:delete',
   'crm:dashboard:manage',
   'crm:users:manage',
   'crm:guarantee:read',
@@ -23,6 +24,7 @@ const PERMISSIONS_BY_ROLE: Record<Role, readonly Permission[]> = {
   admin: [
     'crm:read',
     'crm:settings:manage',
+    'crm:delete',
     'crm:dashboard:manage',
     'crm:users:manage',
     'crm:guarantee:read',

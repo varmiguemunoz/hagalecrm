@@ -69,12 +69,62 @@ export const BLOCKS: Record<BlockKind, BlockDefinition> = {
   overdue_tasks: { size: 'sm', group: 'activity', section: 'activity' },
 }
 
-export const MAX_DASHBOARD_BLOCKS = 24
+export const MAX_DASHBOARD_BLOCKS = 16
+export const GRID_COLUMNS = 12
+export const MAX_BLOCK_HEIGHT = 12
 
-export const dashboardBlockSchema = z.object({
-  id: z.string().trim().min(1).max(40),
-  kind: blockKindSchema,
-})
+export interface BlockSizeRule {
+  w: number
+  h: number
+  minW: number
+  minH: number
+}
+
+export const BLOCK_SIZES: Record<BlockSize, BlockSizeRule> = {
+  sm: { w: 4, h: 3, minW: 3, minH: 3 },
+  md: { w: 6, h: 6, minW: 4, minH: 4 },
+  lg: { w: 12, h: 6, minW: 6, minH: 4 },
+}
+
+export function sizeRuleOf(kind: BlockKind) {
+  return BLOCK_SIZES[BLOCKS[kind].size]
+}
+
+const gridNumberSchema = z.number().int().min(0).max(1000)
+
+interface GridBox {
+  kind: BlockKind
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+function fitsTheGrid({ kind, x, w, h }: GridBox) {
+  const { minW, minH } = sizeRuleOf(kind)
+  return w >= minW && x + w <= GRID_COLUMNS && h >= minH && h <= MAX_BLOCK_HEIGHT
+}
+
+function overlaps(first: GridBox, second: GridBox) {
+  const apartSideways = first.x + first.w <= second.x || second.x + second.w <= first.x
+  const apartVertically = first.y + first.h <= second.y || second.y + second.h <= first.y
+  return !apartSideways && !apartVertically
+}
+
+function hasNoOverlap(blocks: GridBox[]) {
+  return blocks.every((block, index) => blocks.slice(index + 1).every((other) => !overlaps(block, other)))
+}
+
+export const dashboardBlockSchema = z
+  .object({
+    id: z.string().trim().min(1).max(40),
+    kind: blockKindSchema,
+    x: gridNumberSchema,
+    y: gridNumberSchema,
+    w: gridNumberSchema,
+    h: gridNumberSchema,
+  })
+  .refine(fitsTheGrid, { params: { reason: 'blockSize' } })
 
 function hasUniqueValues(values: string[]) {
   return new Set(values).size === values.length
@@ -86,6 +136,7 @@ export const dashboardBlocksSchema = z
   .max(MAX_DASHBOARD_BLOCKS)
   .refine((blocks) => hasUniqueValues(blocks.map((block) => block.kind)), { params: { reason: 'duplicateBlock' } })
   .refine((blocks) => hasUniqueValues(blocks.map((block) => block.id)), { params: { reason: 'duplicateBlockId' } })
+  .refine(hasNoOverlap, { params: { reason: 'blocksOverlap' } })
 
 export const dashboardLayoutSchema = z.object({
   blocks: dashboardBlocksSchema,
@@ -99,5 +150,29 @@ export function sectionsOf(kinds: BlockKind[]) {
 }
 
 export type DashboardBlock = z.infer<typeof dashboardBlockSchema>
+
+export interface UnplacedBlock {
+  id: string
+  kind: BlockKind
+}
+
+export function placeBlocks(blocks: UnplacedBlock[]): DashboardBlock[] {
+  const placed: DashboardBlock[] = []
+  let x = 0
+  let y = 0
+  let rowHeight = 0
+  for (const { id, kind } of blocks) {
+    const { w, h } = sizeRuleOf(kind)
+    if (x + w > GRID_COLUMNS) {
+      x = 0
+      y += rowHeight
+      rowHeight = 0
+    }
+    placed.push({ id, kind, x, y, w, h })
+    x += w
+    rowHeight = Math.max(rowHeight, h)
+  }
+  return placed
+}
 export type DashboardLayout = z.infer<typeof dashboardLayoutSchema>
 export type SaveDashboardLayout = z.infer<typeof saveDashboardLayoutSchema>

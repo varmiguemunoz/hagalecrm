@@ -19,6 +19,18 @@ export const crmSettingsMessages = defineMessages(
     saveType: 'Guardar tipo',
     typeChanged: 'Tipo de negocio actualizado',
     typeFailed: 'No pudimos cambiar el tipo. Inténtalo de nuevo.',
+    dangerTitle: 'Zona de peligro',
+    dangerBody:
+      'Eliminar el CRM borra sus leads, pipeline, actividad, captura y avisos, y quita el acceso a todo su equipo. Las cuentas de las personas siguen existiendo. No se puede deshacer.',
+    deleteCrm: 'Eliminar CRM',
+    deleteTitle: '¿Eliminar {name}?',
+    deleteBody: 'Se borra toda su información. Si no tienes otro espacio, se cierra tu sesión. No se puede deshacer.',
+    downloadBeforeDeleteBody:
+      'Se borra toda su información. Si no tienes otro espacio, se cierra tu sesión. ¿Quieres descargar primero todos sus leads en un CSV?',
+    downloadAndDelete: 'Sí, descargar y eliminar',
+    deleteWithoutDownload: 'No, eliminar sin descargar',
+    deleteFailed: 'No pudimos eliminar el CRM. Inténtalo de nuevo.',
+    deleted: '{name} fue eliminado',
   },
   {
     title: 'Settings',
@@ -37,5 +49,17 @@ export const crmSettingsMessages = defineMessages(
     saveType: 'Save type',
     typeChanged: 'Business type updated',
     typeFailed: "We couldn't change the type. Try again.",
+    dangerTitle: 'Danger zone',
+    dangerBody:
+      "Deleting the CRM erases its leads, pipeline, activity, capture and notices, and removes its whole team's access. People's accounts stay. This can't be undone.",
+    deleteCrm: 'Delete CRM',
+    deleteTitle: 'Delete {name}?',
+    deleteBody: "All of its data is erased. If you have no other space, you are signed out. This can't be undone.",
+    downloadBeforeDeleteBody:
+      'All of its data is erased. If you have no other space, you are signed out. Do you want to download all of its leads as a CSV first?',
+    downloadAndDelete: 'Yes, download and delete',
+    deleteWithoutDownload: 'No, delete without downloading',
+    deleteFailed: "We couldn't delete the CRM. Try again.",
+    deleted: '{name} was deleted',
   },
 )

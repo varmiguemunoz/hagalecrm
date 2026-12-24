@@ -16,6 +16,7 @@ import { WebhookIntegrationService } from '@/modules/intake/services/webhook-int
 import { IntakeLeadEventsSubscriber } from '@/modules/intake/subscribers/intake-lead-events.subscriber'
 import { LeadsModule } from '@/modules/leads/leads.module'
 import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
+import { IntakeCrmEventsSubscriber } from '@/modules/intake/subscribers/intake-crm-events.subscriber'
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
   ],
   controllers: [IntakeController, IntegrationsController],
   providers: [
+    IntakeCrmEventsSubscriber,
     IntakeEventRepository,
     IntegrationRepository,
     IntakeLeadsService,

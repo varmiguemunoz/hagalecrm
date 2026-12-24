@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { BlockKind, DashboardBlock } from './dashboard-block.contract.js'
+import { type BlockKind, type DashboardBlock, placeBlocks } from './dashboard-block.contract.js'
 import type { PipelineTemplate } from './pipeline.contract.js'
 
 export const crmTypeSchema = z.enum(['lead_generation', 'services', 'in_person_products', 'courses', 'generic'])
@@ -53,7 +53,7 @@ export const CRM_TYPES: Record<CrmType, CrmTypeDefinition> = {
 }
 
 export function templateBlocksOf(crmType: CrmType): DashboardBlock[] {
-  return CRM_TYPES[crmType].blocks.map((kind) => ({ id: kind, kind }))
+  return placeBlocks(CRM_TYPES[crmType].blocks.map((kind) => ({ id: kind, kind })))
 }
 
 export const changeCrmTypeSchema = z.object({ crmType: crmTypeSchema })

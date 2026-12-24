@@ -25,7 +25,7 @@ class NotificationAudienceService extends NotificationAudience {
   messagesFor(event: NotificationEvent, payload: unknown, sourceId?: string): Promise<NotificationMessage[]> {
     switch (event) {
       case 'invitation.sent':
-        return Promise.resolve(this.invitation(payload as InvitationMessage, sourceId))
+        return this.invitation(payload as InvitationMessage, sourceId)
       case 'lead.created':
         return this.whileLeadExists(payload as LeadNotice, (notice) => this.newLead(notice))
       case 'lead.owner_changed':
@@ -47,7 +47,10 @@ class NotificationAudienceService extends NotificationAudience {
     return messagesOf(payload)
   }
 
-  private invitation(invitation: InvitationMessage, sourceId?: string): NotificationMessage[] {
+  private async invitation(invitation: InvitationMessage, sourceId?: string): Promise<NotificationMessage[]> {
+    const { organizationId } = invitation
+    if (organizationId && !(await this.directory.organizationExists(organizationId))) return []
+
     const link = `${env.FRONTEND_URL.replace(/\/$/, '')}/invitations/${invitation.token}`
     const recipient = { userId: null, email: invitation.email, phone: null }
     return [{ recipient, data: { ...invitation, link }, idempotencyKey: `invitation-${sourceId}` }]

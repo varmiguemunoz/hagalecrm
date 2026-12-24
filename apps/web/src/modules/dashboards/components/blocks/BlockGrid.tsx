@@ -1,24 +1,9 @@
-import type { CrmDashboard } from '@hagalecrm/shared'
-import {
-  closestCenter,
-  DndContext,
-  type DragEndEvent,
-  DragOverlay,
-  type DragStartEvent,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from '@dnd-kit/core'
-import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
-import { useState } from 'react'
-import { LuGripVertical } from 'react-icons/lu'
+import { type CrmDashboard, GRID_COLUMNS } from '@hagalecrm/shared'
+import { GridLayout, noCompactor, useContainerWidth } from 'react-grid-layout'
 import { cn } from '@/modules/core/lib/cn'
-import { useT } from '@/modules/core/lib/i18n'
 import { DashboardBlockContent } from '@/modules/dashboards/components/blocks/DashboardBlockContent'
-import { SortableBlock } from '@/modules/dashboards/components/blocks/SortableBlock'
-import { useBlockAnnouncements } from '@/modules/dashboards/hooks/useBlockAnnouncements'
-import { dashboardsMessages } from '@/modules/dashboards/messages'
+import { GridBlock } from '@/modules/dashboards/components/blocks/GridBlock'
+import { gridItemOf, readingOrder } from '@/modules/dashboards/lib/dashboard-editor'
 import type { DashboardEditor } from '@/modules/dashboards/types/dashboards.types'
 
 interface BlockGridProps {
@@ -28,59 +13,41 @@ interface BlockGridProps {
   isRefreshing: boolean
 }
 
-const DRAG_DISTANCE = 6
+const GRID_MIN_WIDTH = 768
+const ROW_HEIGHT = 40
+const GAP = 16
+const RESIZE_HANDLES = ['n', 'e', 's', 'w', 'ne', 'nw', 'se', 'sw'] as const
 
 export function BlockGrid({ crmId, dashboard, editor, isRefreshing }: BlockGridProps) {
-  const t = useT(dashboardsMessages)
-  const [draggedId, setDraggedId] = useState<string | null>(null)
-  const announcements = useBlockAnnouncements(editor.blocks)
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: DRAG_DISTANCE } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
-  const dragged = editor.blocks.find((block) => block.id === draggedId)
+  const { width, containerRef, mounted } = useContainerWidth()
+  const blocks = readingOrder(editor.blocks)
+  const isWide = width >= GRID_MIN_WIDTH
+  const canEdit = editor.isEditing && isWide
 
-  const startDrag = ({ active }: DragStartEvent) => setDraggedId(String(active.id))
-  const endDrag = ({ active, over }: DragEndEvent) => {
-    setDraggedId(null)
-    if (over) editor.reorder(String(active.id), String(over.id))
-  }
+  const blockOf = (block: (typeof blocks)[number]) => (
+    <div key={block.id}>
+      <GridBlock kind={block.kind} isEditing={canEdit} onRemove={() => editor.remove(block.id)}>
+        <DashboardBlockContent kind={block.kind} crmId={crmId} dashboard={dashboard} />
+      </GridBlock>
+    </div>
+  )
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={closestCenter}
-      accessibility={{ announcements, screenReaderInstructions: { draggable: t('blockInstructions') } }}
-      onDragStart={startDrag}
-      onDragEnd={endDrag}
-      onDragCancel={() => setDraggedId(null)}
-    >
-      <SortableContext items={editor.blocks.map((block) => block.id)} strategy={rectSortingStrategy}>
-        <div
-          aria-busy={isRefreshing}
-          className={cn('grid gap-4 transition-opacity sm:grid-cols-2 lg:grid-cols-6', isRefreshing && 'opacity-60')}
+    <div ref={containerRef} aria-busy={isRefreshing} className={cn('block-grid transition-opacity', isRefreshing && 'opacity-60')}>
+      {mounted && isWide && (
+        <GridLayout
+          width={width}
+          layout={blocks.map(gridItemOf)}
+          gridConfig={{ cols: GRID_COLUMNS, rowHeight: ROW_HEIGHT, margin: [GAP, GAP], containerPadding: [0, 0] }}
+          dragConfig={{ enabled: canEdit, handle: '.block-drag-handle', cancel: '.block-no-drag', enableUserSelectHack: false }}
+          resizeConfig={{ enabled: canEdit, handles: [...RESIZE_HANDLES], enableUserSelectHack: false }}
+          compactor={noCompactor}
+          onLayoutChange={(layout) => canEdit && editor.arrange(layout)}
         >
-          {editor.blocks.map((block) => (
-            <SortableBlock
-              key={block.id}
-              id={block.id}
-              kind={block.kind}
-              isEditing={editor.isEditing}
-              onRemove={() => editor.remove(block.id)}
-            >
-              <DashboardBlockContent kind={block.kind} crmId={crmId} dashboard={dashboard} />
-            </SortableBlock>
-          ))}
-        </div>
-      </SortableContext>
-      <DragOverlay>
-        {dragged && (
-          <div className="flex items-center gap-2 rounded-ui border border-accent bg-surface px-3 py-2 text-sm font-semibold shadow-lg">
-            <LuGripVertical aria-hidden className="size-4 text-muted" />
-            {t(`block_${dragged.kind}`)}
-          </div>
-        )}
-      </DragOverlay>
-    </DndContext>
+          {blocks.map(blockOf)}
+        </GridLayout>
+      )}
+      {mounted && !isWide && <div className="flex flex-col gap-4">{blocks.map(blockOf)}</div>}
+    </div>
   )
 }

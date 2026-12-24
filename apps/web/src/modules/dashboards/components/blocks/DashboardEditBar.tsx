@@ -1,3 +1,4 @@
+import { MAX_DASHBOARD_BLOCKS } from '@hagalecrm/shared'
 import { LuCheck, LuLayoutGrid, LuPlus, LuRotateCcw } from 'react-icons/lu'
 import { Button } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
@@ -15,7 +16,7 @@ export function DashboardEditBar({ editor, canAdd, onAddClick }: DashboardEditBa
 
   if (!editor.isEditing) {
     return (
-      <div className="flex justify-end">
+      <div className="hidden justify-end md:flex">
         <Button variant="ghost" size="sm" icon={<LuLayoutGrid aria-hidden />} onClick={editor.start}>
           {t('editDashboard')}
         </Button>
@@ -24,8 +25,11 @@ export function DashboardEditBar({ editor, canAdd, onAddClick }: DashboardEditBa
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-ui border border-line-strong bg-surface px-4 py-3">
-      <p className="text-sm text-muted">{t('editingHint')}</p>
+    <div className="hidden flex-wrap items-center justify-between gap-3 rounded-ui border border-line-strong bg-surface px-4 py-3 md:flex">
+      <div className="flex flex-col gap-0.5">
+        <p className="text-sm text-muted">{t('editingHint')}</p>
+        <p className="label-text text-muted">{t('blockLimit', { count: editor.blocks.length, max: MAX_DASHBOARD_BLOCKS })}</p>
+      </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" size="sm" icon={<LuPlus aria-hidden />} onClick={onAddClick} disabled={!canAdd}>
           {t('addBlock')}

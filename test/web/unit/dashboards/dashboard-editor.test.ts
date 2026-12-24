@@ -1,50 +1,67 @@
 import { describe, expect, it } from 'vitest'
 import type { DashboardBlock } from '@hagalecrm/shared'
-import { addBlock, availableBlocks, canAddBlock, removeBlock, reorderBlocks, spanClassOf } from '@/modules/dashboards/lib/dashboard-editor'
+import {
+  addBlock,
+  arrangeBlocks,
+  availableBlocks,
+  canAddBlock,
+  gridItemOf,
+  readingOrder,
+  removeBlock,
+} from '@/modules/dashboards/lib/dashboard-editor'
 import { formatMoneyList } from '@/modules/core/lib/format'
 
-const blocks: DashboardBlock[] = [
-  { id: 'won', kind: 'leads_won' },
-  { id: 'funnel', kind: 'funnel' },
-  { id: 'tasks', kind: 'overdue_tasks' },
-]
+const won: DashboardBlock = { id: 'won', kind: 'leads_won', x: 0, y: 0, w: 4, h: 3 }
+const funnel: DashboardBlock = { id: 'funnel', kind: 'funnel', x: 4, y: 0, w: 8, h: 6 }
+const tasks: DashboardBlock = { id: 'tasks', kind: 'overdue_tasks', x: 0, y: 3, w: 4, h: 3 }
+const blocks = [won, funnel, tasks]
 
 describe('dashboard editor', () => {
-  it('moves a block to where it was dropped', () => {
-    expect(reorderBlocks(blocks, 'won', 'tasks').map((block) => block.id)).toEqual(['funnel', 'tasks', 'won'])
-    expect(reorderBlocks(blocks, 'tasks', 'won').map((block) => block.id)).toEqual(['tasks', 'won', 'funnel'])
+  it('gives the grid each block with the limits of its kind, up to the full width', () => {
+    expect(gridItemOf(won)).toEqual({ i: 'won', x: 0, y: 0, w: 4, h: 3, minW: 3, minH: 3, maxW: 12, maxH: 12 })
+    expect(gridItemOf(funnel)).toMatchObject({ minW: 4, minH: 4, maxW: 12 })
   })
 
-  it('leaves the blocks alone when dropped on itself or on nothing known', () => {
-    expect(reorderBlocks(blocks, 'won', 'won')).toBe(blocks)
-    expect(reorderBlocks(blocks, 'won', 'gone')).toBe(blocks)
+  it('keeps where each block was moved and how big it was made', () => {
+    const arranged = arrangeBlocks(blocks, [
+      { i: 'won', x: 6, y: 2, w: 6, h: 5 },
+      { i: 'funnel', x: 0, y: 0, w: 6, h: 6 },
+    ])
+
+    expect(arranged).toEqual([
+      { id: 'won', kind: 'leads_won', x: 6, y: 2, w: 6, h: 5 },
+      { id: 'funnel', kind: 'funnel', x: 0, y: 0, w: 6, h: 6 },
+      tasks,
+    ])
+  })
+
+  it('reads the blocks row by row, left to right', () => {
+    const shuffled = [tasks, funnel, won]
+
+    expect(readingOrder(shuffled).map((block) => block.id)).toEqual(['won', 'funnel', 'tasks'])
   })
 
   it('removes a block by its id', () => {
     expect(removeBlock(blocks, 'funnel').map((block) => block.id)).toEqual(['won', 'tasks'])
   })
 
-  it('adds a block at the end only once', () => {
-    expect(addBlock(blocks, 'win_rate').at(-1)).toEqual({ id: 'win_rate', kind: 'win_rate' })
+  it('adds a block below the others with the size of its kind, only once', () => {
+    expect(addBlock(blocks, 'win_rate').at(-1)).toEqual({ id: 'win_rate', kind: 'win_rate', x: 0, y: 6, w: 4, h: 3 })
     expect(addBlock(blocks, 'funnel')).toBe(blocks)
   })
 
-  it('stops adding at 24 blocks', () => {
-    const full = Array.from({ length: 24 }, (_, index) => ({ id: `b${index}`, kind: 'leads_won' as const }))
+  it('stops adding at 16 blocks', () => {
+    const full = Array.from({ length: 16 }, (_, index) => ({ ...won, id: `b${index}`, y: index * 3 }))
 
     expect(canAddBlock(full)).toBe(false)
     expect(addBlock(full, 'win_rate')).toBe(full)
+    expect(canAddBlock(full.slice(1))).toBe(true)
   })
 
   it('offers only the blocks not on the dashboard that the person may see', () => {
     expect(availableBlocks(blocks, 'admin', 'activity')).toEqual(['recent_activity', 'calls_and_meetings'])
     expect(availableBlocks(blocks, 'admin', 'marketing')).toContain('guarantee')
     expect(availableBlocks(blocks, 'seller', 'marketing')).not.toContain('guarantee')
-  })
-
-  it('spans the grid by block size', () => {
-    expect(spanClassOf('leads_won')).toBe('lg:col-span-2')
-    expect(spanClassOf('leads_series')).toContain('lg:col-span-6')
   })
 })
 

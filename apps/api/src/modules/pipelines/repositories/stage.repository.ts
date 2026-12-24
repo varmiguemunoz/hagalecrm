@@ -42,6 +42,10 @@ class StageRepository {
     ])
     return this.listByCrm(crmId)
   }
+
+  async deleteAllOfCrm(crmId: string) {
+    await this.model.deleteMany({ crmId: toObjectId(crmId) })
+  }
 }
 
 export { StageRepository }

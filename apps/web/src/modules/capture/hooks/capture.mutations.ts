@@ -6,7 +6,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { captureKeys } from '@/modules/capture/hooks/capture.queries'
 import { chunk } from '@/modules/capture/lib/column-mapping'
+import { leadsExportFileName } from '@/modules/capture/lib/leads-export'
 import { captureService } from '@/modules/capture/services/capture.service'
+import { saveFile } from '@/modules/core/lib/save-file'
 import { leadsKeys } from '@/modules/leads'
 import type { ImportState } from '@/modules/capture/types/capture.types'
 
@@ -56,4 +58,13 @@ export function useLeadImport(crmId: string) {
   }
 
   return { state, start, reset: () => setState({ phase: 'idle' }) }
+}
+
+export function useLeadsExport(crmId: string, crmName: string) {
+  const t = useT(captureMessages)
+
+  return useMutation({
+    mutationFn: async () => saveFile(await captureService.exportLeads(crmId, {}), leadsExportFileName(crmName, new Date())),
+    onError: () => toast.error(t('exportFailed')),
+  })
 }

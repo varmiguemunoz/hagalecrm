@@ -94,16 +94,20 @@ describe('CRM types and dashboard blocks', () => {
 
   it('lets only admins change the dashboard, and only of their own CRM', async () => {
     const blocks = [
-      { id: 'won', kind: 'leads_won' },
-      { id: 'tasks', kind: 'overdue_tasks' },
+      { id: 'won', kind: 'leads_won', x: 0, y: 0, w: 12, h: 4 },
+      { id: 'tasks', kind: 'overdue_tasks', x: 3, y: 4, w: 5, h: 3 },
     ]
+    const tooSmall = [{ id: 'won', kind: 'leads_won', x: 0, y: 0, w: 2, h: 3 }]
+    const overlapping = [blocks[0], { ...blocks[1], y: 2 }]
 
     await as('pedro').put(`/crms/${academy.id}/dashboard-layout`, { blocks }).expect(403)
     await as('tom').put(`/crms/${academy.id}/dashboard-layout`, { blocks }).expect(403)
     await as('tom').get(`/crms/${academy.id}/dashboard-layout`).expect(403)
     await as('marta')
-      .put(`/crms/${academy.id}/dashboard-layout`, { blocks: [...blocks, { id: 'again', kind: 'leads_won' }] })
+      .put(`/crms/${academy.id}/dashboard-layout`, { blocks: [...blocks, { ...blocks[0], id: 'again', y: 7 }] })
       .expect(400)
+    await as('marta').put(`/crms/${academy.id}/dashboard-layout`, { blocks: tooSmall }).expect(400)
+    await as('marta').put(`/crms/${academy.id}/dashboard-layout`, { blocks: overlapping }).expect(400)
     const saved = dashboardLayoutSchema.parse((await as('marta').put(`/crms/${academy.id}/dashboard-layout`, { blocks }).expect(200)).body)
 
     expect(saved).toEqual({ blocks, isCustom: true })
@@ -122,8 +126,8 @@ describe('CRM types and dashboard blocks', () => {
     await as('marta')
       .put(`/crms/${academy.id}/dashboard-layout`, {
         blocks: [
-          { id: 'g', kind: 'guarantee' },
-          { id: 'won', kind: 'leads_won' },
+          { id: 'g', kind: 'guarantee', x: 0, y: 0, w: 6, h: 6 },
+          { id: 'won', kind: 'leads_won', x: 6, y: 0, w: 4, h: 3 },
         ],
       })
       .expect(200)

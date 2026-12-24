@@ -13,11 +13,12 @@ import { InMemoryStageRepository } from '@test/support/in-memory-stages'
 import { immediateUnitOfWork } from '@test/support/unit-of-work'
 
 const CRM = 'crm_1'
+const NOW = new Date('2026-12-04T15:00:00Z')
 
 async function setUp() {
   const leadRepository = new InMemoryLeadRepository()
   const stages = new InMemoryStageRepository()
-  const [, newStage] = await stages.createMany([
+  const [, newStage, wonStage] = await stages.createMany([
     { crmId: CRM, name: 'Contactado', category: 'contacted', order: 2 },
     { crmId: CRM, name: 'Nuevo', category: 'new', order: 1 },
     { crmId: CRM, name: 'Ganado', category: 'won', order: 3 },
@@ -30,10 +31,11 @@ async function setUp() {
 
   return {
     newStageId: newStage?.id,
+    wonStageId: wonStage?.id,
     auditLog,
     timeline,
     noticesOf: (type: string) => outbox.events.filter((event) => event.type === type).map((event) => event.payload),
-    leads: new LeadsService(leadRepository, stages, people, history, immediateUnitOfWork),
+    leads: new LeadsService(leadRepository, stages, people, history, immediateUnitOfWork, () => NOW),
     leadStatus: new LeadStatusService(leadRepository, stages, history, timeline, immediateUnitOfWork),
   }
 }
@@ -66,6 +68,22 @@ describe('Creating a lead', () => {
       phone: '+573001234567',
       origin: 'manual',
     })
+  })
+
+  it('puts the lead in the stage chosen for it, won from the start when that stage wins', async () => {
+    const { leads, wonStageId } = await setUp()
+
+    const lead = await leads.create({ crmId: CRM, actorId: 'sam', origin: 'manual', stageId: wonStageId, fields: leadFields() })
+
+    expect(lead).toMatchObject({ stageId: wonStageId, status: 'won', milestones: { wonAt: NOW, lostAt: null } })
+  })
+
+  it('refuses a stage that is not of the CRM', async () => {
+    const { leads } = await setUp()
+
+    await expect(
+      leads.create({ crmId: CRM, actorId: 'sam', origin: 'manual', stageId: 'stage_of_another_crm', fields: leadFields() }),
+    ).rejects.toMatchObject({ details: { reason: 'unknown_stage' } })
   })
 
   it('refuses a lead whose phone already exists in the CRM', async () => {

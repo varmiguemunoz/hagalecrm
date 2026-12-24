@@ -6,11 +6,12 @@ import { STAGE_MODEL, StageSchema } from '@/modules/pipelines/schemas/stage.sche
 import { PipelineSeedService } from '@/modules/pipelines/services/pipeline-seed.service'
 import { StagesService } from '@/modules/pipelines/services/stages.service'
 import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
+import { PipelineCrmEventsSubscriber } from '@/modules/pipelines/subscribers/pipeline-crm-events.subscriber'
 
 @Module({
   imports: [MongooseModule.forFeature([{ name: STAGE_MODEL, schema: StageSchema }]), WorkspacesModule],
   controllers: [StagesController],
-  providers: [PipelineSeedService, StagesService, StageRepository],
+  providers: [PipelineCrmEventsSubscriber, PipelineSeedService, StagesService, StageRepository],
   exports: [PipelineSeedService, StageRepository],
 })
 class PipelinesModule {}

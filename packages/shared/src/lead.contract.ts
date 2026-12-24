@@ -37,7 +37,7 @@ const leadFieldsSchema = z.object({
 
 const hasContactChannel = ({ phone, email }: { phone?: string | null; email?: string | null }) => Boolean(phone || email)
 
-export const createLeadSchema = leadFieldsSchema.refine(hasContactChannel, {
+export const createLeadSchema = leadFieldsSchema.extend({ stageId: objectIdSchema.optional() }).refine(hasContactChannel, {
   path: ['phone'],
   params: { reason: 'phoneOrEmail' },
   message: 'Add a phone or an email',

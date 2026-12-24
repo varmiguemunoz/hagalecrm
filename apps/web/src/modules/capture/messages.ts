@@ -7,6 +7,10 @@ export const captureMessages = defineMessages(
     importTitle: 'Importar desde un archivo',
     importBody: 'Sube un CSV exportado de Excel, Google Sheets u otro CRM. Revisas las columnas antes de importar.',
     startImport: 'Importar CSV',
+    exportTitle: 'Descargar leads',
+    exportBody: 'Un CSV con todos los leads de este CRM, sus etapas, fechas y datos adicionales. Se abre en Excel o Google Sheets.',
+    exportLeads: 'Descargar CSV',
+    exportFailed: 'No pudimos descargar los leads. Inténtalo de nuevo.',
     webhookTitle: 'Webhook para formularios',
     webhookBody:
       'Pega esta dirección en dForms o en cualquier formulario y cada envío creará un lead aquí. Solo sirve para crear leads: no permite leer ni cambiar nada del CRM.',
@@ -135,6 +139,10 @@ export const captureMessages = defineMessages(
     importTitle: 'Import from a file',
     importBody: 'Upload a CSV exported from Excel, Google Sheets or another CRM. You review the columns before importing.',
     startImport: 'Import CSV',
+    exportTitle: 'Download leads',
+    exportBody: 'A CSV with every lead of this CRM, its stages, dates and extra data. It opens in Excel or Google Sheets.',
+    exportLeads: 'Download CSV',
+    exportFailed: "We couldn't download the leads. Try again.",
     webhookTitle: 'Webhook for forms',
     webhookBody:
       'Paste this address in dForms or any form and every submission creates a lead here. It can only create leads: it cannot read or change anything in the CRM.',

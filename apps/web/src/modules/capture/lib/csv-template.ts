@@ -1,4 +1,5 @@
 import type { LeadColumn } from '@/modules/capture/types/capture.types'
+import { saveFile } from '@/modules/core/lib/save-file'
 
 const TEMPLATE_FILE_NAME = 'plantilla-leads.csv'
 const BYTE_ORDER_MARK = String.fromCharCode(0xfeff)
@@ -34,10 +35,5 @@ export function buildTemplateCsv() {
 }
 
 export function downloadTemplate() {
-  const url = URL.createObjectURL(new Blob([buildTemplateCsv()], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = TEMPLATE_FILE_NAME
-  link.click()
-  URL.revokeObjectURL(url)
+  saveFile(new Blob([buildTemplateCsv()], { type: 'text/csv;charset=utf-8' }), TEMPLATE_FILE_NAME)
 }

@@ -1,9 +1,10 @@
 import type { BlockKind, DashboardBlock } from '@hagalecrm/shared'
 import { useState } from 'react'
+import type { Layout } from 'react-grid-layout'
 import { toast } from 'sonner'
 import { useT } from '@/modules/core/lib/i18n'
 import { useResetDashboardLayout, useSaveDashboardLayout } from '@/modules/dashboards/hooks/dashboard-layout.mutations'
-import { addBlock, removeBlock, reorderBlocks } from '@/modules/dashboards/lib/dashboard-editor'
+import { addBlock, arrangeBlocks, removeBlock } from '@/modules/dashboards/lib/dashboard-editor'
 import { dashboardsMessages } from '@/modules/dashboards/messages'
 
 export function useDashboardEditor(crmId: string, savedBlocks: DashboardBlock[]) {
@@ -39,7 +40,7 @@ export function useDashboardEditor(crmId: string, savedBlocks: DashboardBlock[])
     isResetting: resetLayout.isPending,
     start: () => setDraft(savedBlocks),
     cancel: () => setDraft(null),
-    reorder: (activeId: string, overId: string) => setDraft((blocks) => blocks && reorderBlocks(blocks, activeId, overId)),
+    arrange: (layout: Layout) => setDraft((blocks) => blocks && arrangeBlocks(blocks, layout)),
     remove: (id: string) => setDraft((blocks) => blocks && removeBlock(blocks, id)),
     add: (kind: BlockKind) => setDraft((blocks) => blocks && addBlock(blocks, kind)),
     save,

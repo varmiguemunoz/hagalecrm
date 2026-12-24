@@ -4,6 +4,8 @@
 @import './modules/core/design-system/fonts.css';
 @import './modules/core/design-system/tokens.css';
 @import './modules/core/design-system/overlays.css';
+@import 'react-grid-layout/css/styles.css';
+@import './modules/core/design-system/block-grid.css';
 
 @layer base {
   html {

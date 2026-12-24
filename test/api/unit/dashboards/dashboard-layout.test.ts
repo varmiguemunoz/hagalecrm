@@ -45,8 +45,8 @@ describe('DashboardLayoutService', () => {
   it('saves the blocks an admin chose and records who did it', async () => {
     const { service, layouts, auditLog } = setUp()
     const blocks = [
-      { id: 'won', kind: 'leads_won' as const },
-      { id: 'tasks', kind: 'overdue_tasks' as const },
+      { id: 'won', kind: 'leads_won' as const, x: 0, y: 0, w: 8, h: 4 },
+      { id: 'tasks', kind: 'overdue_tasks' as const, x: 8, y: 0, w: 4, h: 3 },
     ]
 
     await service.save({ actorId: 'marta', role: 'admin', crm: crmOf('services'), blocks })
@@ -56,17 +56,37 @@ describe('DashboardLayoutService', () => {
     expect(auditLog.entries.at(-1)).toMatchObject({ action: 'dashboard.layout_saved', changes: { blocks: ['leads_won', 'overdue_tasks'] } })
   })
 
+  it('places the blocks of a dashboard saved before blocks had a position', async () => {
+    const { service, layouts } = setUp()
+    layouts.saved.set('crm_1', {
+      crmId: 'crm_1',
+      blocks: [
+        { id: 'won', kind: 'leads_won' },
+        { id: 'series', kind: 'leads_series' },
+      ],
+      updatedBy: 'marta',
+      updatedAt: now,
+    })
+
+    const layout = await service.get(crmOf('services'))
+
+    expect(layout.blocks).toEqual([
+      { id: 'won', kind: 'leads_won', x: 0, y: 0, w: 4, h: 3 },
+      { id: 'series', kind: 'leads_series', x: 0, y: 3, w: 12, h: 6 },
+    ])
+  })
+
   it('refuses a block the person may not see', async () => {
     const { service } = setUp()
 
     await expect(
-      service.save({ actorId: 'pedro', role: 'seller', crm: crmOf('services'), blocks: [{ id: 'g', kind: 'guarantee' }] }),
+      service.save({ actorId: 'pedro', role: 'seller', crm: crmOf('services'), blocks: [{ id: 'g', kind: 'guarantee', x: 0, y: 0, w: 6, h: 6 }] }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN', details: { reason: 'not_allowed' } })
   })
 
   it('goes back to the template of the type', async () => {
     const { service } = setUp()
-    await service.save({ actorId: 'marta', role: 'admin', crm: crmOf('generic'), blocks: [{ id: 'won', kind: 'leads_won' }] })
+    await service.save({ actorId: 'marta', role: 'admin', crm: crmOf('generic'), blocks: [{ id: 'won', kind: 'leads_won', x: 0, y: 0, w: 4, h: 3 }] })
 
     const layout = await service.reset({ actorId: 'marta', crm: crmOf('generic') })
 

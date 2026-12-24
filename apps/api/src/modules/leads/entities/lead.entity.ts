@@ -21,8 +21,9 @@ interface NewLeadInput {
   crmId: string
   actorId: string
   origin: LeadOrigin
-  stageId: string | null
+  stage: Stage | null
   fields: LeadFields
+  now: Date
 }
 
 class Lead {
@@ -53,14 +54,14 @@ class Lead {
     Object.assign(this, data)
   }
 
-  static createNew({ crmId, actorId, origin, stageId, fields }: NewLeadInput): NewLead {
+  static createNew({ crmId, actorId, origin, stage, fields, now }: NewLeadInput): NewLead {
     return {
       ...normalizeContact(fields),
       crmId,
       origin,
-      stageId,
-      status: 'open',
-      milestones: NO_MILESTONES,
+      stageId: stage?.id ?? null,
+      status: stage ? statusForCategory(stage.category) : 'open',
+      milestones: stage ? milestonesAfterMove(NO_MILESTONES, stage.category, now) : NO_MILESTONES,
       discard: null,
       createdBy: actorId,
       updatedBy: actorId,

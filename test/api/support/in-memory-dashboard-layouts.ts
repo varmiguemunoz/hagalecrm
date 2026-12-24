@@ -1,5 +1,5 @@
 import { DashboardLayoutRepository, type SavedLayout } from '@/modules/dashboards/repositories/dashboard-layout.repository'
-import type { LayoutBlock } from '@/modules/dashboards/types/dashboard-layout.types'
+import type { StoredBlock } from '@/modules/dashboards/types/dashboard-layout.types'
 
 export class InMemoryDashboardLayoutRepository extends DashboardLayoutRepository {
   readonly saved = new Map<string, SavedLayout>()
@@ -8,7 +8,7 @@ export class InMemoryDashboardLayoutRepository extends DashboardLayoutRepository
     super(null as never)
   }
 
-  override async findBlocks(crmId: string): Promise<LayoutBlock[] | null> {
+  override async findBlocks(crmId: string): Promise<StoredBlock[] | null> {
     return this.saved.get(crmId)?.blocks ?? null
   }
 

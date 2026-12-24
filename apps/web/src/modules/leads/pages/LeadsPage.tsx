@@ -32,7 +32,7 @@ export function LeadsPage() {
   const emptyState = filters.hasFilters ? (
     <StateMessage icon={<LuSearchX aria-hidden className="size-5" />} title={t('noMatchesTitle')} body={t('noMatchesBody')} />
   ) : (
-    <StateMessage icon={<LuInbox aria-hidden className="size-5" />} title={t('emptyTitle')} body={t('emptyBody')} action={newLeadButton} />
+    <StateMessage icon={<LuInbox aria-hidden className="size-5" />} title={t('emptyTitle')} body={t('emptyBody')} />
   )
 
   return (

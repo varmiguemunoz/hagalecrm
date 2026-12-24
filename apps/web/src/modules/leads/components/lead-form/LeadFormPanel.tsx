@@ -1,4 +1,4 @@
-import type { Lead } from '@hagalecrm/shared'
+import type { Lead, Stage } from '@hagalecrm/shared'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { LuSave, LuX } from 'react-icons/lu'
@@ -19,16 +19,17 @@ interface LeadFormPanelProps {
   crmId: string
   lead: Lead | null
   title: string
+  stages?: Stage[]
   onClose: () => void
 }
 
-export function LeadFormPanel({ crmId, lead, title, onClose }: LeadFormPanelProps) {
+export function LeadFormPanel({ crmId, lead, title, stages, onClose }: LeadFormPanelProps) {
   const t = useT(leadsMessages)
   const { people } = useCrmDirectory(crmId)
   const { save, isSaving, error } = useSaveLead(crmId, lead)
   const { register, control, handleSubmit, formState } = useForm<LeadFormInput, unknown, LeadFormValues>({
     resolver: zodResolver(leadFormSchema),
-    defaultValues: leadFormDefaults(lead),
+    defaultValues: leadFormDefaults(lead, stages?.[0]?.id),
   })
   const { errors } = formState
 
@@ -38,6 +39,7 @@ export function LeadFormPanel({ crmId, lead, title, onClose }: LeadFormPanelProp
     { value: 'MXN', label: t('mxn') },
   ]
   const ownerOptions = [{ value: '', label: t('unassigned') }, ...personOptions(people)]
+  const stageOptions = (stages ?? []).map((stage) => ({ value: stage.id, label: stage.name }))
   const submit = (values: LeadFormValues) => save(toLeadFields(values), onClose)
 
   return (
@@ -60,6 +62,11 @@ export function LeadFormPanel({ crmId, lead, title, onClose }: LeadFormPanelProp
           <TextField label={t('campaign')} error={errors.campaign?.message} {...register('campaign')} />
           <TextField label={t('value')} inputMode="decimal" hint={t('valueHint')} error={errors.value?.message} {...register('value')} />
           <SelectField label={t('currency')} options={currencyOptions} {...register('currency')} />
+          {stageOptions.length > 0 && !lead && (
+            <div className="sm:col-span-2">
+              <SelectField label={t('stage')} options={stageOptions} {...register('stageId')} />
+            </div>
+          )}
           <div className="sm:col-span-2">
             <SelectField label={t('owner')} options={ownerOptions} {...register('ownerId')} />
           </div>

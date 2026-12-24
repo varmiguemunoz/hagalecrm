@@ -3,6 +3,19 @@ import type { BlockKind } from '@hagalecrm/shared'
 interface LayoutBlock {
   id: string
   kind: BlockKind
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+interface StoredBlock {
+  id: string
+  kind: BlockKind
+  x?: number
+  y?: number
+  w?: number
+  h?: number
 }
 
 interface DashboardLayout {
@@ -10,4 +23,4 @@ interface DashboardLayout {
   isCustom: boolean
 }
 
-export type { DashboardLayout, LayoutBlock }
+export type { DashboardLayout, LayoutBlock, StoredBlock }

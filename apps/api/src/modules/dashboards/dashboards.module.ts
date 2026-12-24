@@ -15,6 +15,7 @@ import { IntakeModule } from '@/modules/intake/intake.module'
 import { LeadsModule } from '@/modules/leads/leads.module'
 import { PipelinesModule } from '@/modules/pipelines/pipelines.module'
 import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
+import { DashboardCrmEventsSubscriber } from '@/modules/dashboards/subscribers/dashboard-crm-events.subscriber'
 
 @Module({
   imports: [
@@ -27,7 +28,14 @@ import { WorkspacesModule } from '@/modules/workspaces/workspaces.module'
     AuthModule,
   ],
   controllers: [AgencyDashboardController, CrmDashboardController, DashboardLayoutController],
-  providers: [AgencyDashboardService, CrmDashboardService, CrmMetricsService, DashboardLayoutService, DashboardLayoutRepository],
+  providers: [
+    DashboardCrmEventsSubscriber,
+    AgencyDashboardService,
+    CrmDashboardService,
+    CrmMetricsService,
+    DashboardLayoutService,
+    DashboardLayoutRepository,
+  ],
 })
 class DashboardsModule {}
 

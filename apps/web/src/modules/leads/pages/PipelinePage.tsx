@@ -1,7 +1,7 @@
 import { UNASSIGNED_OWNER } from '@hagalecrm/shared'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { LuRotateCcw, LuSlidersHorizontal, LuTriangleAlert } from 'react-icons/lu'
+import { LuPlus, LuRotateCcw, LuSlidersHorizontal, LuTriangleAlert } from 'react-icons/lu'
 import { PageHeader } from '@/modules/core/components/PageHeader'
 import { SearchInput } from '@/modules/core/components/SearchInput'
 import { StateMessage } from '@/modules/core/components/StateMessage'
@@ -14,6 +14,7 @@ import { FiltersDrawer } from '@/modules/core/components/filters/FiltersDrawer'
 import { SelectField } from '@/modules/core/components/form/SelectField'
 import { useFiltersPanel } from '@/modules/core/hooks/useFiltersPanel'
 import { PipelineBoard } from '@/modules/leads/components/board/PipelineBoard'
+import { LeadFormDrawer } from '@/modules/leads/components/lead-form/LeadFormDrawer'
 import { StagesEditorModal } from '@/modules/leads/components/stages/StagesEditorModal'
 import { leadsQueries } from '@/modules/leads/hooks/leads.queries'
 import { useCrmDirectory } from '@/modules/leads/hooks/useCrmDirectory'
@@ -28,6 +29,7 @@ export function PipelinePage() {
   const crm = useCurrentWorkspace()
   const canEditStages = usePermission('crm:settings:manage')
   const [isEditingStages, setIsEditingStages] = useState(false)
+  const [isCreatingLead, setIsCreatingLead] = useState(false)
   const [search, setSearch] = useSearchParamState('q')
   const [ownerId, setOwnerId] = useSearchParamState('owner')
   const filter = { search: useDebouncedValue(search.trim()), ownerId }
@@ -56,11 +58,18 @@ export function PipelinePage() {
         }
       />
       <StagesEditorModal crmId={crm.id} isOpen={isEditingStages} onClose={() => setIsEditingStages(false)} />
+      <LeadFormDrawer crmId={crm.id} lead={null} stages={stages} isOpen={isCreatingLead} onClose={() => setIsCreatingLead(false)} />
 
       <div className="flex flex-col gap-4">
         <search aria-label={tLeads('filters')} className="flex items-center gap-3">
           <SearchInput label={tLeads('searchLeads')} value={search} onValueChange={setSearch} className="w-full sm:w-80" />
           <FiltersButton activeCount={panel.activeCount} onClick={panel.open} />
+          <Button
+            aria-label={tLeads('newLead')}
+            title={tLeads('newLead')}
+            icon={<LuPlus aria-hidden />}
+            onClick={() => setIsCreatingLead(true)}
+          />
           <FiltersDrawer isOpen={panel.isOpen} onClose={panel.close} onApply={panel.apply} onClear={panel.clear}>
             <SelectField
               label={tLeads('filterOwner')}

@@ -1,0 +1,88 @@
+.block-grid .react-grid-item.react-grid-placeholder {
+  background: var(--app-accent);
+  opacity: 0.15;
+  border-radius: var(--app-radius);
+}
+
+.block-grid .react-grid-item > .react-resizable-handle {
+  opacity: 1;
+  margin: 0;
+  transform: none;
+  width: auto;
+  height: auto;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle::after {
+  display: none;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-n,
+.block-grid .react-grid-item > .react-resizable-handle-s {
+  left: 12px;
+  right: 12px;
+  height: 10px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-n {
+  top: -5px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-s {
+  bottom: -5px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-e,
+.block-grid .react-grid-item > .react-resizable-handle-w {
+  top: 12px;
+  bottom: 12px;
+  width: 10px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-e {
+  right: -5px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-w {
+  left: -5px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-ne,
+.block-grid .react-grid-item > .react-resizable-handle-nw,
+.block-grid .react-grid-item > .react-resizable-handle-se,
+.block-grid .react-grid-item > .react-resizable-handle-sw {
+  width: 16px;
+  height: 16px;
+  z-index: 1;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-ne {
+  top: -6px;
+  right: -6px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-nw {
+  top: -6px;
+  left: -6px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-se {
+  bottom: -6px;
+  right: -6px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle-sw {
+  bottom: -6px;
+  left: -6px;
+}
+
+.block-grid .react-grid-item > .react-resizable-handle:hover,
+.block-grid .react-grid-item.resizing > .react-resizable-handle {
+  background: var(--app-accent);
+  opacity: 0.35;
+  border-radius: 999px;
+}
+
+.block-grid .react-grid-item.react-draggable-dragging,
+.block-grid .react-grid-item.resizing {
+  user-select: none;
+}
