@@ -15,7 +15,7 @@ import { useStageAnnouncements } from '@/modules/leads/hooks/useStageAnnouncemen
 
 const MAX_STAGES = 20
 
-export const DRAG_DISTANCE = 4
+const DRAG_DISTANCE = 4
 
 export function StagesForm({
   crmId,

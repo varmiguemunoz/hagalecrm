@@ -7,7 +7,7 @@ import { leadPath } from '@/modules/leads/lib/lead-paths'
 import { leadsMessages } from '@/modules/leads/messages'
 import type { Column } from '@/modules/core/types/table.types'
 
-export const muted = <span className="text-muted">—</span>
+const muted = <span className="text-muted">—</span>
 
 export function useLeadColumns(crmId: string): Column<Lead>[] {
   const t = useT(leadsMessages)

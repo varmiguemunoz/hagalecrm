@@ -151,7 +151,9 @@ describe('Lead capture', () => {
     expect(response.headers['content-type']).toContain('text/csv')
     expect(response.text.split('\r\n')).toHaveLength(2)
     expect(response.text).toContain('Valentina')
-    expect(response.text.split('\r\n')[0]).toContain('first_contacted_at,qualified_at,won_at,lost_at,discarded_at,discard_category,discard_reason')
+    expect(response.text.split('\r\n')[0]).toContain(
+      'first_contacted_at,qualified_at,won_at,lost_at,discarded_at,discard_category,discard_reason',
+    )
   })
 
   describe('leads sent inside objects', () => {
@@ -195,12 +197,8 @@ describe('Lead capture', () => {
       leadSchema.parse((await as('marta').get(`/crms/${crm.id}/leads/${leadId}`).expect(200)).body)
 
     it('needs a key before saving settings and only accepts people of the CRM', async () => {
-      await as('tom')
-        .put(`/crms/${otherCrm.id}/integrations/webhook/settings`, { defaultOwnerId: null })
-        .expect(409)
-      const unknown = await as('marta')
-        .put(settingsPath(), { defaultOwnerId: 'tom' })
-        .expect(400)
+      await as('tom').put(`/crms/${otherCrm.id}/integrations/webhook/settings`, { defaultOwnerId: null }).expect(409)
+      const unknown = await as('marta').put(settingsPath(), { defaultOwnerId: 'tom' }).expect(400)
       expect(apiErrorSchema.parse(unknown.body).reason).toBe('unknown_owner')
       await as('pedro').put(settingsPath(), { defaultOwnerId: null }).expect(403)
     })

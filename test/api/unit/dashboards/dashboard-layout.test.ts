@@ -80,13 +80,23 @@ describe('DashboardLayoutService', () => {
     const { service } = setUp()
 
     await expect(
-      service.save({ actorId: 'pedro', role: 'seller', crm: crmOf('services'), blocks: [{ id: 'g', kind: 'guarantee', x: 0, y: 0, w: 6, h: 6 }] }),
+      service.save({
+        actorId: 'pedro',
+        role: 'seller',
+        crm: crmOf('services'),
+        blocks: [{ id: 'g', kind: 'guarantee', x: 0, y: 0, w: 6, h: 6 }],
+      }),
     ).rejects.toMatchObject({ code: 'FORBIDDEN', details: { reason: 'not_allowed' } })
   })
 
   it('goes back to the template of the type', async () => {
     const { service } = setUp()
-    await service.save({ actorId: 'marta', role: 'admin', crm: crmOf('generic'), blocks: [{ id: 'won', kind: 'leads_won', x: 0, y: 0, w: 4, h: 3 }] })
+    await service.save({
+      actorId: 'marta',
+      role: 'admin',
+      crm: crmOf('generic'),
+      blocks: [{ id: 'won', kind: 'leads_won', x: 0, y: 0, w: 4, h: 3 }],
+    })
 
     const layout = await service.reset({ actorId: 'marta', crm: crmOf('generic') })
 
