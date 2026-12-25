@@ -16,11 +16,10 @@ class MetaConversionsClient {
     const response = await this.post(pixelId, accessToken, payload)
     if (response.ok) return { ok: true }
     const body = (await response.json().catch(() => null)) as MetaErrorBody | null
-    if (isRetryable(response.status, body)) throw new Error(`Meta answered ${response.status}`)
+    const error = refusalOf(response.status, body, accessToken)
+    if (isRetryable(response.status, body)) throw new Error(error)
 
-    const reason = body?.error?.error_user_msg ?? body?.error?.message ?? 'no reason given'
-    const error = `Meta answered ${response.status}: ${reason.replaceAll(accessToken, '[token]')}`
-    return { ok: false, error: error.slice(0, MAX_ERROR_LENGTH) }
+    return { ok: false, error }
   }
 
   private async post(pixelId: string, accessToken: string, payload: MetaPayload) {
@@ -35,6 +34,11 @@ class MetaConversionsClient {
       throw new Error('Meta could not be reached')
     }
   }
+}
+
+function refusalOf(status: number, body: MetaErrorBody | null, accessToken: string) {
+  const reason = body?.error?.error_user_msg ?? body?.error?.message ?? 'no reason given'
+  return `Meta answered ${status}: ${reason.replaceAll(accessToken, '[token]')}`.slice(0, MAX_ERROR_LENGTH)
 }
 
 function isRetryable(status: number, body: MetaErrorBody | null) {

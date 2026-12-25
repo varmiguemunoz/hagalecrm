@@ -43,6 +43,12 @@ describe('MetaConversionsClient', () => {
     await expect(send()).rejects.toThrow(`Meta answered ${status}`)
   })
 
+  it('keeps the reason of a retryable refusal, without the token', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer(429, { error: { message: `Too many calls for ${TOKEN}` } })))
+
+    await expect(send()).rejects.toThrow('Meta answered 429: Too many calls for [token]')
+  })
+
   it('throws without the request when the network fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error(`request with ${TOKEN} failed`)))
 
