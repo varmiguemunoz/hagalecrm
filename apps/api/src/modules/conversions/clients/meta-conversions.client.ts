@@ -4,15 +4,21 @@ import type { MetaPayload, MetaSendResult } from '@/modules/conversions/types/me
 const GRAPH_URL = 'https://graph.facebook.com/v26.0'
 const TIMEOUT_MS = 10_000
 const MAX_ERROR_LENGTH = 300
+const RETRYABLE_STATUSES = new Set([408, 429])
+
+interface MetaErrorBody {
+  error?: { message?: string; error_user_msg?: string; is_transient?: boolean }
+}
 
 @Injectable()
 class MetaConversionsClient {
   async send(pixelId: string, accessToken: string, payload: MetaPayload): Promise<MetaSendResult> {
     const response = await this.post(pixelId, accessToken, payload)
     if (response.ok) return { ok: true }
-    if (response.status >= 500) throw new Error(`Meta answered ${response.status}`)
+    const body = (await response.json().catch(() => null)) as MetaErrorBody | null
+    if (isRetryable(response.status, body)) throw new Error(`Meta answered ${response.status}`)
 
-    const reason = await reasonOf(response)
+    const reason = body?.error?.error_user_msg ?? body?.error?.message ?? 'no reason given'
     const error = `Meta answered ${response.status}: ${reason.replaceAll(accessToken, '[token]')}`
     return { ok: false, error: error.slice(0, MAX_ERROR_LENGTH) }
   }
@@ -31,9 +37,8 @@ class MetaConversionsClient {
   }
 }
 
-async function reasonOf(response: Response) {
-  const body = (await response.json().catch(() => null)) as { error?: { message?: string; error_user_msg?: string } } | null
-  return body?.error?.error_user_msg ?? body?.error?.message ?? 'no reason given'
+function isRetryable(status: number, body: MetaErrorBody | null) {
+  return status >= 500 || RETRYABLE_STATUSES.has(status) || body?.error?.is_transient === true
 }
 
 export { MetaConversionsClient }

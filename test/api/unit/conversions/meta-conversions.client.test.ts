@@ -33,6 +33,16 @@ describe('MetaConversionsClient', () => {
     await expect(send()).rejects.toThrow('Meta answered 503')
   })
 
+  it.each([
+    ['a rate limit', 429, {}],
+    ['a timeout', 408, {}],
+    ['an error Meta marks as transient', 400, { error: { message: 'Please retry', is_transient: true } }],
+  ])('throws on %s, so it is tried again', async (_case, status, body) => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(answer(status, body)))
+
+    await expect(send()).rejects.toThrow(`Meta answered ${status}`)
+  })
+
   it('throws without the request when the network fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error(`request with ${TOKEN} failed`)))
 

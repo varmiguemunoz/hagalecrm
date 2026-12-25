@@ -81,6 +81,17 @@ describe('lead.won', () => {
     expect(wins()).toHaveLength(1)
   })
 
+  it('is not published again when a reopened lead moves between open stages', async () => {
+    const { create, move, wins } = await setUp()
+    const lead = await create()
+
+    await move(lead.id, 'Ganado')
+    await move(lead.id, 'Nuevo')
+    await move(lead.id, 'Negociación')
+
+    expect(wins()).toHaveLength(1)
+  })
+
   it('is not published when a stage change turns its leads into won', async () => {
     const { create, list, pipeline, wins, leads } = await setUp()
     const lead = await create('Negociación')

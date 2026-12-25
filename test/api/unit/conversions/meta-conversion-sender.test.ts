@@ -65,7 +65,6 @@ describe('MetaConversionSenderService', () => {
   it.each([
     ['is older than seven days', {}, new Date('2026-12-12T15:00:00.000Z')],
     ['has no connection', { isConnected: false }, NOW],
-    ['has no secrets key', { secretsKey: null }, NOW],
   ])('skips, without error, a win that %s', async (_case, options, wonAt) => {
     const { client, records, send } = await setUp(options)
 
@@ -73,6 +72,38 @@ describe('MetaConversionSenderService', () => {
 
     expect(client.calls).toEqual([])
     expect(records.records).toMatchObject([{ status: 'skipped', error: null }])
+  })
+
+  it('records a connected CRM whose server has no secrets key as failed', async () => {
+    const { client, records, settings, send } = await setUp({ secretsKey: null })
+
+    await send()
+
+    expect(client.calls).toEqual([])
+    expect(records.records).toMatchObject([{ status: 'failed', error: 'SECRETS_KEY is not set on the server' }])
+    expect(await settings.findByCrm(CRM)).toMatchObject({ lastError: 'SECRETS_KEY is not set on the server' })
+  })
+
+  it('skips, without error, a win of a CRM with no secrets key and no connection', async () => {
+    const { records, send } = await setUp({ secretsKey: null, isConnected: false })
+
+    await send()
+
+    expect(records.records).toMatchObject([{ status: 'skipped', error: null }])
+  })
+
+  it('records the lead of a failed attempt and sends it on a later retry', async () => {
+    const { client, records, send } = await setUp()
+    client.result = new Error('Meta could not be reached')
+
+    await expect(send()).rejects.toThrow('Meta could not be reached')
+    expect(records.records).toMatchObject([{ status: 'failed', error: 'Meta could not be reached' }])
+
+    client.result = { ok: true }
+    await send()
+
+    expect(client.calls).toHaveLength(2)
+    expect(records.records).toMatchObject([{ status: 'sent', error: null }])
   })
 
   it('records a refusal of Meta without asking for a retry', async () => {

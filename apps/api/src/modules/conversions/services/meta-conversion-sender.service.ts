@@ -9,6 +9,7 @@ import type { MetaConversionsSettings, MetaSendResult } from '@/modules/conversi
 import { type Lead, LeadRepository, type WonLead } from '@/modules/leads'
 
 const UNREADABLE_TOKEN = 'The stored access token cannot be read, save it again'
+const MISSING_SECRETS_KEY = 'SECRETS_KEY is not set on the server'
 
 @Injectable()
 class MetaConversionSenderService {
@@ -29,7 +30,8 @@ class MetaConversionSenderService {
     const settings = await this.settings.findByCrm(crmId)
     const wonDate = new Date(wonAt)
     const canSend = hasMetaIdentifier(lead) && !isTooOldForMeta(wonDate, this.clock())
-    if (!settings || !this.secretsKey || !canSend) return this.record(lead, 'skipped', null)
+    if (!settings || !canSend) return this.record(lead, 'skipped', null)
+    if (!this.secretsKey) return this.fail(lead, MISSING_SECRETS_KEY)
 
     await this.deliver(lead, wonDate, settings, this.secretsKey)
   }
@@ -50,7 +52,7 @@ class MetaConversionSenderService {
     try {
       return await this.client.send(settings.pixelId, accessToken, payload)
     } catch (error) {
-      await this.settings.markFailed(lead.crmId, error instanceof Error ? error.message : String(error), this.clock())
+      await this.fail(lead, error instanceof Error ? error.message : String(error))
       throw error
     }
   }
