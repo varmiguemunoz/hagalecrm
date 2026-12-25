@@ -26,6 +26,7 @@ export default defineRailway((context) => {
     RESEND_API_KEY: preserve(),
     WASENDER_API_KEY: preserve(),
     ALERT_EMAILS: preserve(),
+    SECRETS_KEY: preserve(),
     EMAIL_FROM: 'HágaleCRM <noreply@alimunozadvisory.com>',
     REPORT_TIMEZONE: 'America/Bogota',
   }

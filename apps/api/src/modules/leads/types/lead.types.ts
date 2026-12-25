@@ -5,6 +5,11 @@ type LeadStatus = 'open' | 'won' | 'lost' | 'discarded'
 type DiscardCategory = 'invalid' | 'duplicate' | 'spam' | 'not_interested' | 'unreachable' | 'other'
 type LeadCurrency = 'USD' | 'COP' | 'MXN'
 
+interface AdClick {
+  fbc: string | null
+  fbp: string | null
+}
+
 interface LeadFields {
   name: string
   company: string | null
@@ -17,6 +22,7 @@ interface LeadFields {
   currency: LeadCurrency
   ownerId: string | null
   attributes: Record<string, string>
+  adClick?: AdClick | null
 }
 
 interface LeadMilestones {
@@ -38,4 +44,4 @@ interface StageMove {
   toStage: Stage
 }
 
-export type { DiscardCategory, LeadCurrency, LeadDiscard, LeadFields, LeadMilestones, LeadOrigin, LeadStatus, StageMove }
+export type { AdClick, DiscardCategory, LeadCurrency, LeadDiscard, LeadFields, LeadMilestones, LeadOrigin, LeadStatus, StageMove }

@@ -18,6 +18,13 @@ const envFields = z.object({
   ALERT_EMAILS: z.preprocess(emptyAsMissing, z.string().min(3).optional()),
   DOCS_USER: z.preprocess(emptyAsMissing, z.string().min(1).optional()),
   DOCS_PASSWORD: z.preprocess(emptyAsMissing, z.string().min(12).optional()),
+  SECRETS_KEY: z.preprocess(
+    emptyAsMissing,
+    z
+      .string()
+      .regex(/^[A-Za-z0-9+/]{43}=$/, 'SECRETS_KEY must be 32 bytes in base64')
+      .optional(),
+  ),
 })
 
 export const envSchema = envFields.refine((value) => value.NODE_ENV !== 'production' || value.RESEND_API_KEY !== undefined, {

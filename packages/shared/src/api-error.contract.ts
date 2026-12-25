@@ -4,6 +4,7 @@ export const apiErrorCodeSchema = z.enum(['NOT_FOUND', 'INVALID', 'CONFLICT', 'F
 
 export const apiErrorReasonSchema = z.enum([
   'already_member',
+  'meta_not_available',
   'last_owner',
   'role_mismatch',
   'invitation_expired',

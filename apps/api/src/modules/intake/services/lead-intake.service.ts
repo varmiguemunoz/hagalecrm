@@ -40,7 +40,7 @@ class LeadIntakeService {
     const snapshot = payloadSnapshot(payload)
     await this.integrations.markReceived(crmId, receivedAt)
 
-    const reading = readLeadPayload(payload)
+    const reading = readLeadPayload(payload, receivedAt)
     if (reading.problem) {
       await this.events.record({ crmId, status: 'error', leadId: null, error: reading.problem, payload: snapshot, receivedAt })
       await this.alarms.invalidPayload(crmId, reading.problem)

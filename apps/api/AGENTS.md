@@ -41,7 +41,7 @@ src/
 - Injected classes are imported as values, never with `import type`, or Nest can't resolve them.
 - Declare first and export once: a single `export { ... }` at the end of the file. Run `nest build` to catch a missing type; `tsc --noEmit` does not.
 - Another module is imported only through its index (`@/modules/workspaces`), never by a deep path; inside a module, import files directly. Only module files and `app.module.ts` import `*.module` files. The lint enforces both rules.
-- Modules from the base up: `workspaces` → `auth` → `pipelines` → `onboarding`/`team` → `leads` → `activities` → `intake`/`notifications`/`dashboards`. A module depends only on modules before it; a module that has to react to something later in the list listens to an outbox event instead of importing it. The one exception is `ActivityStoreModule`: leads writes its timeline straight into the activities collection.
+- Modules from the base up: `workspaces` → `auth` → `pipelines` → `onboarding`/`team` → `leads` → `activities` → `intake`/`conversions`/`notifications`/`dashboards`. A module depends only on modules before it; a module that has to react to something later in the list listens to an outbox event instead of importing it. The one exception is `ActivityStoreModule`: leads writes its timeline straight into the activities collection.
 - A controller may call services of several modules (`GET /me` joins the user with its workspaces).
 - Controller class names and handler method names form the OpenAPI operationId: renaming them changes `/docs/json`.
 
@@ -80,7 +80,7 @@ src/
 ## Deleting a CRM
 
 - `DELETE /crms/:crmId` needs `crm:delete` (admins). A client CRM can only be deleted by its agency (owner or agency admin), never by the client's admin (`agency_only`), even though agency people act as admins inside it.
-- `CrmDeletionService` (workspaces) removes the agreement, every membership and the organization in one transaction, records `crm.deleted` in the audit log (of the agency for a client CRM) and publishes `crm.deleted`. Each later module deletes its own data in a `*-crm-events.subscriber.ts`: leads (leads and activities), pipelines (stages), intake (integration and receptions), dashboards (layout), notifications (notices and settings) and team (invitations). The handlers are idempotent `deleteMany` by `crmId`.
+- `CrmDeletionService` (workspaces) removes the agreement, every membership and the organization in one transaction, records `crm.deleted` in the audit log (of the agency for a client CRM) and publishes `crm.deleted`. Each later module deletes its own data in a `*-crm-events.subscriber.ts`: leads (leads and activities), pipelines (stages), intake (integration and receptions), conversions (Meta connection and sent events), dashboards (layout), notifications (notices and settings) and team (invitations). The handlers are idempotent `deleteMany` by `crmId`.
 - People keep their accounts; they only lose access to that CRM.
 - `invitation.sent` carries the `organizationId`; if that organization no longer exists when the event runs, no email goes out. Older events without it are still sent.
 - The webhook answers 404 for a deleted CRM from the moment of the delete, before its integration is cleaned, so no lead lands after it. Deploy the worker no later than the api: an old worker has no `crm.deleted` handler.
@@ -100,6 +100,17 @@ src/
 - Only the key hash is stored; the key is returned once when it's created or rotated.
 - Import and export need `crm:leads:transfer` (admins). Imports arrive in batches of 500 rows and answer one result per row; exports are CSV with a BOM and formula-safe cells, with every lead (discarded ones too), its dates (created, updated, first contact, qualified, won, lost, discarded), the discard category and reason, and one column per attribute.
 - `configureApp` (helmet, CORS, shutdown hooks) runs in `main.ts` and in the e2e app, so tests cover the same setup as production.
+
+## Meta conversions
+
+- `conversions/` sends won leads to Meta through the Conversions API (web events), so ads can optimize for leads that close.
+- `lead.won` (`{ crmId, leadId, wonAt }`) is added to the outbox, in the same transaction, only when a lead enters a won stage: moving it or creating it there. Moves between won stages publish nothing, and neither does `PUT /stages` turning a stage into a won one: those sales already happened, and sending them dated now would mislead Meta.
+- The webhook keeps the ad click apart from the attributes, in `adClick` on the lead (never returned by the API): `fbc`/`_fbc`, `fbp`/`_fbp`, or `fbclid`, from which `fbc` is built (`fb.1.<received ms>.<fbclid>`). A duplicate reception does not change it.
+- The event is `Purchase`, `event_id` `won-<leadId>`, `action_source` `system_generated`. `user_data` carries SHA-256 of the trimmed lowercase email, phone (digits; ten digits get `57`), first and last name, city (letters and digits only) and lead id, plus `fbc` and `fbp` as they are. `custom_data` has the lead value (0 when it has none, because Meta requires a value on `Purchase`) and currency.
+- A lead is sent once (`meta_conversion_events`, one record per lead: `sent`, `skipped` or `failed`); only `sent` is final. It is skipped, without error, when the win is older than 7 days, there is no email, phone or ad click, the CRM has no connection or there is no `SECRETS_KEY`.
+- A 4xx from Meta is recorded in `lastError` and not retried; a 5xx or a network error fails the event so the outbox retries it.
+- `GET/PUT/DELETE /crms/:crmId/meta-conversions` needs `crm:settings:manage`. The access token is stored with AES-256-GCM under `SECRETS_KEY` (32 bytes in base64, same value in api and worker) and never comes back; answers carry only its last 4 characters. Without `SECRETS_KEY`, saving answers 409 `meta_not_available`.
+- Pending (phase 2): Meta instant forms (Lead Ads) with `lead_id` and one event per pipeline stage.
 
 ## Notifications: modules publish, core/notifications sends
 

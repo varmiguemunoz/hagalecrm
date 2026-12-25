@@ -6,6 +6,7 @@ import { AuthModule } from '@/modules/auth/auth.module'
 import { HealthModule } from '@/core/health/health.module'
 import { ActivitiesModule } from '@/modules/activities/activities.module'
 import { DashboardsModule } from '@/modules/dashboards/dashboards.module'
+import { ConversionsModule } from '@/modules/conversions/conversions.module'
 import { IntakeModule } from '@/modules/intake/intake.module'
 import { NotificationsModule } from '@/modules/notifications/notifications.module'
 import { LeadsModule } from '@/modules/leads/leads.module'
@@ -52,6 +53,7 @@ const REQUESTS_PER_MINUTE = 120
     LeadsModule,
     ActivitiesModule,
     IntakeModule,
+    ConversionsModule,
     NotificationsModule,
     DashboardsModule,
     HealthModule,

@@ -3,7 +3,7 @@ import { AuditLog } from '@/core/audit/audit-log'
 import { EventOutbox } from '@/core/events/event-outbox'
 import { type ActivityData, ActivityRepository, type LeadEvent, newEventActivity } from '@/modules/activities'
 import type { Lead } from '@/modules/leads/entities/lead.entity'
-import { LEAD_EVENTS, type LeadNotice, type LeadOwnerChange } from '@/modules/leads/events/lead.events'
+import { LEAD_EVENTS, type LeadNotice, type LeadOwnerChange, type WonLead } from '@/modules/leads/events/lead.events'
 import type { LeadFields, StageMove } from '@/modules/leads/types/lead.types'
 
 @Injectable()
@@ -37,6 +37,11 @@ class LeadHistory {
     await this.audit(lead, actorId, 'lead.moved', { fromStageId, toStageId: toStage.id })
     const data = { fromStage: fromStage?.name ?? null, toStage: toStage.name, category: toStage.category }
     await this.addToTimeline(lead, actorId, 'stage_changed', data)
+  }
+
+  async won({ crmId, id }: { crmId: string; id: string }, wonAt: Date) {
+    const win: WonLead = { crmId, leadId: id, wonAt: wonAt.toISOString() }
+    await this.outbox.add(LEAD_EVENTS.won, win)
   }
 
   async discarded(lead: Lead, actorId: string) {

@@ -28,4 +28,17 @@ describe('envSchema', () => {
 
     expect(result.success).toBe(true)
   })
+
+  it('accepts a secrets key of 32 bytes in base64, or none', () => {
+    const key = Buffer.alloc(32, 7).toString('base64')
+
+    expect(envSchema.safeParse({ ...requiredEnv, SECRETS_KEY: key }).data?.SECRETS_KEY).toBe(key)
+    expect(envSchema.safeParse({ ...requiredEnv, SECRETS_KEY: '' }).success).toBe(true)
+  })
+
+  it('refuses a secrets key of another size', () => {
+    const result = envSchema.safeParse({ ...requiredEnv, SECRETS_KEY: Buffer.alloc(16, 7).toString('base64') })
+
+    expect(result.error?.issues[0]?.path).toEqual(['SECRETS_KEY'])
+  })
 })

@@ -3,6 +3,7 @@ import { normalizeContact } from '@/modules/leads/helpers/contact.helper'
 import { milestonesAfterMove, NO_MILESTONES, statusForCategory } from '@/modules/leads/helpers/stage-progress.helper'
 import { leadIsDiscarded, leadNotDiscarded, unknownStage } from '@/modules/leads/errors/lead.errors'
 import type {
+  AdClick,
   DiscardCategory,
   LeadCurrency,
   LeadDiscard,
@@ -40,6 +41,7 @@ class Lead {
   readonly currency: LeadCurrency
   readonly ownerId: string | null
   readonly attributes: Record<string, string>
+  readonly adClick: AdClick | null
   readonly origin: LeadOrigin
   readonly stageId: string | null
   readonly status: LeadStatus
@@ -57,6 +59,7 @@ class Lead {
   static createNew({ crmId, actorId, origin, stage, fields, now }: NewLeadInput): NewLead {
     return {
       ...normalizeContact(fields),
+      adClick: fields.adClick ?? null,
       crmId,
       origin,
       stageId: stage?.id ?? null,

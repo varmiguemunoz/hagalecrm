@@ -15,6 +15,7 @@ export async function setup() {
   process.env.CLERK_SECRET_KEY = 'sk_test_e2e'
   process.env.CLERK_WEBHOOK_SIGNING_SECRET = 'whsec_e2e'
   process.env.ALERT_EMAILS = 'alerts@hagale.test'
+  process.env.SECRETS_KEY = Buffer.alloc(32, 1).toString('base64')
 }
 
 export async function teardown() {

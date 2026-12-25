@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { LeadCaptureSection } from '@/modules/capture'
+import { MetaAdsSection } from '@/modules/conversions'
 import { Forbidden } from '@/modules/core/components/Forbidden'
 import { PageHeader } from '@/modules/core/components/PageHeader'
 import { useT } from '@/modules/core/lib/i18n'
@@ -27,6 +28,7 @@ export function CrmSettingsPage() {
       <div className="flex max-w-5xl flex-col">
         <CrmTypeSection />
         <LeadCaptureSection />
+        <MetaAdsSection />
         <NotificationSettingsSection />
         {canConvertToAgency(crm) && <ConvertToAgencySection />}
         {canDeleteCrm(crm, memberships) && <DeleteCrmSection />}

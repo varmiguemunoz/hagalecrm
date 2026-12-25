@@ -35,11 +35,13 @@ class LeadStatusService {
   move({ crmId, leadId, actorId, stageId, valueCents }: MoveLead) {
     return this.unitOfWork.run(async () => {
       const lead = await this.leads.getById(crmId, leadId)
+      const wasWon = lead.status === 'won'
       const stageMove = lead.moveTo(stageId, await this.stages.listByCrm(crmId), actorId, new Date())
       if (valueCents !== undefined) lead.setValue(valueCents, actorId)
 
       const saved = await this.leads.save(lead)
       await this.history.moved(saved, stageMove, actorId)
+      if (!wasWon && saved.milestones.wonAt) await this.history.won(saved, saved.milestones.wonAt)
       return saved
     })
   }

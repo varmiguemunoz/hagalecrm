@@ -60,6 +60,7 @@ class LeadsService {
 
       const lead = await this.leads.create(newLead)
       await this.history.created(lead, actorId)
+      if (lead.milestones.wonAt) await this.history.won(lead, lead.milestones.wonAt)
       return lead
     })
   }

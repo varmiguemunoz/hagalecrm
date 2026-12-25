@@ -1,4 +1,4 @@
-import type { LeadFields } from '@/modules/leads'
+import type { AdClick, LeadFields } from '@/modules/leads'
 import { parseAmountCents, readCurrency } from '@/modules/intake/helpers/lead-amount.helper'
 
 type MappedField =
@@ -15,6 +15,9 @@ type MappedField =
   | 'value'
   | 'currency'
   | 'note'
+  | 'fbclid'
+  | 'fbc'
+  | 'fbp'
 type PayloadProblem = 'missing_contact' | 'invalid_email' | 'not_an_object'
 
 const FIELD_ALIASES: Record<MappedField, string[]> = {
@@ -31,6 +34,9 @@ const FIELD_ALIASES: Record<MappedField, string[]> = {
   value: ['valor', 'value', 'valor_estimado', 'lead_value', 'monto'],
   currency: ['moneda', 'currency'],
   note: ['mensaje', 'message', 'comentario', 'comentarios', 'nota', 'notas', 'note', 'notes'],
+  fbclid: ['fbclid'],
+  fbc: ['fbc', '_fbc'],
+  fbp: ['fbp', '_fbp'],
 }
 
 const IGNORED_KEYS = new Set(['crmid', 'crm_id', 'organizationid', 'organization_id', 'key', 'api_key', 'apikey', 'token'])
@@ -134,7 +140,13 @@ interface PayloadExtras {
 
 type PayloadReading = { fields: LeadFields; extras: PayloadExtras; problem: null } | { fields: null; extras: null; problem: PayloadProblem }
 
-function readLeadPayload(payload: unknown): PayloadReading {
+function adClickOf({ fbclid, fbc, fbp }: MappedFields, receivedAt: Date): AdClick | null {
+  const click = fbc ?? (fbclid ? `fb.1.${receivedAt.getTime()}.${fbclid}` : null)
+  if (!click && !fbp) return null
+  return { fbc: click, fbp: fbp ?? null }
+}
+
+function readLeadPayload(payload: unknown, receivedAt = new Date()): PayloadReading {
   if (!isPlainObject(payload)) return { fields: null, extras: null, problem: 'not_an_object' }
 
   const { mapped, attributes } = splitFields(payload)
@@ -161,6 +173,7 @@ function readLeadPayload(payload: unknown): PayloadReading {
       currency: readCurrency(mapped.currency),
       ownerId: null,
       attributes,
+      adClick: adClickOf(mapped, receivedAt),
     },
   }
 }

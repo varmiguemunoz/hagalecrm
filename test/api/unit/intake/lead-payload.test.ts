@@ -62,4 +62,22 @@ describe('webhook extras', () => {
       attributes: { mascotas: '2', fecha_mudanza: '2027-01-15' },
     })
   })
+
+  it('keeps the ad click apart from the attributes, building fbc from fbclid', () => {
+    const receivedAt = new Date('2026-12-20T15:00:00.000Z')
+
+    const reading = readLeadPayload({ email: 'ana@example.com', FbClid: 'AbC123', tracking: { _fbp: 'fb.1.1.999' } }, receivedAt)
+
+    expect(reading.fields).toMatchObject({ adClick: { fbc: `fb.1.${receivedAt.getTime()}.AbC123`, fbp: 'fb.1.1.999' }, attributes: {} })
+  })
+
+  it('prefers the fbc cookie the form sends over fbclid', () => {
+    const reading = readLeadPayload({ email: 'ana@example.com', fbclid: 'AbC123', _fbc: 'fb.1.111.Zz' })
+
+    expect(reading.fields?.adClick).toEqual({ fbc: 'fb.1.111.Zz', fbp: null })
+  })
+
+  it('has no ad click when the form sends none', () => {
+    expect(readLeadPayload({ email: 'ana@example.com' }).fields?.adClick).toBeNull()
+  })
 })
