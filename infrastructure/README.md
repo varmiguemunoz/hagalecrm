@@ -37,7 +37,7 @@ Un proyecto `hagalecrm` con el entorno `production` y cinco servicios (`staging`
 | `api` | `infrastructure/docker/api.Dockerfile` | `api.hagalecrm.com` | Puerto 3000, healthcheck `/health`. Swagger en `/docs` solo con `DOCS_USER` y `DOCS_PASSWORD` |
 | `worker` | `infrastructure/docker/worker.Dockerfile` | ninguno | Outbox, colas de BullMQ y tareas programadas. Mismas variables que la API, sin `PORT` |
 | `mongo` | MongoDB HA de Railway: 3 nodos en replica set + proxy `MongoDB HA` | ninguno | Solo red privada. Necesario para las transacciones. `railway.ts` no modela el HA: revisa el plan antes de aplicar. Backups diario, semanal y mensual |
-| `redis` | Plantilla Redis de Railway (con volumen) | ninguno | Solo red privada; la API usa `${{redis.REDIS_URL}}`. Cache, rate limit y colas de BullMQ (`noeviction`) |
+| `redis` | Plantilla Redis de Railway (con volumen) | ninguno | Solo red privada; la API usa `${{redis.REDIS_URL}}`. Cache, rate limit y colas de BullMQ (`noeviction`). Guarda los leads del webhook que esperan a MongoDB, así que necesita `appendonly yes` y `appendfsync always`. Eso va en el comando de inicio del servicio, que `railway.ts` no modela: revisa el plan antes de aplicar. Nunca actives `appendonly` solo con el comando sobre un volumen que no lo tenía, porque Redis arranca vacío |
 
 Cada servicio solo se redespliega si cambian sus archivos (`watchPatterns`).
 

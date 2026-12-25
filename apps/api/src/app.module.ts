@@ -27,10 +27,11 @@ import { RedisThrottlerStorage } from '@/core/cache/throttler-storage.redis'
 
 const ONE_MINUTE = 60_000
 const REQUESTS_PER_MINUTE = 120
+const FIND_DATABASE_WITHIN_MS = 5_000
 
 @Module({
   imports: [
-    MongooseModule.forRoot(env.MONGODB_URI, { dbName: env.MONGODB_DB_NAME }),
+    MongooseModule.forRoot(env.MONGODB_URI, { dbName: env.MONGODB_DB_NAME, serverSelectionTimeoutMS: FIND_DATABASE_WITHIN_MS }),
     PersistenceModule,
     OutboxModule,
     RedisModule,

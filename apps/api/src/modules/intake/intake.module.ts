@@ -11,6 +11,7 @@ import { IntakeEventsService } from '@/modules/intake/services/intake-events.ser
 import { IntakeLeadsService } from '@/modules/intake/services/intake-leads.service'
 import { LeadImportService } from '@/modules/intake/services/lead-import.service'
 import { IntakeAlarmService } from '@/modules/intake/services/intake-alarm.service'
+import { IntakeRetryQueue } from '@/modules/intake/services/intake-retry-queue.service'
 import { LeadIntakeService } from '@/modules/intake/services/lead-intake.service'
 import { WebhookIntegrationService } from '@/modules/intake/services/webhook-integration.service'
 import { IntakeLeadEventsSubscriber } from '@/modules/intake/subscribers/intake-lead-events.subscriber'
@@ -36,12 +37,13 @@ import { IntakeCrmEventsSubscriber } from '@/modules/intake/subscribers/intake-c
     IntakeLeadsService,
     LeadIntakeService,
     IntakeAlarmService,
+    IntakeRetryQueue,
     LeadImportService,
     IntakeEventsService,
     WebhookIntegrationService,
     IntakeLeadEventsSubscriber,
   ],
-  exports: [IntakeEventRepository, IntegrationRepository],
+  exports: [IntakeEventRepository, IntegrationRepository, LeadIntakeService],
 })
 class IntakeModule {}
 

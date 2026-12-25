@@ -1,13 +1,28 @@
-import { Inject, Injectable } from '@nestjs/common'
+import { Inject, Injectable, Logger } from '@nestjs/common'
 import type { ThrottlerStorage } from '@nestjs/throttler'
 import type { Redis } from 'ioredis'
-import { REDIS_CLIENT } from '@/core/cache/redis.client'
+import { isRedisReady, REDIS_CLIENT } from '@/core/cache/redis.client'
+
+const NOT_LIMITED = { totalHits: 0, timeToExpire: 0, isBlocked: false, timeToBlockExpire: 0 }
 
 @Injectable()
 export class RedisThrottlerStorage implements ThrottlerStorage {
+  private readonly logger = new Logger(RedisThrottlerStorage.name)
+
   constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
 
   async increment(key: string, ttlMs: number, limit: number, blockDurationMs: number, throttlerName: string) {
+    if (!isRedisReady(this.redis)) return NOT_LIMITED
+
+    try {
+      return await this.record(key, ttlMs, limit, blockDurationMs, throttlerName)
+    } catch (error) {
+      this.logger.error(`Requests are not limited: ${String(error)}`)
+      return NOT_LIMITED
+    }
+  }
+
+  private async record(key: string, ttlMs: number, limit: number, blockDurationMs: number, throttlerName: string) {
     const hitsKey = `throttle:${throttlerName}:${key}:hits`
     const blockKey = `throttle:${throttlerName}:${key}:blocked`
 

@@ -17,8 +17,20 @@ class IntakeAlarmService {
     await this.raise(crmId, `El formulario envió un lead sin datos válidos (${problem})`)
   }
 
-  async failed(crmId: string, error: unknown) {
-    await this.raise(crmId, `Error inesperado al guardar el lead: ${messageOf(error)}`)
+  async queued(cause: unknown) {
+    await this.alarm.raise({
+      kind: 'intake_queued',
+      summary: 'Un lead del webhook quedó en espera',
+      detail: `No se pudo guardar (${messageOf(cause)}). Se reintenta solo hasta que entre.`,
+    })
+  }
+
+  async lost(cause: unknown) {
+    await this.alarm.raise({
+      kind: 'intake_failed',
+      summary: 'Un lead del webhook no se pudo guardar',
+      detail: `Fallaron la base de datos y la cola de espera (${messageOf(cause)}). Pide que lo envíen de nuevo.`,
+    })
   }
 
   private async raise(crmId: string, detail: string) {

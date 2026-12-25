@@ -97,6 +97,8 @@ src/
 
 - `POST /intake/:key`: the key alone decides the CRM; `crmId` or similar fields in the payload are dropped. `readLeadPayload` maps common Spanish and English field names (also nested ones) and keeps the rest as `attributes`.
 - 201 created, 200 duplicate (adds a `duplicate_received` activity to the existing lead), 400 `invalid_payload` (recorded with the payload), 404 unknown key. Every reception lands in `intake_events` (kept 90 days).
+- A webhook lead is never dropped because MongoDB fails. Any error that is not a `DomainError`, or no answer in 8 seconds, puts the lead in the BullMQ queue `intake-retries` (`IntakeRetryQueue`: key hash, payload and reception date) and answers 202 `queued`. `IntakeWorker` runs `LeadIntakeService.process` every 30 seconds until it gets in. An unknown key or invalid payload is not retried; the job stays 90 days in the failed set. Only when Redis fails too does the request answer 500.
+- The rate limiter lets requests through while Redis is down, so a Redis outage alone does not stop the webhook.
 - Only the key hash is stored; the key is returned once when it's created or rotated.
 - Import and export need `crm:leads:transfer` (admins). Imports arrive in batches of 500 rows and answer one result per row; exports are CSV with a BOM and formula-safe cells, with every lead (discarded ones too), its dates (created, updated, first contact, qualified, won, lost, discarded), the discard category and reason, and one column per attribute.
 - `configureApp` (helmet, CORS, shutdown hooks) runs in `main.ts` and in the e2e app, so tests cover the same setup as production.
@@ -135,7 +137,7 @@ module ──EventOutbox.add('lead.created', data)──▶ outbox ──▶ Not
 
 ## Alarms
 
-- `SystemAlarm` (`core/alerts/`) emails the addresses in `ALERT_EMAILS` (comma separated) when something breaks for good: an outbox event fails its last attempt (`OutboxProcessor`), or a webhook lead can't get in (`invalid_payload` or an unexpected error, through `IntakeAlarmService`). An unexpected intake error is recorded in `intake_events` as `unexpected_error` and the request still fails.
+- `SystemAlarm` (`core/alerts/`) emails the addresses in `ALERT_EMAILS` (comma separated) when something breaks for good: an outbox event fails its last attempt (`OutboxProcessor`), or a webhook lead can't get in (`invalid_payload`, or neither MongoDB nor Redis could keep it), through `IntakeAlarmService`. A lead kept for a retry raises `intake_queued`.
 - It sends straight through `EmailSender`, not the outbox, so it still works when the outbox is the thing that broke. It never throws, it always logs, and it sends one email per kind and CRM every 15 minutes (`Cache.claim`, Redis `SET NX`).
 - Without `ALERT_EMAILS` it only logs. Modules use it through `SystemAlarm`; they still never import `core/email`.
 

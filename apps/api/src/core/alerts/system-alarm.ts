@@ -5,7 +5,7 @@ import { systemAlarmEmail } from '@/core/email/templates/system-alarm.template'
 
 const THROTTLE_SECONDS = 15 * 60
 
-type AlarmKind = 'outbox_failed' | 'intake_failed'
+type AlarmKind = 'outbox_failed' | 'intake_failed' | 'intake_queued'
 
 interface Alarm {
   kind: AlarmKind

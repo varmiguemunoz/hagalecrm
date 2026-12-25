@@ -5,7 +5,7 @@ import { objectIdSchema, pageQuerySchema, pageSchema } from './pagination.contra
 export const intakeStatusSchema = z.enum(['created', 'duplicate', 'error'])
 
 export const intakeResultSchema = z.object({
-  status: intakeStatusSchema,
+  status: z.enum(['created', 'duplicate', 'queued']),
   leadId: objectIdSchema.nullable(),
 })
 
