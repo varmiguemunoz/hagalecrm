@@ -15,7 +15,7 @@ export function PageSizeSelect({ pageSize, onChange }: { pageSize: number; onCha
         id={selectId}
         value={pageSize}
         onChange={(event) => onChange(PAGE_SIZES.find((size) => String(size) === event.target.value) ?? PAGE_SIZES[0])}
-        className="h-8 rounded-ui border border-line-strong bg-paper px-2 text-ink tabular-nums"
+        className="h-8 rounded-ui border border-line-strong bg-paper px-2 text-ink max-sm:text-base tabular-nums"
       >
         {PAGE_SIZES.map((size) => (
           <option key={size} value={size}>

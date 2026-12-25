@@ -143,7 +143,9 @@ Flat panels with hairlines. Depth comes from the three ground steps, not shadows
 - Rail order: logo, workspace switcher, "Back to agency" (only inside a client CRM the user reaches through their agency), sections, then user menu and language at the bottom.
 - Rail items 40px, icon plus label; the active item uses the raised fill and weight 600, never a side bar.
 - **Workspace switcher:** a bordered rail button showing the workspace kind as a mark and its name. It opens a `popover` panel anchored below it (CSS anchor positioning, flips at viewport edges, centered fallback where unsupported) with a search box and groups for agencies, the agency's client CRMs (searched on the server) and the user's own CRMs. The current workspace carries a check and `aria-current`.
-- On a phone the header shows the logo mark and the workspace name; the full rail lives in the drawer.
+- On a phone the header shows the logo mark and the workspace name, stays fixed at the top while scrolling and starts below the status bar of the installed app; the full rail lives in the drawer, which scrolls on short screens.
+- Rail items are 44px high in the drawer.
+- **User menu:** avatar and name open an `anchored-popover` with account, WhatsApp alerts, install the app and sign out. It is our own component on every screen size.
 
 ### Overlays
 
@@ -156,7 +158,7 @@ Flat panels with hairlines. Depth comes from the three ground steps, not shadows
 
 ### Tables
 
-- Hairline frame, header row on the raised surface with 11px Departure Mono marks, rows separated by hairlines, numbers right aligned with tabular figures, cells that don't wrap (the table scrolls sideways on a phone). Loading shows skeleton rows of the same shape; empty shows a state message inside the frame. Pagination sits below: range on the left ("11–20 de 47"), previous / page / next on the right, hidden when there are no rows.
+- Hairline frame, header row on the raised surface with 11px Departure Mono marks, rows separated by hairlines, numbers right aligned with tabular figures, cells that don't wrap (the table scrolls sideways inside its frame). A table with `renderCard` becomes a list below 768px: one hairline frame, one row per record, no sideways scroll; the leads list uses it, with the phone as a 44px tap-to-call link. Loading shows skeleton rows of the same shape; empty shows a state message inside the frame. Pagination sits below: range on the left ("11–20 de 47"), previous / page / next on the right, hidden when there are no rows.
 
 ## Assets
 

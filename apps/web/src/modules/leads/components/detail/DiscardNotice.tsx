@@ -12,7 +12,7 @@ export function DiscardNotice({ lead }: { lead: Lead }) {
   return (
     <div className="mb-8 max-w-3xl rounded-ui bg-warning-soft px-4 py-3 text-warning">
       <p className="font-semibold">{t('discardedOn', { date, category: t(lead.discard.category) })}</p>
-      {lead.discard.reason && <p className="mt-1 text-sm">{lead.discard.reason}</p>}
+      {lead.discard.reason && <p className="mt-1 text-sm wrap-anywhere">{lead.discard.reason}</p>}
     </div>
   )
 }

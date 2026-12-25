@@ -81,7 +81,7 @@ export function LeadDetailPage() {
 
       <DiscardNotice lead={lead} />
 
-      <div className="grid max-w-5xl gap-10 lg:grid-cols-2">
+      <div className="grid max-w-5xl grid-cols-1 gap-10 lg:grid-cols-2">
         <Section title={t('contactSection')}>
           <DetailList items={contactItems} />
         </Section>

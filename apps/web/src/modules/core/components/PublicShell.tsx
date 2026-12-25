@@ -16,8 +16,8 @@ export function PublicShell({ headerAction, children }: PublicShellProps) {
       <SkipToContentLink />
       <NavigationProgress />
 
-      <header className="border-b border-line bg-surface px-4 sm:px-8">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4">
+      <header className="safe-area-top border-b border-line bg-surface">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
           <AppName isCompactOnPhone />
           <div className="flex items-center gap-3">
             <LocaleSwitch />

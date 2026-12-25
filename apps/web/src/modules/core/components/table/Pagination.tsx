@@ -30,7 +30,7 @@ export function Pagination({ page, pageSize, total, onPageChange, onPageSizeChan
         {onPageSizeChange && <PageSizeSelect pageSize={pageSize} onChange={onPageSizeChange} />}
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 max-sm:grid max-sm:w-full max-sm:grid-cols-2">
         <Button
           variant="secondary"
           size="sm"
@@ -40,7 +40,7 @@ export function Pagination({ page, pageSize, total, onPageChange, onPageSizeChan
         >
           {t('previousPage')}
         </Button>
-        <span className="text-sm tabular-nums" aria-live="polite">
+        <span className="text-sm tabular-nums max-sm:order-first max-sm:col-span-2" aria-live="polite">
           {t('pageOf', { page: format(page), pageCount: format(pageCount) })}
         </span>
         <Button variant="secondary" size="sm" disabled={page >= pageCount} onClick={() => onPageChange(page + 1)}>

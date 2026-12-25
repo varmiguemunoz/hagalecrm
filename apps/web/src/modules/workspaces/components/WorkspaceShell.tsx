@@ -27,7 +27,7 @@ export function WorkspaceShell({ workspace, navigationItems, NotificationsFooter
     <>
       <NotificationsButton Footer={NotificationsFooter} />
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <UserMenu />
+        <UserMenu onRail />
         <LocaleSwitch onRail />
       </div>
     </>

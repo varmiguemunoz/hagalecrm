@@ -18,7 +18,7 @@ export function SearchInput({ label, value, onValueChange, placeholder, classNam
         placeholder={placeholder ?? label}
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
-        className="h-10 w-full rounded-ui border border-line-strong bg-paper pr-3 pl-9 text-sm text-ink placeholder:text-muted"
+        className="h-10 w-full rounded-ui border border-line-strong bg-paper pr-3 pl-9 text-sm max-sm:text-base text-ink placeholder:text-muted"
         {...inputProps}
       />
     </div>

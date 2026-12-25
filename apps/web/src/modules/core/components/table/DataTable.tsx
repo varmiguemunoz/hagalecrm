@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { useTallerThanViewport } from '@/modules/core/hooks/useTallerThanViewport'
 import { cn } from '@/modules/core/lib/cn'
 import type { Column } from '@/modules/core/types/table.types'
+import { CardList } from '@/modules/core/components/table/CardList'
 import { LoadingRows } from '@/modules/core/skeletons/LoadingRows'
 
 interface DataTableProps<Row> {
@@ -13,21 +14,26 @@ interface DataTableProps<Row> {
   isRefreshing?: boolean
   emptyState: ReactNode
   loadingRowCount?: number
+  renderCard?: (row: Row) => ReactNode
 }
 
 const ALIGN_CLASSES = { start: 'text-start', end: 'text-end' }
 
 export function DataTable<Row>(props: DataTableProps<Row>) {
-  const { caption, columns, rows, getRowKey, isLoading = false, isRefreshing = false, emptyState, loadingRowCount = 5 } = props
+  const { caption, columns, rows, getRowKey, isLoading = false, isRefreshing = false, emptyState, loadingRowCount = 5, renderCard } = props
   const { attach: attachTable, isTaller } = useTallerThanViewport()
   const isEmpty = !isLoading && rows.length === 0
 
-  return (
+  const table = (
     <div
       tabIndex={isTaller ? 0 : undefined}
       role={isTaller ? 'region' : undefined}
       aria-label={isTaller ? caption : undefined}
-      className={cn('overflow-x-auto rounded-ui border border-line', isTaller ? 'max-h-[70dvh] overflow-y-auto' : 'overflow-y-hidden')}
+      className={cn(
+        'overflow-x-auto rounded-ui border border-line',
+        isTaller ? 'max-h-[70dvh] overflow-y-auto' : 'overflow-y-hidden',
+        renderCard && 'max-md:hidden',
+      )}
     >
       <table ref={attachTable} className="w-full min-w-xl border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
@@ -73,5 +79,13 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         </tbody>
       </table>
     </div>
+  )
+  if (!renderCard) return table
+
+  return (
+    <>
+      <CardList {...props} renderCard={renderCard} />
+      {table}
+    </>
   )
 }

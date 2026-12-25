@@ -15,7 +15,7 @@ export function DrawerPanel({ title, onClose, children, footer }: DrawerPanelPro
   const t = useT(coreMessages)
 
   return (
-    <div className="flex h-full flex-col border-l border-line bg-surface">
+    <div className="safe-area-block flex h-full flex-col border-l border-line bg-surface">
       <header className="flex items-center justify-between gap-4 border-b border-line px-6 py-4">
         <h2 className="title-display text-section-title">{title}</h2>
         <Button variant="ghost" size="sm" aria-label={t('close')} icon={<LuX aria-hidden />} onClick={onClose} />

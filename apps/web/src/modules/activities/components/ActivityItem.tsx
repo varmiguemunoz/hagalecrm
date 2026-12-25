@@ -57,14 +57,14 @@ export function ActivityItem({ crmId, activity, people, currentUserId, nameOf, s
             <ActivityActions crmId={crmId} activity={activity} people={people} onEditText={() => setIsEditing(true)} />
           )}
         </div>
-        {isEvent && <p className="mt-0.5 text-muted">{describeEvent(activity, t, nameOf)}</p>}
+        {isEvent && <p className="mt-0.5 wrap-anywhere text-muted">{describeEvent(activity, t, nameOf)}</p>}
         {!isEvent && activity.title && (
-          <p className={cn('mt-0.5 font-semibold', activity.completedAt && 'text-muted line-through')}>{activity.title}</p>
+          <p className={cn('mt-0.5 font-semibold wrap-anywhere', activity.completedAt && 'text-muted line-through')}>{activity.title}</p>
         )}
         {isEditing ? (
           <ActivityTextEditor crmId={crmId} activity={activity} onDone={() => setIsEditing(false)} />
         ) : (
-          !isEvent && activity.body && <p className="mt-0.5 whitespace-pre-line break-words">{activity.body}</p>
+          !isEvent && activity.body && <p className="mt-0.5 whitespace-pre-line wrap-anywhere">{activity.body}</p>
         )}
         {isTask && <TaskMeta task={activity} />}
       </div>

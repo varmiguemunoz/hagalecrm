@@ -8,6 +8,7 @@ import { Pagination } from '@/modules/core/components/table/Pagination'
 import { Button } from '@/modules/core/design-system/Button'
 import { useT } from '@/modules/core/lib/i18n'
 import { LeadFormDrawer } from '@/modules/leads/components/lead-form/LeadFormDrawer'
+import { LeadListItem } from '@/modules/leads/components/LeadListItem'
 import { LeadsFilters } from '@/modules/leads/components/LeadsFilters'
 import { leadsQueries } from '@/modules/leads/hooks/leads.queries'
 import { useLeadFilters } from '@/modules/leads/hooks/useLeadFilters'
@@ -61,6 +62,7 @@ export function LeadsPage() {
               columns={columns}
               rows={leadsQuery.data?.items ?? []}
               getRowKey={(lead) => lead.id}
+              renderCard={(lead) => <LeadListItem crmId={crm.id} lead={lead} />}
               isLoading={leadsQuery.isPending}
               isRefreshing={leadsQuery.isPlaceholderData}
               emptyState={emptyState}

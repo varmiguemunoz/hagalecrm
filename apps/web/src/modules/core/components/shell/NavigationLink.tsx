@@ -12,7 +12,7 @@ export function NavigationLink({ item, onClick }: { item: NavigationItem; onClic
       end={item.matchExactPath}
       onClick={onClick}
       className={({ isActive }) =>
-        cn('flex h-10 items-center gap-3 rounded-ui px-3 text-sm transition-colors', isActive ? ACTIVE_CLASSES : IDLE_CLASSES)
+        cn('flex h-11 items-center gap-3 rounded-ui px-3 text-sm transition-colors lg:h-10', isActive ? ACTIVE_CLASSES : IDLE_CLASSES)
       }
     >
       <span aria-hidden className="text-lg">

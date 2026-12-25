@@ -32,13 +32,13 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
 - Navigation labels live in `layouts/messages.ts`, so the menu doesn't pull every module's copy into the first bundle.
 - `core/` follows the same folders and holds the design system, shells, http (axios), query client, i18n and app config.
 - Data: `services/` call the API and parse with schemas from `@hagalecrm/shared` (never local schemas for API data); `hooks/*.queries.ts` expose TanStack `queryOptions`; `loaders/` prefetch; pages use `useSuspenseQuery` inside `Suspense` with a skeleton of the same shape.
-- Modals, drawers and `ConfirmDialog`: native `<dialog>` rendered with `createPortal` into `#overlay-root`. Anchored panels (menus, switchers) use the native `popover` attribute with the `anchored-popover` class.
+- Modals, drawers and `ConfirmDialog`: native `<dialog>` rendered with `createPortal` into `#overlay-root`. Anchored panels (menus, switchers) use the native `popover` attribute with the `anchored-popover` class. Never open a library popup from inside a drawer (Clerk's `UserButton`, for example): it mounts in `body`, behind the modal `<dialog>` and blocked by it. That is why `UserMenu` is our own.
 - To focus a field when a `Modal` opens, mark it with `data-autofocus`. React's `autoFocus` runs before `showModal()`, which then moves the focus to the close button.
 - Toasts: `toast` from `sonner` (`toast.success`, `toast.error`, `toast.promise`). `<AppToaster />` is mounted once in `App.tsx`; don't add another.
 - Forms: `react-hook-form` + `zodResolver`, with `TextField`, `TextAreaField`, `SelectField` and `FormError` from `core/components/form/`. Spread `register('field')` into the field and pass `errors.field?.message` as `error`. Zod messages are localized in `core/lib/validation-messages.ts`.
 - Lists: `DataTable` + `Pagination` from `core/components/table/`, `SearchInput` for search. Keep `page` and search in the URL with `useSearchParamState`.
 - Icons: `react-icons/lu` only.
-- Tables: page size lives in the URL (`?size=25|50`, 15 by default, via `usePageParams`). `DataTable` measures itself and only scrolls inside once it is taller than 70% of the screen. Mark long text columns with `wrap` so the table fits without a sideways scroll.
+- Tables: page size lives in the URL (`?size=25|50`, 15 by default, via `usePageParams`). `DataTable` measures itself and only scrolls inside once it is taller than 70% of the screen. Mark long text columns with `wrap` so the table fits without a sideways scroll. Pass `renderCard` to show a list instead of the table below 768 px (see `LeadListItem`).
 - Filters: a `FiltersButton` next to the search opens a `FiltersDrawer`; values stay in the URL and apply only on "Aplicar" (`useFiltersPanel`).
 - Side panels with header, body and footer use `DrawerPanel`; multi-row forms in a modal use `Modal size="wide"`.
 - Dashboards (`modules/dashboards`): the period lives in the URL (`?period=7d|90d|month`, 30 days by default) and ends at the start of tomorrow, so the query key is stable all day. Charts are plain SVG/CSS; every chart shows its numbers or has a "Ver los datos" table.
@@ -60,6 +60,7 @@ HágaleCRM frontend: React 19 + Vite, Clerk auth. Lives in the monorepo; see the
 - Themes are JSON files in `src/themes/` (registered in `src/themes/index.ts`), selected by name in `src/app.config.json`. `core/theme/apply-theme.ts` turns the JSON into `--app-*` variables at startup.
 - A theme chooses `layout`: `rail` (side navigation) or `topbar`. `core/components/shell/AppShell.tsx` picks the shell; pages don't know which one is active.
 - Fonts: Departure Mono (display, label, numeral) and Montserrat (body), declared in `core/design-system/fonts.css` with stacks in `core/theme/font-stacks.ts`. `hagale` is the only theme.
+- The installed iPhone app draws under the status bar. Anything stuck to a screen edge (headers, drawers) uses the `safe-area-*` utilities of `tokens.css`. Text that comes from outside (URLs, ids, emails) uses `wrap-anywhere`, and a mobile grid declares `grid-cols-1`, so one long value never widens the page. Text controls are 16 px on phones, otherwise iOS zooms in on focus.
 - Every screen has loading, empty, error and success states. All copy goes in `messages.ts` in both languages.
 
 ## API contract (`VITE_API_URL`)

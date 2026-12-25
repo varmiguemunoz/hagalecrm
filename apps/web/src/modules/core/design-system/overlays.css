@@ -204,6 +204,11 @@ progress.spinner::-moz-progress-bar {
     margin: 0 auto;
   }
 
+  [popover].anchored-popover.anchored-popover-upward {
+    inset: auto auto calc(5rem + env(safe-area-inset-bottom)) 1rem;
+    margin: 0;
+  }
+
   [popover].anchored-popover.anchor-width {
     width: min(32rem, calc(100vw - 2rem));
   }

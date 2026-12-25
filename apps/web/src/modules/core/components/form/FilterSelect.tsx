@@ -19,7 +19,7 @@ export function FilterSelect({ label, value, options, onChange }: FilterSelectPr
         value={value}
         onChange={(event) => onChange(event.target.value)}
         className={cn(
-          'h-10 w-full appearance-none rounded-ui border bg-paper pr-9 pl-3 text-sm text-ink',
+          'h-10 w-full appearance-none rounded-ui border bg-paper pr-9 pl-3 text-sm max-sm:text-base text-ink',
           isActive ? 'border-ink font-semibold' : 'border-line-strong',
         )}
       >
