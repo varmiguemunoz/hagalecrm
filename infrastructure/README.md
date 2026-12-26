@@ -36,7 +36,7 @@ Un proyecto `hagalecrm` con el entorno `production` y cinco servicios (`staging`
 | `web` | `infrastructure/docker/web.Dockerfile` | `app.hagalecrm.com` | Puerto 8080, healthcheck `/` |
 | `api` | `infrastructure/docker/api.Dockerfile` | `api.hagalecrm.com` | Puerto 3000, healthcheck `/health`. Swagger en `/docs` solo con `DOCS_USER` y `DOCS_PASSWORD` |
 | `worker` | `infrastructure/docker/worker.Dockerfile` | ninguno | Outbox, colas de BullMQ y tareas programadas. Mismas variables que la API, sin `PORT` |
-| `mongo` | MongoDB HA de Railway: 3 nodos en replica set + proxy `MongoDB HA` | ninguno | Solo red privada. Necesario para las transacciones. `railway.ts` no modela el HA: revisa el plan antes de aplicar. Backups diario, semanal y mensual |
+| `mongo` | Imagen `mongo-ha/mongo:8.0` con un solo nodo en replica set (`rs0`) | ninguno | Solo red privada. El replica set es necesario para las transacciones: conserva `RS_ENABLED=true` y `RS_SEEDS=mongodb-1.railway.internal:27017`, y nunca uses "Revert to Standalone". Si el nodo cae, el CRM no abre hasta que reinicie y los leads del webhook esperan en Redis. Railway no da soporte a esta configuración y `railway.ts` no la modela: revisa el plan antes de aplicar. Backups diario, semanal y mensual |
 | `redis` | Plantilla Redis de Railway (con volumen) | ninguno | Solo red privada; la API usa `${{redis.REDIS_URL}}`. Cache, rate limit y colas de BullMQ (`noeviction`). Guarda los leads del webhook que esperan a MongoDB, así que necesita `appendonly yes` y `appendfsync always`. Eso va en el comando de inicio del servicio, que `railway.ts` no modela: revisa el plan antes de aplicar. Nunca actives `appendonly` solo con el comando sobre un volumen que no lo tenía, porque Redis arranca vacío |
 
 Cada servicio solo se redespliega si cambian sus archivos (`watchPatterns`).
@@ -66,10 +66,11 @@ Requiere haber iniciado sesión con `pnpm --filter @hagalecrm/railway exec railw
 | `api` y `worker` | `ALERT_EMAILS` (opcional) | Emails separados por coma que reciben las alarmas (evento del outbox que falló del todo, lead del webhook que no entró); sin ella solo se escriben en el log |
 | `api` y `worker` | `SECRETS_KEY` (opcional) | 32 bytes en base64 (`openssl rand -base64 32`), el mismo valor en ambos; cifra los tokens de Meta conversions. Sin ella la conexión no está disponible y no se envía nada |
 | `worker` | `CLERK_SECRET_KEY`, `CLERK_WEBHOOK_SIGNING_SECRET`, `RESEND_API_KEY`, `MONGODB_URI` | Los mismos valores que la API |
+| `api` y `worker` | `MONGODB_URI` | `${{mongo.MONGO_URL}}`, conexión directa al nodo (`directConnection=true`) |
 | `api` | `FRONTEND_URL` (solo staging) | Dominio de `web` en staging |
 | `web` | `VITE_CLERK_PUBLISHABLE_KEY` | Clave pública de Clerk |
 | `web` | `VITE_API_URL` (solo staging) | Dominio de `api` en staging |
 
 5. Dominios: Railway entrega un registro CNAME para `app` y otro para `api`. Se crean en el DNS de Hostinger.
 6. Webhook de Clerk: `https://api.hagalecrm.com/webhooks/clerk` con los eventos `user.created`, `user.updated` y `user.deleted`.
-7. Backups: `mongo` tiene backup mensual del volumen (se configura en el dashboard o con el conector de Railway).
+7. Backups: `mongo` tiene backup diario, semanal y mensual del volumen (se configura en el dashboard o con el conector de Railway).
